@@ -135,7 +135,7 @@ final class ContentCompleteness
     }
 
     /**
-     * @param  list<array{int, int}>  $pairs  [club id, value id]
+     * @param  array<int, array{int, int}>  $pairs  [club id, value id]
      * @param  array<int, string>  $codes  value id → code
      * @return array<int, list<string>>
      */
@@ -180,7 +180,7 @@ final class ContentCompleteness
      * Names of the KPI of every club not updated for more than 6 months (D-492, D-507), in the order of
      * the definitions.
      *
-     * @param  list<int>  $clubIds
+     * @param  array<int, int|string>  $clubIds
      * @param  array<int, KpiDefinition>  $definitions  the active ones, in order
      * @return array<int, list<string>>
      */
