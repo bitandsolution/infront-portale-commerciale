@@ -9,6 +9,7 @@ use App\Domain\Content\Data\CompositionInput;
 use App\Domain\Content\Data\CustomSlide;
 use App\Domain\Content\Data\ExcludedSlide;
 use App\Domain\Content\Data\SlideInstance;
+use App\Domain\Content\Data\UncoveredChoice;
 use App\Domain\Content\Data\VariantFacts;
 use App\Enums\DocumentLayout;
 use App\Enums\DocumentType;
@@ -16,6 +17,8 @@ use App\Enums\SlideConditionType;
 use App\Enums\SlideDocumentType;
 use App\Enums\SlideScope;
 use App\Models\Club;
+use App\Models\LedFormat;
+use App\Models\PartnershipTier;
 use App\Models\ProposalGroup;
 use App\Models\Slide;
 use App\Models\SlideSection;
@@ -54,6 +57,9 @@ use Illuminate\Database\Eloquent\Builder;
  *   slides were added. Without that background the composed slides are left out, with a warning.
  * - KPI (F6-03; D-500…D-503): the KPI in force of the clubs of the group (ClubKpis) and the clubs
  *   without some of the KPI the document type uses, listed apart from the warnings; they never block.
+ * - Coverage (F6-04; D-506, D-508): every partnership tier (not the Libera) and LED format chosen in the
+ *   group without a candidate slide with the explicit condition on it (SlideCoverage), listed apart
+ *   from the warnings like the KPI; they never block.
  */
 final class DocumentComposer
 {
@@ -87,7 +93,9 @@ final class DocumentComposer
         $excluded = [];
         $background = null;
 
-        foreach ($this->candidates($input, $type, $clubIds) as $slide) {
+        $candidates = $this->candidates($input, $type, $clubIds);
+
+        foreach ($candidates as $slide) {
             $isBackground = $slide->layout_code?->isCustomBackground() === true;
             $unmet = $this->unmetConditions($slide, $rows);
 
@@ -138,7 +146,62 @@ final class DocumentComposer
 
         $kpis = $this->kpis->of($season, self::clubTiers($input));
 
-        return new Composition($type, $clubIds, $slides, $warnings, $input->selection, $excluded, $kpis, $kpis->missing($type));
+        return new Composition(
+            documentType: $type,
+            clubIds: $clubIds,
+            slides: $slides,
+            warnings: $warnings,
+            selection: $input->selection,
+            excluded: $excluded,
+            kpis: $kpis,
+            missingKpis: $kpis->missing($type),
+            uncovered: $this->uncovered($candidates, $type, $rows, $clubIds),
+        );
+    }
+
+    /**
+     * D-506, D-508: tiers (not the Libera) and formats chosen in the group without a candidate slide
+     * that covers them, tiers first, each in the order of the catalogue.
+     *
+     * @param  list<Slide>  $candidates
+     * @param  list<ClubFacts>  $rows
+     * @param  list<int>  $clubIds
+     * @return list<UncoveredChoice>
+     */
+    private function uncovered(array $candidates, DocumentType $type, array $rows, array $clubIds): array
+    {
+        $tiers = [];
+        $formats = [];
+
+        foreach ($rows as $row) {
+            if ($row->hasPartnership && $row->tierCode !== null) {
+                $tiers[] = $row->tierCode;
+            }
+
+            if ($row->formatCode !== null) {
+                $formats[] = $row->formatCode;
+            }
+        }
+
+        $uncoveredTiers = SlideCoverage::uncovered($candidates, SlideConditionType::PartnershipTier, $tiers);
+        $uncoveredFormats = SlideCoverage::uncovered($candidates, SlideConditionType::LedFormat, $formats);
+
+        if ($uncoveredTiers === [] && $uncoveredFormats === []) {
+            return [];
+        }
+
+        $clubName = $type === DocumentType::Club ? (string) Club::query()->whereKey($clubIds[0])->value('name') : null;
+        $choices = [];
+
+        foreach (PartnershipTier::query()->whereIn('code', $uncoveredTiers)->orderBy('sort_order')->orderBy('name')->get() as $tier) {
+            $choices[] = new UncoveredChoice(SlideConditionType::PartnershipTier, $tier->code, $tier->name, $clubName);
+        }
+
+        foreach (LedFormat::query()->whereIn('code', $uncoveredFormats)->orderBy('sort_order')->orderBy('name')->get() as $format) {
+            $choices[] = new UncoveredChoice(SlideConditionType::LedFormat, $format->code, $format->name, $clubName);
+        }
+
+        return $choices;
     }
 
     /**

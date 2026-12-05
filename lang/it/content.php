@@ -176,6 +176,11 @@ return [
         // F6-03 (D-502): KPI the document type uses (club: all, network: the aggregated ones).
         'missing_kpi_one' => ':club: manca 1 KPI su :total (:names)',
         'missing_kpis' => ':club: mancano :missing KPI su :total (:names)',
+        // F6-04 (D-506, D-508): tiers and formats chosen without a slide that covers them.
+        'uncovered_tier' => ':club: nessuna slide per il livello :name',
+        'uncovered_format' => ':club: nessuna slide per il format :name',
+        'uncovered_tier_network' => 'Nessuna slide Infront per il livello :name',
+        'uncovered_format_network' => 'Nessuna slide Infront per il format :name',
     ],
 
     // Server command documents:compose.
@@ -191,6 +196,7 @@ return [
         'variant' => 'Proposta :letter',
         'warnings' => 'Avvisi:',
         'kpi_warnings' => 'KPI da completare:',
+        'coverage_warnings' => 'Slide da aggiungere:',
         'total' => ':slides slide della libreria, :pages pagine previste.',
         'mode' => 'Contenuto scelto: :mode, :included slide su :slides.',
     ],

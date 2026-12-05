@@ -637,6 +637,26 @@ export interface ContentSeason {
     closed: boolean;
 }
 
+/** Panel "Completezza" of the slide library (CompletenessPresenter, F6-04; D-504…D-508). */
+export interface ContentCompleteness {
+    hasPriceList: boolean;
+    complete: number;
+    total: number;
+    rows: Array<{
+        key: string;
+        name: string;
+        isNetwork: boolean;
+        complete: boolean;
+        kpiTotal: number;
+        missingKpis: string[];
+        staleKpis: string[];
+        missingSlides: string[];
+        uncoveredTiers: string[];
+        uncoveredFormats: string[];
+        kpiUrl: string | null;
+    }>;
+}
+
 /** One row of the slide library (ContentPresenter::rows, DM-02). */
 export interface SlideRow {
     id: number;
@@ -798,6 +818,8 @@ export interface ProposalGroupDetail {
     documentWarnings: string[];
     /** Admin and manager, while the group waits: clubs without KPI (D-502, D-503). */
     documentKpiWarnings: string[];
+    /** Admin and manager, while the group waits: tiers and formats without a slide (D-508). */
+    documentCoverageWarnings: string[];
     canSubmit: boolean;
     submitUrl: string;
     /** Lock of the work while the group waits (F5-01, D-446): holder, last action, held by the viewer. */
@@ -912,6 +934,8 @@ export interface DocumentSlides {
     warnings: string[];
     /** Clubs without KPI, for admin and manager (D-502, D-503). */
     kpiWarnings: string[];
+    /** Tiers and formats without a slide, for admin and manager (D-508). */
+    coverageWarnings: string[];
     /** Neutral note for the agent when the library lacks a system slide. */
     note: string | null;
     /** Editor of the slides composed with blocks (DM-07). */

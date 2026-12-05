@@ -2,6 +2,7 @@
 import { router } from '@inertiajs/vue3';
 import { CalendarDays, FileImage, Info, Layers, Lock, Plus, Shield, Trash2 } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import CoverageWarnings from '@/components/content/CoverageWarnings.vue';
 import KpiWarnings from '@/components/content/KpiWarnings.vue';
 import CheckboxField from '@/components/forms/CheckboxField.vue';
 import SelectField from '@/components/forms/SelectField.vue';
@@ -58,6 +59,7 @@ interface SimulatorResult {
     pages: number;
     warnings: string[];
     kpiWarnings: string[];
+    coverageWarnings: string[];
     sections: { name: string; slides: SimulatorSlide[] }[];
     excluded: { id: number; title: string; section: string; reasons: string[]; thumbnailUrl: string | null }[];
 }
@@ -420,6 +422,7 @@ function modeClass(selected: boolean): string {
                             </div>
 
                             <KpiWarnings :warnings="result.kpiWarnings" />
+                            <CoverageWarnings :warnings="result.coverageWarnings" />
 
                             <p
                                 v-if="result.sections.length === 0"

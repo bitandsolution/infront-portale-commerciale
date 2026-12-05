@@ -319,6 +319,7 @@ final class ProposalGroupsPresenter
             'document' => $this->document($group, $viewer, $status),
             'documentWarnings' => $composition !== null ? $composition->warnings : [],
             'documentKpiWarnings' => $composition !== null ? $composition->kpiWarnings() : [],
+            'documentCoverageWarnings' => $composition !== null ? $composition->coverageWarnings() : [],
             'canSubmit' => $isAgent && $variants->every(fn (Proposal $variant): bool => $variant->isEditable()),
             'submitUrl' => route('proposals.groups.submit', $group),
             'reviewLock' => $lockHolder !== null ? [

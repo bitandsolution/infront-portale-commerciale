@@ -104,6 +104,15 @@ final class DocumentsComposeCommand extends Command
             }
         }
 
+        // F6-04 (D-508): tiers and formats of the group without a slide that covers them.
+        if ($composition->uncovered !== []) {
+            $this->line(Text::get('content.compose_command.coverage_warnings'));
+
+            foreach ($composition->coverageWarnings() as $warning) {
+                $this->line('- '.$warning);
+            }
+        }
+
         return self::SUCCESS;
     }
 }

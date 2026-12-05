@@ -2,6 +2,7 @@
 import { router } from '@inertiajs/vue3';
 import { CircleAlert, FileImage, Info, Layers, Lock } from '@lucide/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import CoverageWarnings from '@/components/content/CoverageWarnings.vue';
 import KpiWarnings from '@/components/content/KpiWarnings.vue';
 import CustomSlides from '@/components/proposals/CustomSlides.vue';
 import { useTrans } from '@/composables/useTrans';
@@ -284,6 +285,10 @@ function modeClass(selected: boolean): string {
         <KpiWarnings
             v-if="showWarnings"
             :warnings="slides.kpiWarnings"
+        />
+        <CoverageWarnings
+            v-if="showWarnings"
+            :warnings="slides.coverageWarnings"
         />
         <p
             v-if="slides.note"

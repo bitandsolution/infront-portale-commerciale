@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Content;
 use App\Domain\Content\Actions\CreateSlide;
 use App\Domain\Content\Actions\UpdateSlide;
 use App\Domain\Content\Exceptions\ContentActionNotAllowed;
+use App\Domain\Content\Services\ContentCompleteness;
 use App\Domain\Sports\Services\CurrentSeason;
 use App\Enums\SeasonStatus;
 use App\Http\Controllers\Controller;
@@ -13,6 +14,7 @@ use App\Models\Club;
 use App\Models\Season;
 use App\Models\Slide;
 use App\Models\User;
+use App\Support\Content\CompletenessPresenter;
 use App\Support\Content\ContentPresenter;
 use App\Support\Navigation\LayoutProps;
 use App\Support\Text;
@@ -30,7 +32,7 @@ use Inertia\Response;
  */
 class SlideController extends Controller
 {
-    public function index(Request $request, CurrentSeason $currentSeason, ContentPresenter $presenter): Response
+    public function index(Request $request, CurrentSeason $currentSeason, ContentPresenter $presenter, ContentCompleteness $completeness): Response
     {
         Gate::authorize('viewAny', Slide::class);
 
@@ -49,6 +51,8 @@ class SlideController extends Controller
                 ->values()
                 ->all(),
             'createUrl' => $season !== null && $season->status !== SeasonStatus::Closed ? route('content.slides.create') : null,
+            // F6-04 (M08 F-09; D-504…D-508): what the season still lacks.
+            'completeness' => $season !== null ? CompletenessPresenter::panel($completeness->forSeason($season)) : null,
         ]);
     }
 
