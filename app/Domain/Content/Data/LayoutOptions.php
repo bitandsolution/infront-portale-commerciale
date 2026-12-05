@@ -91,7 +91,7 @@ final readonly class LayoutOptions
     public function toArray(): ?array
     {
         $values = array_filter([
-            self::LOGO_BOX => $this->logoBox !== null ? array_values($this->logoBox) : null,
+            self::LOGO_BOX => $this->logoBox,
             self::DATE_COLOR => $this->dateColor,
             self::ACCENT_COLOR => $this->accentColor,
             self::TEXT_COLOR => $this->textColor,

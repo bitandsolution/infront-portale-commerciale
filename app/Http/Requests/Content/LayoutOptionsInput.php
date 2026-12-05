@@ -67,9 +67,9 @@ final class LayoutOptionsInput
 
         if (LayoutOptions::box(array_values($values)) === null) {
             $validator->errors()->add(self::FIELD.'.logo_box', Text::get('content.validation.logo_box_outside', [
-                'width' => LayoutOptions::SLIDE_WIDTH,
-                'height' => LayoutOptions::SLIDE_HEIGHT,
-                'min' => LayoutOptions::MIN_BOX,
+                'width' => (string) LayoutOptions::SLIDE_WIDTH,
+                'height' => (string) LayoutOptions::SLIDE_HEIGHT,
+                'min' => (string) LayoutOptions::MIN_BOX,
             ]));
         }
     }
