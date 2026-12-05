@@ -10,7 +10,7 @@ use App\Models\SlideSection;
  * Fields of a slide in the audit events (D-284, D-406): readable codes instead of ids where they
  * exist. AuditLog drops the fields called "code", so the codes are written as club_code and
  * section_code. The conditions are one string, e.g. "partnership_tier: PREMIUM, TOP; has_led: true",
- * null without conditions.
+ * null without conditions. The options of the layout are one string too (LayoutOptions::auditValue()).
  */
 final class ContentAuditValues
 {
@@ -29,6 +29,7 @@ final class ContentAuditValues
             'sort_order' => $slide->sort_order,
             'kind' => $slide->kind->value,
             'layout_code' => $slide->layout_code?->value,
+            'layout_options' => $slide->layoutOptions()->auditValue(),
             'image_file_id' => $slide->image_file_id,
             'is_active' => $slide->is_active,
             'conditions' => self::conditions($conditions),

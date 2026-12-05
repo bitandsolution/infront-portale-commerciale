@@ -36,6 +36,7 @@ use Illuminate\Validation\Validator;
  *   club recap = club slide of the club document.
  * - Conditions: catalogue codes for tier and format, "true" or "false" for the yes / no conditions
  *   (one of the two), tier of an existing competition for the competition (D-202).
+ * - Options of the layout (D-250, D-509…D-513): LayoutOptionsInput; only the ones of the layout count.
  */
 class SlideRequest extends FormRequest
 {
@@ -70,6 +71,7 @@ class SlideRequest extends FormRequest
             'conditions' => ['nullable', 'array:'.implode(',', array_map(fn (SlideConditionType $type): string => $type->value, SlideConditionType::cases()))],
             'conditions.*' => ['array'],
             'conditions.*.*' => ['string', 'max:32'],
+            ...LayoutOptionsInput::rules(),
         ];
     }
 
@@ -87,6 +89,7 @@ class SlideRequest extends FormRequest
             $this->checkLayout($validator);
             $this->checkImage($validator);
             $this->checkConditions($validator);
+            LayoutOptionsInput::check($validator, $this->layoutOptionsInput(), DocumentLayout::tryFrom($this->string('layout')->toString()));
         }];
     }
 
@@ -111,6 +114,7 @@ class SlideRequest extends FormRequest
     {
         $scope = SlideScope::from($this->string('scope')->toString());
         $layout = $this->string('layout')->toString();
+        $documentLayout = $layout === self::STATIC ? null : DocumentLayout::from($layout);
 
         return new SlideData(
             title: $this->string('title')->squish()->toString(),
@@ -119,10 +123,28 @@ class SlideRequest extends FormRequest
             documentType: SlideDocumentType::from($this->string('document_type')->toString()),
             sectionId: $this->integer('slide_section_id'),
             sortOrder: $this->integer('sort_order'),
-            layout: $layout === self::STATIC ? null : DocumentLayout::from($layout),
+            layout: $documentLayout,
             isActive: $this->boolean('is_active'),
             conditions: $this->conditions(),
+            layoutOptions: LayoutOptionsInput::options($this->layoutOptionsInput(), $documentLayout),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function layoutOptionsInput(): array
+    {
+        $input = $this->input(LayoutOptionsInput::FIELD);
+        $values = [];
+
+        foreach (is_array($input) ? $input : [] as $field => $value) {
+            if (is_string($field)) {
+                $values[$field] = $value;
+            }
+        }
+
+        return $values;
     }
 
     public function slideImage(): ?UploadedFile

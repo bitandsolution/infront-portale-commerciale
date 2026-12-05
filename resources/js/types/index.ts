@@ -691,6 +691,19 @@ export interface SlideFormData {
     imageUrl: string | null;
     isActive: boolean;
     conditions: Record<string, string[]>;
+    /** Fields of the options of the layout, empty for a default (D-509…D-513). */
+    layoutOptions: LayoutOptionValues;
+}
+
+/** Fields of the options of a layout in the slide form (ContentPresenter::layoutOptionValues). */
+export interface LayoutOptionValues {
+    logo_left: string;
+    logo_top: string;
+    logo_width: string;
+    logo_height: string;
+    date_color: string;
+    accent_color: string;
+    text_color: string;
 }
 
 /** Options of the slide form (ContentPresenter::options). */
@@ -709,6 +722,17 @@ export interface SlideFormOptions {
         boolean: boolean;
         values: Option[];
     }[];
+    /** Options of each layout and their defaults (D-250, D-509…D-513). */
+    layoutOptions: {
+        keys: Record<string, string[]>;
+        defaults: {
+            logoBoxes: Record<'club' | 'network', [number, number, number, number]>;
+            dateColor: string;
+            textColor: string;
+            accentColor: string;
+        };
+        slide: { width: number; height: number; minBox: number };
+    };
 }
 
 /** A group in the queue "Da approvare" (ProposalGroupsPresenter::queue; DM-03a, M07 F-01). */

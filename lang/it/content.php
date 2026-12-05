@@ -71,6 +71,9 @@ return [
         'recap_club' => 'Il recap club è una slide del club per il documento club.',
         'condition_value' => 'Valore non ammesso per la condizione :condition.',
         'condition_boolean' => 'Per :condition scegli Sì oppure No.',
+        // F6-05 (D-509, D-513).
+        'logo_box_incomplete' => 'Indica tutti e quattro i valori del riquadro del logo, oppure lasciali tutti vuoti.',
+        'logo_box_outside' => 'Il riquadro del logo deve stare dentro la slide (:width×:height) ed essere almeno :min×:min.',
     ],
 
     'attributes' => [
@@ -84,6 +87,19 @@ return [
         'image' => 'immagine',
         'is_active' => 'attiva',
         'conditions' => 'condizioni',
+        'layout_options' => 'opzioni del layout',
+        'layout_options.logo_left' => 'distanza da sinistra',
+        'layout_options.logo_top' => 'distanza dall\'alto',
+        'layout_options.logo_width' => 'larghezza',
+        'layout_options.logo_height' => 'altezza',
+        'layout_options.date_color' => 'colore della data',
+        'layout_options.accent_color' => 'colore d\'accento',
+        'layout_options.text_color' => 'colore del testo',
+    ],
+
+    // F6-05: options of the layouts (D-509…D-513).
+    'layout_options' => [
+        'sample_club' => 'Club',
     ],
 
     'scopes' => [

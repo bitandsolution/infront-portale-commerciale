@@ -12,6 +12,8 @@ use Closure;
  * Cover of the documents (layout-dinamici §4.1, D-252; DM-04): the logo of the client in its box and
  * the date of approval of the version at the top right; no company name (the season and "Infront
  * Opportunity" are in the background). The logo keeps its proportions inside the box, centred.
+ * F6-05 (D-250, D-509): the slide may move the box of the logo and change the colour of the date
+ * (LayoutOptions); without them the defaults below.
  */
 final class CoverLayout
 {
@@ -36,12 +38,23 @@ final class CoverLayout
         'club' => [37, 536, 549, 181],
     ];
 
-    public static function page(string $backgroundPath, DocumentType $type, string $date, ?string $logoPath): LayoutPage
-    {
+    /**
+     * @param  array{int, int, int, int}|null  $logoBox  [left, top, width, height], null for the default of the type
+     */
+    public static function page(
+        string $backgroundPath,
+        DocumentType $type,
+        string $date,
+        ?string $logoPath,
+        ?array $logoBox = null,
+        ?string $dateColor = null,
+    ): LayoutPage {
         return new LayoutPage(DocumentLayout::Cover, $backgroundPath, [
             'type' => $type,
             'date' => $date,
             'logo' => $logoPath,
+            'logoBox' => $logoBox ?? self::LOGO_BOXES[$type->value],
+            'dateColor' => $dateColor ?? self::DATE_COLOR,
         ]);
     }
 
@@ -57,6 +70,10 @@ final class CoverLayout
         $type = ($data['type'] ?? null) instanceof DocumentType ? $data['type'] : DocumentType::Network;
         $date = is_string($data['date'] ?? null) ? $data['date'] : '';
         $logo = is_string($data['logo'] ?? null) ? $data['logo'] : null;
+        $logoBox = is_array($data['logoBox'] ?? null) && count($data['logoBox']) === 4
+            ? array_map(fn (mixed $value): int => is_numeric($value) ? (int) $value : 0, array_values($data['logoBox']))
+            : self::LOGO_BOXES[$type->value];
+        $dateColor = is_string($data['dateColor'] ?? null) ? $data['dateColor'] : self::DATE_COLOR;
         $view = ['boxes' => [], 'texts' => [], 'logos' => []];
 
         if ($date !== '') {
@@ -68,14 +85,14 @@ final class CoverLayout
                 'align' => 'right',
                 'weight' => DocumentFontWeight::Bold->value,
                 'size' => self::DATE_SIZE,
-                'color' => self::DATE_COLOR,
+                'color' => $dateColor,
                 'text' => $date,
                 'strike' => false,
             ];
         }
 
         if ($logo !== null) {
-            [$left, $top, $width, $height] = self::LOGO_BOXES[$type->value];
+            [$left, $top, $width, $height] = $logoBox;
             $view['logos'][] = [
                 'src' => $asset($logo),
                 'left' => $left,
