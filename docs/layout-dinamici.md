@@ -87,7 +87,7 @@ Con posizioni fisse per layout (D-116: "l'admin carica solo lo sfondo") ogni clu
 | `accent_color` | Recap club, KPI club, digital club | `clubs.primary_color` |
 | `text_color` | Tutti | Colore del layout |
 
-Il simulatore (M08 F-04) mostra l'anteprima con le opzioni applicate. Così il gestore adatta copertina e colori alla grafica di ogni club senza modificare il codice.
+L'anteprima con le opzioni applicate sta nella scheda della slide nella libreria, non nel simulatore (D-512). La copertina non ha `text_color` (D-509); nei recap `text_color` colora i testi su fondo bianco (D-510). Così il gestore adatta copertina e colori alla grafica di ogni club senza modificare il codice.
 
 ⚠️ Per **KPI club** e **digital club**, oggi statici e diversi per club, serve comunque uno **sfondo standard** con le aree libere nelle posizioni del layout (§4.6, §4.7). Il grafico di Infront lo prepara per ogni club 2027-28 entro il 10/3/2027 (milestone C, D-250).
 
