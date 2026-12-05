@@ -129,6 +129,7 @@ final class SimulatorPresenter
             'pages' => $composition->pageCount(),
             'warnings' => $composition->warnings,
             'kpiWarnings' => $composition->kpiWarnings(),
+            'coverageWarnings' => $composition->coverageWarnings(),
             'sections' => $sections,
             'excluded' => array_map(fn (ExcludedSlide $excluded): array => $this->excluded($excluded), $composition->excluded),
         ];

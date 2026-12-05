@@ -3,17 +3,18 @@ import { Link } from '@inertiajs/vue3';
 import { ChevronRight, Images, Plus, TriangleAlert } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { buttonClasses } from '@/components/buttons';
+import CompletenessPanel from '@/components/content/CompletenessPanel.vue';
 import SelectField from '@/components/forms/SelectField.vue';
 import EmptyState from '@/components/states/EmptyState.vue';
 import StatusPill from '@/components/StatusPill.vue';
 import { useTrans } from '@/composables/useTrans';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type { ContentSeason, LayoutData, Option, SlideRow } from '@/types';
+import type { ContentCompleteness, ContentSeason, LayoutData, Option, SlideRow } from '@/types';
 
 /**
  * "Contenuti › Libreria slide" (M08 F-01; DM-02, D-402…D-406): admin and manager. The slides of the
  * season of the top bar, grouped by section in the order of the documents; filters in the browser
- * (a season has at most a few hundred slides).
+ * (a season has at most a few hundred slides). On top, the panel "Completezza" (F6-04, D-508).
  */
 const props = defineProps<{
     layout: LayoutData;
@@ -21,6 +22,7 @@ const props = defineProps<{
     slides: SlideRow[];
     clubs: Option[];
     createUrl: string | null;
+    completeness: ContentCompleteness | null;
 }>();
 
 const { t } = useTrans();
@@ -121,6 +123,11 @@ const sections = computed(() => {
                         {{ t('content.slides.new') }}
                     </Link>
                 </div>
+
+                <CompletenessPanel
+                    v-if="completeness"
+                    :completeness="completeness"
+                />
 
                 <div class="grid grid-cols-1 gap-3 rounded-[14px] border border-line bg-white p-4 sm:grid-cols-3">
                     <SelectField

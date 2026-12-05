@@ -15,6 +15,7 @@ use App\Enums\DocumentLayout;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
 use App\Enums\FilePurpose;
+use App\Enums\SlideConditionType;
 use App\Enums\SlideDocumentType;
 use App\Models\Client;
 use App\Models\Club;
@@ -480,6 +481,56 @@ it('D-503: the document is generated anyway and keeps the clubs without KPI in i
         ->and($document->page_model['kpi_warnings'][0])->toStartWith('SS Lazio: mancano 13 KPI su 13 (Fanbase Italia, ')
         ->and($document->kpi_snapshot['clubs'][$this->lazio->id]['kpis'])->toBe([])
         ->and($document->kpi_snapshot['network'][ClubKpiSet::ALL_CLUBS]['FANBASE_ITALY'])->toBe(['name' => 'Fanbase Italia', 'sum' => 0, 'clubs' => [], 'missing' => [$this->lazio->id]]);
+});
+
+it('D-508: who approves sees the tiers and formats without a slide in the detail and in the step "Documento", the agent does not', function () {
+    dkpiClubSlides($this, $this->lazio);
+    $a = dkpiGroup($this->agent, [[$this->lazio->id => ['tier' => true, 'seconds' => 60]]]);
+    $warnings = ['SS Lazio: nessuna slide per il livello Top', 'SS Lazio: nessuna slide per il format 2ª fila'];
+
+    $this->actingAs($this->manager)->get(route('proposals.groups.show', $a->proposal_group_id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('group.documentCoverageWarnings', $warnings)
+            ->where('group.documentWarnings', [])
+            ->where('documentSlides.coverageWarnings', $warnings)
+            ->where('documentSlides.warnings', []));
+
+    $this->actingAs($this->agent)->get(route('proposals.groups.show', $a->proposal_group_id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('group.documentCoverageWarnings', [])
+            ->where('documentSlides.coverageWarnings', [])
+            // Not a missing system slide: the note of the agent stays off (D-508).
+            ->where('documentSlides.note', null));
+});
+
+it('D-508: the simulator lists the tiers without a slide; the document keeps them in its page model and is generated anyway', function () {
+    dkpiClubSlides($this, $this->lazio);
+    $this->actingAs($this->manager)->post(route('season.select'), ['season_id' => $this->season->id]);
+    $query = http_build_query(['club' => [['id' => (string) $this->lazio->id, 'pacchetto' => 'TOP']]]);
+
+    $this->actingAs($this->manager)->get(PortalPages::url('content_simulator').'?'.$query)
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('result.coverageWarnings', ['SS Lazio: nessuna slide per il livello Top'])
+            ->where('result.warnings', []));
+
+    $a = dkpiGroup($this->agent, [[$this->lazio->id => ['tier' => true]]]);
+    $this->actingAs($this->admin)->post(route('proposals.groups.approve', $a->proposal_group_id))->assertSessionHasNoErrors();
+    $document = dkpiCurrent($a);
+
+    expect($document->status)->toBe(DocumentStatus::Ready)
+        ->and($document->page_model['coverage_warnings'])->toBe(['SS Lazio: nessuna slide per il livello Top']);
+
+    $this->artisan('documents:compose', ['number' => (string) $a->number])
+        ->expectsOutputToContain('Slide da aggiungere:')
+        ->expectsOutputToContain('- SS Lazio: nessuna slide per il livello Top')
+        ->assertSuccessful();
+
+    Slide::factory()->forSeason($this->season)->forClub($this->lazio)->section('BENEFIT')
+        ->withCondition(SlideConditionType::PartnershipTier, 'TOP')->create(['title' => 'Benefit Top']);
+
+    $this->artisan('documents:compose', ['number' => (string) $a->number])
+        ->doesntExpectOutputToContain('Slide da aggiungere:')
+        ->assertSuccessful();
 });
 
 it('M08-CA6: the dynamic slide "Recap economico club" shows list price, discount and final total of the approved proposal', function () {

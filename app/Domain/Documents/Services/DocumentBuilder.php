@@ -64,6 +64,8 @@ use Illuminate\Support\Str;
  * - KPI (F6-03; D-493, D-500…D-503): the snapshot keeps the KPI of the campaign of every variant, the
  *   KPI in force of the clubs of the document and the network sums; the clubs without KPI are in the
  *   page model ("kpi_warnings"), they never stop the document.
+ * - Coverage (F6-04; D-508): the tiers and formats without a slide that covers them are in the page
+ *   model ("coverage_warnings"); they never stop the document.
  *
  * A missing cover or recap, or a background without its image, stops the generation with a clear
  * message (DocumentNotComposable, D-416).
@@ -181,6 +183,7 @@ final class DocumentBuilder
                 'skipped' => $skipped,
                 'warnings' => $composition->warnings,
                 'kpi_warnings' => $composition->kpiWarnings(),
+                'coverage_warnings' => $composition->coverageWarnings(),
             ],
             kpiSnapshot: self::kpis($versions, $composition->kpis),
         );

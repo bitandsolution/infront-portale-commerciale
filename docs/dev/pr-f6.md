@@ -19,7 +19,7 @@ Riferimenti: `docs/specs/spec-M08-contenuti-kpi.md`, progettazione-tecnica §5.3
 | F-05 Schede KPI club e digital (**CA7**) | ❌ Nessuna tabella (`kpi_definitions`, `club_kpi_values`); voce di menu segnaposto `content_kpi` |
 | F-06 Aggregazioni network, RB-05 | ✅ F6-03: `ClubKpis` (somme di tutti i club e per competizione, club mancanti elencati) |
 | F-08 Avviso KPI non aggiornati | ❌ |
-| F-09 Controllo di completezza | ❌ (esistono solo gli avvisi di copertina, recap, chiusura, simulazione LED e sfondo della slide composta nella composizione di un gruppo) |
+| F-09 Controllo di completezza | ✅ F6-04: `ContentCompleteness`, pannello "Completezza" nella libreria, avviso "nessuna slide per …" nella composizione e nel simulatore (D-504…D-508) |
 | `kpi_snapshot` del documento (D-111) | ✅ F6-03: `version` 2 con KPI di campagna, KPI dei club e somme network (D-500, D-501); **M08-CA7** con test |
 | `layout_texts` (D-202) | ❌ Serve ai testi dei layout KPI: con F7 |
 | M08-CA6 (recap club con listino, sconto, totale) | ✅ DM-04 (D-415); test con il nome del CA dalla F6-03 |
@@ -68,3 +68,4 @@ Ordine (D-485): F6-01 → F6-02 → F6-03 → F6-04; F6-05 in parallelo. Il simu
 | Fuori fetta | ✅ #139 unita e collaudata il 5/12/2026: il documento sostituito mentre è in coda o in preparazione diventa "Non riuscito" con il motivo ed evento `document.failed` a nome dell'admin; quello già pronto resta pronto (emerso nel collaudo di F6-03, documento 13 della VM rimasto "In preparazione"). 💡 Per tenere un documento in coda durante un collaudo: `sail artisan horizon:pause` e poi `horizon:continue`, non Ctrl+C |
 | Fuori fetta | ✅ #140 unita: Symfony 8.1.12 (avvisi di sicurezza del 25/11) |
 | Fuori fetta | ✅ #141 unita il 5/12/2026: `laravel/framework` 13.45.0 (16 avvisi di sicurezza del 3–4/12), `cross-spawn` 7.1.2 e `ws` 8.23.1; tolta l'eccezione di `picomatch` non più segnalata (controllo D-479 chiuso) |
+| F6-04 | 🔄 In revisione (PR `feat/f6-04-completeness`, decisioni D-504…D-508 con la #143): `ContentCompleteness` e pannello "Completezza" nella libreria (club vendibili anche con listino in bozza, KPI mancanti e non aggiornati, slide obbligatorie, livelli e format a listino senza slide, riga del network); avviso "nessuna slide per …" separato dagli avvisi di composizione, per chi approva (simulatore, dettaglio, passo "Documento"), in `page_model` e `documents:compose` |

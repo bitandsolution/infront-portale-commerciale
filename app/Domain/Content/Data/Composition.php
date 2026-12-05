@@ -14,6 +14,9 @@ use App\Enums\DocumentType;
  * KPI (F6-03; D-500…D-503): $kpis are the KPI in force of the clubs of the group, for the snapshot of
  * the document; $missingKpis the clubs without some of the KPI the document type uses, kept apart from
  * $warnings so that the note of the agent about the missing system slides does not fire for them.
+ *
+ * Coverage (F6-04; D-506, D-508): $uncovered are the tiers and formats chosen in the group without a
+ * slide that covers them, kept apart from $warnings for the same reason.
  */
 final readonly class Composition
 {
@@ -23,6 +26,7 @@ final readonly class Composition
      * @param  list<string>  $warnings
      * @param  list<ExcludedSlide>  $excluded
      * @param  list<ClubMissingKpis>  $missingKpis
+     * @param  list<UncoveredChoice>  $uncovered
      */
     public function __construct(
         public ?DocumentType $documentType,
@@ -33,7 +37,18 @@ final readonly class Composition
         public array $excluded = [],
         public ?ClubKpiSet $kpis = null,
         public array $missingKpis = [],
+        public array $uncovered = [],
     ) {}
+
+    /**
+     * The warnings "nessuna slide per …" (D-508), for admin and manager.
+     *
+     * @return list<string>
+     */
+    public function coverageWarnings(): array
+    {
+        return array_map(fn (UncoveredChoice $choice): string => $choice->warning(), $this->uncovered);
+    }
 
     /**
      * The warnings "club senza KPI" (D-502, D-503), for admin and manager.

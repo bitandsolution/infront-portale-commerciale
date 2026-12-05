@@ -1769,6 +1769,34 @@ return [
     // Slide library (M08 §4; DM-02, D-402…D-406).
     'content' => [
         // F6-03 (D-502, D-503): clubs without KPI, for admin and manager.
+        // F6-04 (D-508): tiers and formats chosen without a slide that covers them, for who approves.
+        'coverage_warnings' => [
+            'title' => 'Slide da aggiungere',
+            'hint' => 'Il documento si genera comunque, senza una slide per queste scelte. Le slide si aggiungono in "Contenuti › Libreria slide", con la condizione sul livello o sul format.',
+        ],
+        // F6-04 (M08 F-09; D-504…D-508): panel of the slide library.
+        'completeness' => [
+            'title' => 'Completezza',
+            'summary' => ':complete club completi su :total',
+            'show' => 'Mostra i dettagli',
+            'hide' => 'Nascondi i dettagli',
+            'intro' => 'Per ogni club vendibile della stagione: KPI, slide obbligatorie del documento club e slide per i livelli e i format a listino. L\'ultima riga riguarda le slide Infront del documento network. Gli avvisi non bloccano i documenti.',
+            'no_price_list' => 'Listino non presente: livelli e format non si controllano.',
+            'no_clubs' => 'Nessun club vendibile nella stagione.',
+            'network' => 'Documento network (slide Infront)',
+            'complete' => 'Completo',
+            'kpis_missing' => 'KPI mancanti: :missing su :total',
+            'kpis_stale' => 'KPI non aggiornati da oltre 6 mesi: :count',
+            'slides_missing' => 'Slide obbligatorie mancanti: :slides',
+            'tiers_uncovered' => 'Livelli senza slide: :names',
+            'formats_uncovered' => 'Format senza slide: :names',
+            'open_kpis' => 'KPI di :club',
+            'slides' => [
+                'cover' => 'copertina',
+                'recap' => 'recap',
+                'closing' => 'chiusura',
+            ],
+        ],
         'kpi_warnings' => [
             'title' => 'KPI da completare',
             'hint' => 'Il documento si genera comunque. I KPI si inseriscono in "Contenuti › KPI e digital"; le slide che li mostrano arrivano con i layout dei KPI.',
