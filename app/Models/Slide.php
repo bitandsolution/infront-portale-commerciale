@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Content\Data\LayoutOptions;
 use App\Enums\DocumentLayout;
 use App\Enums\SlideConditionType;
 use App\Enums\SlideDocumentType;
@@ -106,6 +107,15 @@ final class Slide extends Model
         }
 
         return $values;
+    }
+
+    /**
+     * Options of the layout of the slide (D-250, D-509…D-513): only the ones of its layout, each one
+     * null when it takes the default.
+     */
+    public function layoutOptions(): LayoutOptions
+    {
+        return LayoutOptions::fromArray($this->layout_options, $this->layout_code);
     }
 
     /**

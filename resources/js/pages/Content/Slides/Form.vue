@@ -3,18 +3,20 @@ import { Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { buttonClasses } from '@/components/buttons';
+import LayoutOptionsFields from '@/components/content/LayoutOptionsFields.vue';
 import CheckboxField from '@/components/forms/CheckboxField.vue';
 import SelectField from '@/components/forms/SelectField.vue';
 import TextField from '@/components/forms/TextField.vue';
 import { useTrans } from '@/composables/useTrans';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type { ContentSeason, LayoutData, Option, SlideFormData, SlideFormOptions } from '@/types';
+import type { ContentSeason, LayoutData, LayoutOptionValues, Option, SlideFormData, SlideFormOptions } from '@/types';
 
 /**
  * New slide or page of a slide of the library (M08 §4.1, §4.2; DM-02, D-402…D-406): title, scope and
  * club, document, section and order, kind (static or a layout), PNG 1920×1080 (none for the LED
  * simulation), conditions, active. One multipart request with the image (PUT spoofed as POST).
  * The rules are checked by the server (SlideRequest); the page only shows and hides fields.
+ * F6-05: options of the layout of the cover and of the recaps, with the preview (D-509…D-513).
  */
 const props = defineProps<{
     layout: LayoutData;
@@ -23,6 +25,8 @@ const props = defineProps<{
     options: SlideFormOptions;
     saveUrl: string;
     indexUrl: string;
+    /** Preview of the options of the saved layout, null for a new slide or one without image (D-512). */
+    previewUrl: string | null;
 }>();
 
 const { t } = useTrans();
@@ -55,6 +59,7 @@ const form = useForm<{
     is_active: boolean;
     image: File | null;
     conditions: Record<string, string[]>;
+    layout_options: LayoutOptionValues;
 }>({
     _method: props.slide === null ? 'post' : 'put',
     title: props.slide?.title ?? '',
@@ -67,7 +72,21 @@ const form = useForm<{
     is_active: props.slide?.isActive ?? true,
     image: null,
     conditions: {},
+    layout_options: props.slide?.layoutOptions ?? {
+        logo_left: '',
+        logo_top: '',
+        logo_width: '',
+        logo_height: '',
+        date_color: '',
+        accent_color: '',
+        text_color: '',
+    },
 });
+
+const formErrors = computed(() => form.errors as Record<string, string | undefined>);
+const layoutOptionKeys = computed(() => props.options.layoutOptions.keys[form.layout] ?? []);
+/** The preview draws the saved layout: hidden while the form shows another one. */
+const layoutPreviewUrl = computed(() => (props.slide !== null && form.layout === props.slide.layout ? props.previewUrl : null));
 
 const needsImage = computed(() => !props.options.imageLess.includes(form.layout));
 const systemHint = computed(() => {
@@ -368,6 +387,17 @@ function save(): void {
                             </template>
                         </div>
                     </section>
+
+                    <LayoutOptionsFields
+                        v-if="layoutOptionKeys.length > 0"
+                        v-model="form.layout_options"
+                        :keys="layoutOptionKeys"
+                        :config="options.layoutOptions"
+                        :preview-url="layoutPreviewUrl"
+                        :slide-title="form.title"
+                        :errors="formErrors"
+                        :disabled="readOnly"
+                    />
 
                     <CheckboxField
                         v-model="form.is_active"

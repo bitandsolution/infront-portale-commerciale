@@ -240,6 +240,8 @@ final class DocumentBuilder
         }
 
         $background = $this->slideImage($slide->image_file_id, $slide->title);
+        // F6-05 (D-250, D-509…D-512): the options of the slide as they are at this generation.
+        $options = $slide->layoutOptions();
 
         if ($slide->layout_code === DocumentLayout::Cover) {
             return [CoverLayout::page(
@@ -247,6 +249,8 @@ final class DocumentBuilder
                 $type,
                 $firstVersion->frozen_at?->copy()->setTimezone(self::TIMEZONE)->format('d/m/Y') ?? '',
                 $this->filePath($firstVersion->client_logo_file_id),
+                $options->logoBox,
+                $options->dateColor,
             )];
         }
 
@@ -265,12 +269,12 @@ final class DocumentBuilder
             return NetworkRecapLayout::pages(
                 $this->clubRecap($version, $clubRows),
                 $background,
-                RecapStyle::club($club?->primary_color, (string) $club?->name),
+                RecapStyle::club($options->accentColor ?? $club?->primary_color, (string) $club?->name, $options->textColor),
                 $title,
             );
         }
 
-        return NetworkRecapLayout::pages($this->networkRecap($version, $clubRows), $background, RecapStyle::network(), $title);
+        return NetworkRecapLayout::pages($this->networkRecap($version, $clubRows), $background, RecapStyle::network($options->textColor), $title);
     }
 
     /**

@@ -230,6 +230,11 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
             Route::post('contenuti/slide', [SlideController::class, 'store'])->name('content.slides.store');
             Route::get('contenuti/slide/{slide}', [SlideController::class, 'edit'])->whereNumber('slide')->name('content.slides.edit');
             Route::put('contenuti/slide/{slide}', [SlideController::class, 'update'])->whereNumber('slide')->name('content.slides.update');
+            // Preview of the options of the layout of a dynamic slide with sample data (D-512).
+            Route::get('contenuti/slide/{slide}/anteprima', [SlideController::class, 'preview'])
+                ->whereNumber('slide')
+                ->middleware('throttle:30,1')
+                ->name('content.slides.preview');
 
             // Simulation of the logo on the LED (D-398; DM-06): {scope} is "infront" (generic) or the
             // id of an Infront club, {kind} the kind of photo. Admin and manager see it, only the admin

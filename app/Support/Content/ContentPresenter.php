@@ -3,6 +3,9 @@
 namespace App\Support\Content;
 
 use App\Domain\Catalog\Services\PriceListGrid;
+use App\Domain\Content\Data\LayoutOptions;
+use App\Domain\Documents\Layouts\CoverLayout;
+use App\Domain\Documents\Layouts\NetworkRecapLayout;
 use App\Enums\DocumentLayout;
 use App\Enums\SeasonStatus;
 use App\Enums\SlideConditionType;
@@ -91,6 +94,27 @@ final class ContentPresenter
             'imageUrl' => $slide->image_file_id !== null ? route('files.download', $slide->image_file_id) : null,
             'isActive' => $slide->is_active,
             'conditions' => (object) $slide->conditionValues(),
+            'layoutOptions' => self::layoutOptionValues($slide->layoutOptions()),
+        ];
+    }
+
+    /**
+     * Fields of the options of the layout in the form (D-509…D-513): strings, empty for a default.
+     *
+     * @return array<string, string>
+     */
+    public static function layoutOptionValues(LayoutOptions $options): array
+    {
+        [$left, $top, $width, $height] = $options->logoBox ?? [null, null, null, null];
+
+        return [
+            'logo_left' => $left !== null ? (string) $left : '',
+            'logo_top' => $top !== null ? (string) $top : '',
+            'logo_width' => $width !== null ? (string) $width : '',
+            'logo_height' => $height !== null ? (string) $height : '',
+            LayoutOptions::DATE_COLOR => $options->dateColor ?? '',
+            LayoutOptions::ACCENT_COLOR => $options->accentColor ?? '',
+            LayoutOptions::TEXT_COLOR => $options->textColor ?? '',
         ];
     }
 
@@ -141,6 +165,20 @@ final class ContentPresenter
                 array_filter(DocumentLayout::cases(), fn (DocumentLayout $layout): bool => ! $layout->needsImage()),
             )),
             'conditions' => $conditions,
+            // F6-05 (D-250, D-509…D-513): options of each layout and their defaults.
+            'layoutOptions' => [
+                'keys' => (object) array_filter(array_combine(
+                    array_map(fn (DocumentLayout $layout): string => $layout->value, DocumentLayout::cases()),
+                    array_map(fn (DocumentLayout $layout): array => LayoutOptions::keys($layout), DocumentLayout::cases()),
+                )),
+                'defaults' => [
+                    'logoBoxes' => CoverLayout::LOGO_BOXES,
+                    'dateColor' => CoverLayout::DATE_COLOR,
+                    'textColor' => NetworkRecapLayout::TEXT_COLOR,
+                    'accentColor' => NetworkRecapLayout::HEADER_BACKGROUND,
+                ],
+                'slide' => ['width' => LayoutOptions::SLIDE_WIDTH, 'height' => LayoutOptions::SLIDE_HEIGHT, 'minBox' => LayoutOptions::MIN_BOX],
+            ],
         ];
     }
 

@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Support\Content;
+
+use App\Domain\Content\Data\LayoutOptions;
+use App\Domain\Documents\Data\LayoutPage;
+use App\Domain\Documents\Layouts\CoverLayout;
+use App\Domain\Documents\Layouts\NetworkRecapLayout;
+use App\Domain\Documents\Layouts\RecapStyle;
+use App\Enums\DocumentLayout;
+use App\Enums\DocumentType;
+use App\Enums\SlideDocumentType;
+use App\Enums\SlideScope;
+use App\Models\Club;
+use App\Models\Slide;
+use App\Support\Documents\SampleDeck;
+use App\Support\Text;
+use Illuminate\Support\Carbon;
+
+/**
+ * The page of a dynamic slide with sample data and the given options (D-512), drawn by the same
+ * layouts as the documents: the cover with a sample logo of the client and today's date, the club
+ * recap with a sample club recap, the network recap with three sample clubs and a discount. Null for
+ * a slide without options (static slides and the other layouts).
+ */
+final class LayoutPreview
+{
+    /**
+     * @param  string  $backgroundPath  the image of the slide
+     * @param  string  $folder  folder of the preview, where the sample logo is written
+     */
+    public static function page(Slide $slide, LayoutOptions $options, string $backgroundPath, string $folder): ?LayoutPage
+    {
+        return match ($slide->layout_code) {
+            DocumentLayout::Cover => self::cover($slide, $options, $backgroundPath, $folder),
+            DocumentLayout::ClubRecap => NetworkRecapLayout::pages(
+                SampleDeck::clubRecap(),
+                $backgroundPath,
+                self::clubStyle($slide, $options),
+                Text::get('documents.recap.variant_title', ['letter' => 'A']),
+            )[0],
+            DocumentLayout::NetworkRecap => NetworkRecapLayout::pages(
+                SampleDeck::recap(3, SampleDeck::DISCOUNT_PERCENT),
+                $backgroundPath,
+                RecapStyle::network($options->textColor),
+                Text::get('documents.recap.variant_title', ['letter' => 'A']),
+            )[0],
+            default => null,
+        };
+    }
+
+    /**
+     * Document type of the cover in the preview: the network for an Infront slide of the network or
+     * of both documents, the club otherwise.
+     */
+    public static function coverType(Slide $slide): DocumentType
+    {
+        return $slide->document_type === SlideDocumentType::Club || $slide->scope === SlideScope::Club
+            ? DocumentType::Club
+            : DocumentType::Network;
+    }
+
+    private static function cover(Slide $slide, LayoutOptions $options, string $backgroundPath, string $folder): LayoutPage
+    {
+        $logoPath = $folder.'/logo.png';
+        file_put_contents($logoPath, SampleDeck::clientLogo());
+
+        return CoverLayout::page(
+            $backgroundPath,
+            self::coverType($slide),
+            Carbon::now('Europe/Rome')->format('d/m/Y'),
+            $logoPath,
+            $options->logoBox,
+            $options->dateColor,
+        );
+    }
+
+    private static function clubStyle(Slide $slide, LayoutOptions $options): RecapStyle
+    {
+        $club = $slide->club_id !== null ? Club::query()->find($slide->club_id) : null;
+
+        return RecapStyle::club(
+            $options->accentColor ?? $club?->primary_color,
+            $club !== null ? $club->name : Text::get('content.layout_options.sample_club'),
+            $options->textColor,
+        );
+    }
+}

@@ -97,3 +97,36 @@ it('DM-04: without LED in the variant the three LED totals show "—" instead of
 
     expect(array_column($cells, 'text'))->toBe(['—', '—', '—']);
 });
+
+it('D-509: the cover draws the logo in the box of the slide and the date in its colour', function () {
+    $view = CoverLayout::viewData(
+        CoverLayout::page('/copertina.jpg', DocumentType::Club, '24/05/2027', '/logo.png', [40, 500, 600, 200], '#003876')->data,
+        fn (string $path): string => basename($path),
+    );
+
+    expect($view['texts'][0])->toMatchArray(['text' => '24/05/2027', 'color' => '#003876'])
+        ->and($view['logos'][0])->toMatchArray(['left' => 40, 'top' => 500, 'width' => 600, 'height' => 200, 'size' => 200]);
+});
+
+it('D-510, D-511: the text colour of a recap paints the texts on white; the header stays white and the title takes the accent', function () {
+    $page = NetworkRecapLayout::pages(SampleDeck::clubRecap(), '/sfondo.jpg', RecapStyle::club('#003876', 'SS Lazio', '#111111'), 'Proposta A')[0];
+    $view = layoutsRecapView($page->data);
+    $header = array_filter($view['texts'], fn (array $text): bool => $text['top'] === 453);
+    $title = array_values(array_filter($view['texts'], fn (array $text): bool => $text['text'] === 'Proposta A'));
+    $others = array_filter($view['texts'], fn (array $text): bool => $text['top'] !== 453 && $text['text'] !== 'Proposta A');
+
+    expect(array_unique(array_column($header, 'color')))->toBe([NetworkRecapLayout::HEADER_COLOR])
+        ->and($title[0]['color'])->toBe('#003876')
+        ->and($others)->not->toBeEmpty()
+        // Rows, totals, price and the VAT note.
+        ->and(array_values(array_unique(array_column($others, 'color'))))->toBe(['#111111']);
+});
+
+it('D-510: the network recap takes the text colour of the slide, with the red header of the original', function () {
+    $view = layoutsRecapView(NetworkRecapLayout::pages(SampleDeck::recap(3), '/sfondo.jpg', RecapStyle::network('#222222'))[0]->data);
+    $headerBoxes = array_filter($view['boxes'], fn (array $box): bool => $box['top'] === NetworkRecapLayout::HEADER_TOP);
+    $rows = array_filter($view['texts'], fn (array $text): bool => $text['top'] >= NetworkRecapLayout::ROWS_TOP);
+
+    expect(array_values(array_unique(array_column($headerBoxes, 'background'))))->toBe([NetworkRecapLayout::HEADER_BACKGROUND])
+        ->and(array_values(array_unique(array_column($rows, 'color'))))->toBe(['#222222']);
+});

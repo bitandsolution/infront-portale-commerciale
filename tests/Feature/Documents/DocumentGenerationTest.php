@@ -253,6 +253,39 @@ it('D-415: the club recap has the partnership and LED rows, the club colour and 
         ->and($recap->data['totals']->spots)->toBe(4 * 19);
 });
 
+it('D-250, D-509, D-510: the options of the cover and of the club recap reach the pages; a network recap keeps the club colour default', function () {
+    docgClubSlides($this, $this->lazio);
+    Slide::query()->where('title', 'Copertina Lazio')->update(['layout_options' => json_encode(['logo_box' => [40, 500, 600, 200], 'date_color' => '#003876', 'text_color' => '#FF0000'])]);
+    Slide::query()->where('title', 'Recap Lazio')->update(['layout_options' => json_encode(['accent_color' => '#003876', 'text_color' => '#111111'])]);
+    $a = docgGroup($this->agent, [[$this->lazio->id => ['tier' => true]]]);
+
+    docgApprove($this->admin, $a, [])->assertSessionHasNoErrors();
+
+    [$cover, $recap] = docgRenderer()->rendered[0]['pages'];
+    $style = $recap->data['style'];
+
+    expect($cover->data['logoBox'])->toBe([40, 500, 600, 200])
+        ->and($cover->data['dateColor'])->toBe('#003876')
+        // D-509: the cover has no text colour; an option of another layout is ignored.
+        ->and($cover->data)->not->toHaveKey('textColor')
+        ->and($style->headerBackground)->toBe('#003876')
+        ->and($style->textColor)->toBe('#111111');
+});
+
+it('D-250: without options the cover and the recap keep the defaults of layout-dinamici §3', function () {
+    docgClubSlides($this, $this->lazio);
+    $a = docgGroup($this->agent, [[$this->lazio->id => ['tier' => true]]]);
+
+    docgApprove($this->admin, $a, [])->assertSessionHasNoErrors();
+
+    [$cover, $recap] = docgRenderer()->rendered[0]['pages'];
+
+    expect($cover->data['logoBox'])->toBe([37, 536, 549, 181])
+        ->and($cover->data['dateColor'])->toBe('#FFFFFF')
+        ->and($recap->data['style']->headerBackground)->toBe('#87D8F7')
+        ->and($recap->data['style']->textColor)->toBe('#333333');
+});
+
 it('D-396: a network document of two variants has one recap per variant, titled "Proposta A" and "Proposta B"', function () {
     docgNetworkSlides($this);
     $roma = docgClub($this, 'AS Roma', 'ROMA');

@@ -5,6 +5,7 @@ namespace App\Domain\Content\Actions;
 use App\Domain\Audit\Data\AuditSubject;
 use App\Domain\Audit\Services\AuditLog;
 use App\Domain\Content\Data\ContentAuditValues;
+use App\Domain\Content\Data\LayoutOptions;
 use App\Domain\Content\Data\SlideData;
 use App\Domain\Content\Exceptions\ContentActionNotAllowed;
 use App\Domain\Files\Services\FileStorage;
@@ -54,6 +55,7 @@ final class CreateSlide
                 'kind' => $data->kind(),
                 'image_file_id' => $imageId,
                 'layout_code' => $data->layout,
+                'layout_options' => LayoutOptions::fromArray($data->layoutOptions->toArray(), $data->layout)->toArray(),
                 'language' => Slide::LANGUAGE,
                 'is_active' => $data->isActive,
                 'created_by' => $actor->id,

@@ -205,14 +205,14 @@ final class NetworkRecapLayout
         $top = $style->rowsTop;
 
         foreach ($rows as $row) {
-            self::row($view, $row, $top, $style->rowHeight, $style->nameLeft, $fitter, $asset);
+            self::row($view, $row, $top, $style->rowHeight, $style->nameLeft, $fitter, $asset, $style->textColor);
             $top += $style->rowHeight;
         }
 
         $priceBottom = $top;
 
         if ($totals !== null) {
-            self::totals($view, $totals, $top, $style->totalsHeight);
+            self::totals($view, $totals, $top, $style->totalsHeight, $style->textColor);
             $top += $style->totalsHeight;
             $priceBottom = $top;
 
@@ -224,7 +224,7 @@ final class NetworkRecapLayout
                 'align' => 'left',
                 'weight' => DocumentFontWeight::Regular->value,
                 'size' => self::VAT_NOTE_SIZE,
-                'color' => self::TEXT_COLOR,
+                'color' => $style->textColor,
                 'text' => Text::get('documents.network_recap.vat_note'),
                 'strike' => false,
             ];
@@ -235,7 +235,7 @@ final class NetworkRecapLayout
         $view['boxes'][] = self::box($priceLeft, $style->rowsTop, $priceRight - $priceLeft, $priceBottom - $style->rowsTop);
 
         if ($totals !== null) {
-            self::price($view, $totals, $style->rowsTop, $priceBottom);
+            self::price($view, $totals, $style->rowsTop, $priceBottom, $style->textColor);
         }
 
         if ($relegationNote !== null) {
@@ -249,7 +249,7 @@ final class NetworkRecapLayout
                 'align' => 'left',
                 'weight' => DocumentFontWeight::Bold->value,
                 'size' => $fitted->size,
-                'color' => self::TEXT_COLOR,
+                'color' => $style->textColor,
                 'text' => $fitted->text,
                 'strike' => false,
             ];
@@ -275,7 +275,7 @@ final class NetworkRecapLayout
      * @param  array{boxes: list<array<string, mixed>>, texts: list<array<string, mixed>>, logos: list<array<string, mixed>>}  $view
      * @param  Closure(string): string  $asset
      */
-    private static function row(array &$view, RecapRow $row, int $top, int $height, int $nameLeft, TextFitter $fitter, Closure $asset): void
+    private static function row(array &$view, RecapRow $row, int $top, int $height, int $nameLeft, TextFitter $fitter, Closure $asset, string $color): void
     {
         foreach (['club', 'format', 'matches', 'minutes', 'spots'] as $column) {
             $view['boxes'][] = self::box(self::COLUMNS[$column][0], $top, self::width($column), $height);
@@ -300,7 +300,7 @@ final class NetworkRecapLayout
             'align' => 'left',
             'weight' => DocumentFontWeight::Bold->value,
             'size' => $name->size,
-            'color' => self::TEXT_COLOR,
+            'color' => $color,
             'text' => $name->text,
             'strike' => false,
         ];
@@ -325,6 +325,7 @@ final class NetworkRecapLayout
                 $height,
                 $fitter->fit($value, DocumentFontWeight::Bold, self::TEXT_SIZE, self::innerWidth($column)),
                 DocumentFontWeight::Bold,
+                $color,
             );
         }
     }
@@ -334,7 +335,7 @@ final class NetworkRecapLayout
      *
      * @param  array{boxes: list<array<string, mixed>>, texts: list<array<string, mixed>>, logos: list<array<string, mixed>>}  $view
      */
-    private static function totals(array &$view, RecapTotals $totals, int $top, int $height): void
+    private static function totals(array &$view, RecapTotals $totals, int $top, int $height, string $color): void
     {
         $label = Text::get('documents.network_recap.total');
         $view['texts'][] = [
@@ -345,7 +346,7 @@ final class NetworkRecapLayout
             'align' => 'right',
             'weight' => DocumentFontWeight::Bold->value,
             'size' => self::TOTALS_SIZE,
-            'color' => self::TEXT_COLOR,
+            'color' => $color,
             'text' => $label,
             'strike' => false,
         ];
@@ -363,7 +364,7 @@ final class NetworkRecapLayout
 
         foreach ($values as $column => $value) {
             $view['boxes'][] = self::box(self::COLUMNS[$column][0], $top, self::width($column), $height);
-            $view['texts'][] = self::text($column, $top, $height, new FittedText($value, self::TOTALS_SIZE), DocumentFontWeight::Bold);
+            $view['texts'][] = self::text($column, $top, $height, new FittedText($value, self::TOTALS_SIZE), DocumentFontWeight::Bold, $color);
         }
     }
 
@@ -373,7 +374,7 @@ final class NetworkRecapLayout
      *
      * @param  array{boxes: list<array<string, mixed>>, texts: list<array<string, mixed>>, logos: list<array<string, mixed>>}  $view
      */
-    private static function price(array &$view, RecapTotals $totals, int $top, int $bottom): void
+    private static function price(array &$view, RecapTotals $totals, int $top, int $bottom, string $color): void
     {
         $lines = $totals->hasDiscount()
             ? [
@@ -396,7 +397,7 @@ final class NetworkRecapLayout
                 'align' => 'center',
                 'weight' => $weight->value,
                 'size' => $size,
-                'color' => self::TEXT_COLOR,
+                'color' => $color,
                 'text' => $text,
                 'strike' => $strike,
             ];

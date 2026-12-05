@@ -2,6 +2,7 @@
 
 use App\Enums\AliasSource;
 use App\Enums\CustomSlideLayout;
+use App\Enums\DocumentLayout;
 use App\Enums\FilePurpose;
 use App\Models\BenefitCategory;
 use App\Models\CalendarImport;
@@ -249,6 +250,8 @@ function routeMatrix(): array
         'content.slides.store' => ['method' => 'POST', 'expected' => $backOfficeForm],
         'content.slides.edit' => ['method' => 'GET', 'expected' => $backOffice],
         'content.slides.update' => ['method' => 'PUT', 'expected' => $backOfficeForm],
+        // F6-05 — preview of the options of the layout of a cover (D-512): admin and manager
+        'content.slides.preview' => ['method' => 'GET', 'expected' => $backOffice],
         // DM-06 — simulation of the logo on the LED (D-398): admin and manager see it, only the admin
         // saves and previews (the forms and the preview are sent empty: back with the errors)
         'pages.content_led_mockups' => ['method' => 'GET', 'expected' => $backOffice],
@@ -495,6 +498,13 @@ function matrixParameters(string $route): array
                 (new ContentSystemDataSeeder)->run();
 
                 return Slide::factory()->create()->id;
+            })(),
+        ],
+        $route === 'content.slides.preview' => [
+            'slide' => (function (): int {
+                (new ContentSystemDataSeeder)->run();
+
+                return Slide::factory()->layout(DocumentLayout::Cover)->create()->id;
             })(),
         ],
         $route === 'files.download' => ['storedFile' => storeTestFile(FilePurpose::ClientLogo)->id],

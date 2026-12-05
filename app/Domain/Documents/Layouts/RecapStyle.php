@@ -9,6 +9,8 @@ use App\Enums\DocumentLayout;
  * the club recap (§4.9, D-415) share the same grid, columns and texts; the club one starts lower on
  * its background, has taller rows and a header in the colour of the club, whose name heads the first
  * column. The title of a variant ("Proposta A", D-396) sits right-aligned above the table.
+ * F6-05 (D-250, D-510, D-511): the slide may change the accent of the club recap and the colour of the
+ * texts on white of both recaps; the texts of the header stay white.
  */
 final readonly class RecapStyle
 {
@@ -29,10 +31,11 @@ final readonly class RecapStyle
         public int $rowsPerPage,
         public ?string $firstColumnTitle = null,
         public int $nameLeft = NetworkRecapLayout::NAME_LEFT,
+        public string $textColor = NetworkRecapLayout::TEXT_COLOR,
     ) {}
 
     /** The network recap of the original (page 14 of the network example, D-314). */
-    public static function network(): self
+    public static function network(?string $textColor = null): self
     {
         return new self(
             layout: DocumentLayout::NetworkRecap,
@@ -43,15 +46,17 @@ final readonly class RecapStyle
             rowHeight: NetworkRecapLayout::ROW_HEIGHT,
             totalsHeight: NetworkRecapLayout::TOTALS_HEIGHT,
             rowsPerPage: NetworkRecapLayout::ROWS_PER_PAGE,
+            textColor: $textColor ?? NetworkRecapLayout::TEXT_COLOR,
         );
     }
 
     /**
      * The club recap (page 29 of the Udinese example, layout-dinamici §4.9, D-415): header at top 453,
      * 105 high, in the primary colour of the club (the red of the network without it); rows from top
-     * 559, 60 high; totals 90 high; the name of the club heads the first column.
+     * 559, 60 high; totals 90 high; the name of the club heads the first column. $color is the accent
+     * of the slide or, without it, the primary colour of the club.
      */
-    public static function club(?string $color, string $clubName): self
+    public static function club(?string $color, string $clubName, ?string $textColor = null): self
     {
         return new self(
             layout: DocumentLayout::ClubRecap,
@@ -64,6 +69,7 @@ final readonly class RecapStyle
             rowsPerPage: 5,
             firstColumnTitle: mb_strtoupper($clubName),
             nameLeft: NetworkRecapLayout::COLUMNS['club'][0] + NetworkRecapLayout::CELL_PADDING,
+            textColor: $textColor ?? NetworkRecapLayout::TEXT_COLOR,
         );
     }
 

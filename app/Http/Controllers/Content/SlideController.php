@@ -4,26 +4,35 @@ namespace App\Http\Controllers\Content;
 
 use App\Domain\Content\Actions\CreateSlide;
 use App\Domain\Content\Actions\UpdateSlide;
+use App\Domain\Content\Data\LayoutOptions;
 use App\Domain\Content\Exceptions\ContentActionNotAllowed;
 use App\Domain\Content\Services\ContentCompleteness;
+use App\Domain\Documents\Contracts\RendersPdf;
 use App\Domain\Sports\Services\CurrentSeason;
 use App\Enums\SeasonStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Content\SlidePreviewRequest;
 use App\Http\Requests\Content\SlideRequest;
 use App\Models\Club;
 use App\Models\Season;
 use App\Models\Slide;
+use App\Models\StoredFile;
 use App\Models\User;
 use App\Support\Content\CompletenessPresenter;
 use App\Support\Content\ContentPresenter;
+use App\Support\Content\LayoutPreview;
 use App\Support\Navigation\LayoutProps;
 use App\Support\Text;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
  * "Contenuti › Libreria slide" (M08 F-01…F-03; D-109, D-402…D-406): admin and manager. The slides of
@@ -68,6 +77,7 @@ class SlideController extends Controller
             'slide' => null,
             'options' => $presenter->options($season),
             'saveUrl' => route('content.slides.store'),
+            'previewUrl' => null,
             'indexUrl' => route('pages.content_slides'),
         ]);
     }
@@ -95,6 +105,10 @@ class SlideController extends Controller
             'slide' => ContentPresenter::form($slide),
             'options' => $presenter->options($season),
             'saveUrl' => route('content.slides.update', $slide),
+            // F6-05 (D-512): preview of the options of the layout, for a slide with its image.
+            'previewUrl' => LayoutOptions::hasOptions($slide->layout_code) && $slide->image_file_id !== null
+                ? route('content.slides.preview', $slide)
+                : null,
             'indexUrl' => route('pages.content_slides'),
         ]);
     }
@@ -106,6 +120,39 @@ class SlideController extends Controller
         return back()->with('toast', Toast::success($changed
             ? Text::get('content.toasts.slide_updated', ['slide' => $slide->refresh()->title])
             : Text::get('content.toasts.nothing_changed')));
+    }
+
+    /**
+     * PNG of the slide with sample data and the options of the form, not yet saved (D-512): only for
+     * the layouts with options and a slide with its image.
+     */
+    public function preview(SlidePreviewRequest $request, Slide $slide, RendersPdf $pipeline): HttpResponse
+    {
+        $image = $slide->image_file_id !== null ? StoredFile::query()->find($slide->image_file_id) : null;
+        $backgroundPath = $image !== null ? Storage::disk($image->disk)->path($image->path) : null;
+
+        if (! LayoutOptions::hasOptions($slide->layout_code) || $backgroundPath === null || ! is_file($backgroundPath)) {
+            abort(HttpResponse::HTTP_NOT_FOUND);
+        }
+
+        $folder = storage_path('framework/slide-previews/'.Str::ulid());
+        File::ensureDirectoryExists($folder, 0700);
+        $output = $folder.'/anteprima.png';
+
+        try {
+            $page = LayoutPreview::page($slide, $request->layoutOptions(), $backgroundPath, $folder)
+                ?? abort(HttpResponse::HTTP_NOT_FOUND);
+            $pipeline->screenshot($page, $output);
+            $png = (string) file_get_contents($output);
+        } finally {
+            File::deleteDirectory($folder);
+        }
+
+        return response($png, HttpResponse::HTTP_OK, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function writableSeason(?Season $season): Season
