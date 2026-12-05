@@ -17,12 +17,12 @@ Riferimenti: `docs/specs/spec-M08-contenuti-kpi.md`, progettazione-tecnica §5.3
 | RB-01…RB-03, §10 "stesso ordine" | ✅ `DocumentComposer` (unica implementazione, già pensata per un ingresso costruito a mano: `CompositionInput`); avviso `duplicateOrder` in libreria; **M08-CA1, CA2, CA3, CA4** con test |
 | F-04 Simulatore (**CA5**) | ✅ F6-02: "Contenuti › Simulatore" (D-494…D-498), slide escluse nel composer (D-495), pagine della simulazione LED come nel PDF (D-499) |
 | F-05 Schede KPI club e digital (**CA7**) | ❌ Nessuna tabella (`kpi_definitions`, `club_kpi_values`); voce di menu segnaposto `content_kpi` |
-| F-06 Aggregazioni network, RB-05 | ❌ |
+| F-06 Aggregazioni network, RB-05 | ✅ F6-03: `ClubKpis` (somme di tutti i club e per competizione, club mancanti elencati) |
 | F-08 Avviso KPI non aggiornati | ❌ |
 | F-09 Controllo di completezza | ❌ (esistono solo gli avvisi di copertina, recap, chiusura, simulazione LED e sfondo della slide composta nella composizione di un gruppo) |
-| `kpi_snapshot` del documento (D-111) | 🟡 Contiene solo i KPI di campagna della versione, nessun KPI di club (F6-03: `version` 2 con club e somme, D-500, D-501) |
+| `kpi_snapshot` del documento (D-111) | ✅ F6-03: `version` 2 con KPI di campagna, KPI dei club e somme network (D-500, D-501); **M08-CA7** con test |
 | `layout_texts` (D-202) | ❌ Serve ai testi dei layout KPI: con F7 |
-| M08-CA6 (recap club con listino, sconto, totale) | ✅ Nei fatti con DM-04 (D-415), senza un test con il nome del CA |
+| M08-CA6 (recap club con listino, sconto, totale) | ✅ DM-04 (D-415); test con il nome del CA dalla F6-03 |
 
 ## PR
 
@@ -64,4 +64,7 @@ Ordine (D-485): F6-01 → F6-02 → F6-03 → F6-04; F6-05 in parallelo. Il simu
 | F6-01 | ✅ Unita e collaudata il 24/11/2026 (#134): elenco, scheda, errori di fonte e periodo, decimali rifiutati, nessuna modifica, rimozione, ruoli, avviso oltre 6 mesi, audit `club_kpis.updated` |
 | Fuori fetta | ✅ #135 unita il 24/11/2026: `web-auth/webauthn-lib` 5.3.13 (avvisi di sicurezza del 17/11; vincolo diretto da togliere quando Fortify o `laravel/passkeys` lo richiederanno da soli) |
 | F6-02 | ✅ Collaudata il 25/11/2026 (#136, decisioni D-495…D-499): combinazione, slide escluse, indirizzo condivisibile e tasto "indietro" (corretto durante il collaudo), documento network, "Solo riepilogo", ruoli, nessun evento di audit; D-499 non provabile sulla VM (tutte le simulazioni LED configurate), coperta dai test |
-| F6-03 | 🔄 In revisione (PR `feat/f6-03-kpi-documents`, decisioni D-500…D-503 con la #137): `ClubKpis`, `kpi_snapshot` `version` 2, avviso "club senza KPI" (simulatore, dettaglio del gruppo e passo "Documento" per chi approva, `page_model`, `documents:compose`); test di M08-CA6, CA7, RB-05, D-251, D-414, D-502, D-503. Collaudo dopo la demo (D-485) |
+| F6-03 | ✅ Unita e collaudata il 26/11/2026 (#138, decisioni D-500…D-503 con la #137): avvisi "KPI da completare" nel simulatore (sola Lazio 12 su 13; Lazio + Roma 7 su 8 e 8 su 8), nel dettaglio del gruppo e nel passo "Documento" per chi approva (l'agente non li vede), sparizione con i 13 KPI della Roma; `kpi_snapshot` `version` 2 con `campaign`, `clubs` e `network` (`all`, `1`); M08-CA7 (valore cambiato: documento invariato; rigenerato: valore nuovo, anche nelle somme network); `documents:compose` con "KPI da completare:". ⚠️ Nel collaudo dei documenti va riavviato Horizon dopo ogni `checkout`: il worker già avviato genera i PDF con il codice precedente |
+| Fuori fetta | ✅ #139 unita e collaudata il 5/12/2026: il documento sostituito mentre è in coda o in preparazione diventa "Non riuscito" con il motivo ed evento `document.failed` a nome dell'admin; quello già pronto resta pronto (emerso nel collaudo di F6-03, documento 13 della VM rimasto "In preparazione"). 💡 Per tenere un documento in coda durante un collaudo: `sail artisan horizon:pause` e poi `horizon:continue`, non Ctrl+C |
+| Fuori fetta | ✅ #140 unita: Symfony 8.1.12 (avvisi di sicurezza del 25/11) |
+| Fuori fetta | ✅ #141 unita il 5/12/2026: `laravel/framework` 13.45.0 (16 avvisi di sicurezza del 3–4/12), `cross-spawn` 7.1.2 e `ws` 8.23.1; tolta l'eccezione di `picomatch` non più segnalata (controllo D-479 chiuso) |
