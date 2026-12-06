@@ -892,6 +892,8 @@ export interface GroupDocumentEntry {
     size: string | null;
     at: string | null;
     downloadUrl: string | null;
+    /** D-519: "Versione n · superata", or replaced by a regeneration (admin only); null for the current one. */
+    archiveLabel: string | null;
 }
 
 export interface GroupDocument {
@@ -901,7 +903,7 @@ export interface GroupDocument {
     /** F5-05 (D-470): the group is cancelled, the PDF stays as it was. */
     cancelled: boolean;
     regenerateUrl: string;
-    /** Replaced documents, for the admin only (D-205). */
+    /** Documents of superseded versions for everybody who sees the group (D-519); those replaced by a regeneration for the admin only (D-205). */
     previous: GroupDocumentEntry[];
 }
 
