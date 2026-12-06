@@ -13,6 +13,9 @@ use App\Domain\Content\Actions\SetClubKpis;
 use App\Domain\Content\Data\KpiInput;
 use App\Domain\Content\Data\SlideData;
 use App\Domain\Content\Services\CustomSlideContent;
+use App\Domain\Documents\Layouts\ClubKpisLayout;
+use App\Domain\Documents\Layouts\DigitalClubLayout;
+use App\Domain\Documents\Layouts\DigitalFiguresLayout;
 use App\Domain\Documents\Services\DocumentFonts;
 use App\Domain\Inventory\Actions\SetClubCapacities;
 use App\Domain\Inventory\Data\CapacityInput;
@@ -482,6 +485,23 @@ final class DemoPreparer
             $definitions[] = ['JUMBO', 'BRAND_EXPOSURE', 15, null, [SlideConditionType::LedFormat->value => ['DOMINATION', 'JUMBO']], $slide('jumbo')];
         } else {
             $definitions[] = ['CLUB', 'CLUB', 10, null, [], $slide('club')];
+            // F7-04: the KPI and the digital figures of the club, on the standard grid (D-516).
+            $names = KpiDefinition::query()->pluck('name', 'code');
+            $definitions[] = ['KPI_CLUB', 'CLUB', 20, DocumentLayout::ClubKpis, [], fn (): string => $this->artwork->clubKpis(
+                $text('club_kpis_title'),
+                array_map(fn (string $code): string => (string) $names->get($code, $code), ClubKpisLayout::KPI_CODES),
+                $accent,
+            )];
+            $definitions[] = ['DIGITAL_CLUB', 'CLUB', 30, DocumentLayout::DigitalClub, [], fn (): string => $this->artwork->digitalClub(
+                $text('digital_club_title'),
+                DigitalFiguresLayout::NETWORKS,
+                [
+                    'users' => (string) $names->get(DigitalClubLayout::USERS_CODE, DigitalClubLayout::USERS_CODE),
+                    'dem' => (string) $names->get(DigitalClubLayout::DEM_CODE, DigitalClubLayout::DEM_CODE),
+                    'total' => $text('digital_club_total'),
+                ],
+                $accent,
+            )];
         }
 
         $definitions[] = ['PARTNERSHIP', 'PARTNERSHIP', 10, null, [SlideConditionType::HasPartnership->value => ['true']], $slide('partnership')];

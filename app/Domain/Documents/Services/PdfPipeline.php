@@ -11,8 +11,10 @@ use App\Domain\Documents\Data\PdfReport;
 use App\Domain\Documents\Data\StaticSlidePage;
 use App\Domain\Documents\Exceptions\DocumentCheckFailed;
 use App\Domain\Documents\Layouts\CampaignKpisLayout;
+use App\Domain\Documents\Layouts\ClubKpisLayout;
 use App\Domain\Documents\Layouts\CoverLayout;
 use App\Domain\Documents\Layouts\CustomBlocksLayout;
+use App\Domain\Documents\Layouts\DigitalClubLayout;
 use App\Domain\Documents\Layouts\DigitalFiguresLayout;
 use App\Domain\Documents\Layouts\InvolvedClubsLayout;
 use App\Domain\Documents\Layouts\LedMockupLayout;
@@ -192,6 +194,8 @@ final class PdfPipeline implements RendersPdf
             DocumentLayout::NetworkKpis => NetworkKpisLayout::viewData($page->data, $this->fitter, $asset),
             DocumentLayout::CampaignKpis => CampaignKpisLayout::viewData($page->data, $this->fitter, $asset),
             DocumentLayout::DigitalFigures => DigitalFiguresLayout::viewData($page->data, $this->fitter, $asset),
+            DocumentLayout::ClubKpis => ClubKpisLayout::viewData($page->data, $this->fitter, $asset),
+            DocumentLayout::DigitalClub => DigitalClubLayout::viewData($page->data, $this->fitter, $asset),
         };
     }
 

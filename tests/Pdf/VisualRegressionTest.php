@@ -5,8 +5,10 @@ use App\Domain\Content\Services\CustomSlideContent;
 use App\Domain\Documents\Data\DocumentPage;
 use App\Domain\Documents\Data\StaticSlidePage;
 use App\Domain\Documents\Layouts\CampaignKpisLayout;
+use App\Domain\Documents\Layouts\ClubKpisLayout;
 use App\Domain\Documents\Layouts\CoverLayout;
 use App\Domain\Documents\Layouts\CustomBlocksLayout;
+use App\Domain\Documents\Layouts\DigitalClubLayout;
 use App\Domain\Documents\Layouts\DigitalFiguresLayout;
 use App\Domain\Documents\Layouts\InvolvedClubsLayout;
 use App\Domain\Documents\Layouts\LedMockupLayout;
@@ -31,7 +33,8 @@ use Illuminate\Support\Facades\File;
 | LED simulation (Jumbo, Domination, perspective); DM-07: slides composed with blocks (one column,
 | image on the left, content cut); F7-02: clubs involved (2 and 12 clubs, long name) and network KPI
 | (2 and 12 clubs, missing values, long names); F7-03: campaign KPI (sentence on top matches, title of a
-| variant, months not available) and digital key figures (2 clubs, 13 clubs on two pages, missing values). DejaVu substitute font, so CI and the VM draw the same pictures.
+| variant, months not available) and digital key figures (2 clubs, 13 clubs on two pages, missing values); F7-04: KPI of the club and digital
+| club (all values, missing values with the colour options). DejaVu substitute font, so CI and the VM draw the same pictures.
 |
 | A missing reference is written by the CI job "pdf" (VISUAL_REFERENCES_WRITE_MISSING=true) and
 | committed to the branch of the pull request: Antonio approves it by looking at the image in the
@@ -209,6 +212,35 @@ function visualCasePage(string $case, string $folder): DocumentPage
         return DigitalFiguresLayout::pages($folder.'/sfondo-digital.png', $rows, $totals, 'n.d.')[$page];
     }
 
+    // F7-04: KPI of the club and digital club on the standard grid (D-516), all the values or some
+    // missing ("n.d.", D-520) with the colour options (D-250).
+    if (str_starts_with($case, 'club_kpis_')) {
+        file_put_contents($folder.'/sfondo-kpi-club.png', SampleDeck::background('I numeri del club'));
+        $missing = $case === 'club_kpis_missing';
+
+        return ClubKpisLayout::page(
+            $folder.'/sfondo-kpi-club.png',
+            $missing ? [1_250_000, null, 615_600, null, 412, null] : SampleDeck::CLUB_KPI_VALUES,
+            'Fonti: '.SampleDeck::CLUB_KPI_SOURCES,
+            'n.d.',
+            $missing ? '#003876' : '#87D8F7',
+            $missing ? '#111111' : null,
+        );
+    }
+
+    if (str_starts_with($case, 'digital_club_')) {
+        file_put_contents($folder.'/sfondo-digital-club.png', SampleDeck::background('Il club digitale'));
+        $missing = $case === 'digital_club_missing';
+
+        return DigitalClubLayout::page(
+            $folder.'/sfondo-digital-club.png',
+            $missing ? ['FACEBOOK_FOLLOWERS' => 1_900_000, 'TIKTOK_FOLLOWERS' => 760_000] : SampleDeck::DIGITAL_CLUB_VALUES,
+            'n.d.',
+            $missing ? '#C8102E' : null,
+            $missing ? '#003876' : null,
+        );
+    }
+
     if ($case === 'club_recap') {
         file_put_contents($folder.'/sfondo-club.png', SampleDeck::background('Atletico Borgoverde - Proposta economica'));
 
@@ -367,4 +399,8 @@ it('layout §6.5 (D-311): the rendering matches the approved reference', functio
     'digital_figures_thirteen_page_1',
     'digital_figures_thirteen_page_2',
     'digital_figures_missing',
+    'club_kpis_full',
+    'club_kpis_missing',
+    'digital_club_full',
+    'digital_club_missing',
 ]);

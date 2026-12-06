@@ -67,6 +67,8 @@ return [
         'club' => [
             'copertina' => 'Copertina :club',
             'club' => 'Il club :club',
+            'kpi_club' => 'KPI club :club',
+            'digital_club' => 'Digital :club',
             'partnership' => 'Partnership :club',
             'hospitality' => 'Hospitality :club',
             'simulazione' => 'Simulazione LED :club',
@@ -90,6 +92,9 @@ return [
         'kpis_sources' => '* ** Fonti fittizie della demo',
         'digital_title' => 'Digital key figures',
         'campaign_title' => 'La campagna',
+        'club_kpis_title' => 'I numeri del :club',
+        'digital_club_title' => 'Il :club digitale',
+        'digital_club_total' => 'Fanbase digitale totale',
         'top_title' => 'Top partner',
         'top_text' => 'La partnership più completa',
         'led_title' => 'LED bordocampo',

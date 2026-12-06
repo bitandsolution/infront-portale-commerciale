@@ -21,8 +21,10 @@ use App\Domain\Documents\Data\RecapTotals;
 use App\Domain\Documents\Data\StaticSlidePage;
 use App\Domain\Documents\Exceptions\DocumentNotComposable;
 use App\Domain\Documents\Layouts\CampaignKpisLayout;
+use App\Domain\Documents\Layouts\ClubKpisLayout;
 use App\Domain\Documents\Layouts\CoverLayout;
 use App\Domain\Documents\Layouts\CustomBlocksLayout;
+use App\Domain\Documents\Layouts\DigitalClubLayout;
 use App\Domain\Documents\Layouts\DigitalFiguresLayout;
 use App\Domain\Documents\Layouts\InvolvedClubsLayout;
 use App\Domain\Documents\Layouts\LedMockupLayout;
@@ -275,6 +277,10 @@ final class DocumentBuilder
             return $this->digitalPages($composed, $background, $options, $kpis);
         }
 
+        if ($slide->layout_code === DocumentLayout::ClubKpis || $slide->layout_code === DocumentLayout::DigitalClub) {
+            return [$this->clubKpisPage($slide, $background, $options, $kpis)];
+        }
+
         $version = $versions[(string) $instance->variantLetter] ?? null;
 
         if ($version === null) {
@@ -372,6 +378,49 @@ final class DocumentBuilder
             $clubs,
             array_map(fn (string $code): ?int => isset($sums[$code]) && $sums[$code]->clubIds !== [] ? $sums[$code]->sum : null, DigitalFiguresLayout::KPI_CODES),
             $this->texts->get(LayoutTextKey::MissingValue),
+            $options->textColor,
+        );
+    }
+
+    /**
+     * KPI and digital figures of the club of the club document (F7-04; layout-dinamici §4.6, §4.7) from
+     * the KPI in force of the snapshot (D-500): the club of the slide, or the only club of the document.
+     * The values default to the colour of the club for the KPI grid (D-250); the note of the sources
+     * lists source and period of the values shown (D-203); a missing value is "n.d." (D-520).
+     */
+    private function clubKpisPage(Slide $slide, string $background, LayoutOptions $options, ?ClubKpiSet $kpis): LayoutPage
+    {
+        $clubs = $kpis->clubs ?? [];
+        $figures = $slide->club_id !== null ? ($clubs[$slide->club_id] ?? null) : (array_values($clubs)[0] ?? null);
+        $missing = $this->texts->get(LayoutTextKey::MissingValue);
+        $values = [];
+
+        foreach ($figures->kpis ?? [] as $code => $figure) {
+            $values[$code] = $figure->value;
+        }
+
+        if ($slide->layout_code === DocumentLayout::DigitalClub) {
+            return DigitalClubLayout::page($background, $values, $missing, $options->accentColor, $options->textColor);
+        }
+
+        $sources = [];
+
+        foreach (ClubKpisLayout::KPI_CODES as $code) {
+            $figure = $figures->kpis[$code] ?? null;
+
+            if ($figure !== null) {
+                $sources[] = ['source' => $figure->source, 'period' => $figure->period];
+            }
+        }
+
+        $club = $figures !== null ? Club::query()->find($figures->clubId) : null;
+
+        return ClubKpisLayout::page(
+            $background,
+            array_map(fn (string $code): ?int => $values[$code] ?? null, ClubKpisLayout::KPI_CODES),
+            $sources === [] ? '' : $this->texts->render(LayoutTextKey::SourcesNote, ['{fonti}' => ClubKpisLayout::sources($sources)]),
+            $missing,
+            $options->accentColor ?? $club?->primary_color,
             $options->textColor,
         );
     }

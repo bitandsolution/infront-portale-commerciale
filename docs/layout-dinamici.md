@@ -181,6 +181,8 @@ Nei PDF attuali questi valori sono **dentro le immagini statiche**: Udinese "600
 
 Valori in Interstate Black 72 px, centrati, colore `accent_color`. Icone ed etichette stanno nello sfondo, sotto ogni riquadro (y + 120). Fonti e periodo in nota a piè di pagina [75,1000 1770×40], Interstate Regular 16 px, generate dai campi fonte e periodo dei KPI (D-203).
 
+- ✅ **Implementato in F7-04** (`ClubKpisLayout`): slide del club per il documento club; valori dai KPI in vigore dello snapshot (D-500), "n.d." se mancano (D-520); valori centrati anche in verticale nei riquadri; colore d'accento predefinito = colore del club (D-250); nota "Fonti: …" da `layout_texts` con ogni coppia fonte (periodo) una volta sola, nell'ordine della griglia, in `text_color`; nessuna nota se il club non ha valori. Sfondo di prova disegnato sulla griglia in `demo:prepare` (D-516).
+
 ### 4.7 Digital club (club)
 💡 Griglia standard, sul modello della slide 7 del PPTX Lazio:
 
@@ -190,6 +192,8 @@ Valori in Interstate Black 72 px, centrati, colore `accent_color`. Icone ed etic
 | Utenti digitali | [208,520 680×60] | Interstate Bold 28 px |
 | Contatti DEM | [208,637 680×60] | Interstate Bold 28 px |
 | Totale fanbase digitale = somma dei social + utenti digitali | [170,837 1595×80] | Interstate Black 56 px, centrato |
+
+- ✅ **Implementato in F7-04** (`DigitalClubLayout`): totale = follower dei 5 social + utenti digitali, solo i valori presenti, contatti DEM esclusi (D-517); "n.d." per un valore mancante o per un totale senza valori (D-520); `text_color` per i valori, `accent_color` per il totale. I 5 riquadri dei social si sovrappongono di 40 px (200 di larghezza con passo 160): i valori restano centrati nel loro riquadro.
 
 Icone ed etichette nello sfondo. ❓ La somma del totale va confermata con Infront: nel PPTX Lazio "3,5 mln" non coincide con la somma dei valori esposti.
 

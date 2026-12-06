@@ -15,7 +15,9 @@ namespace App\Enums;
  * involved (InvolvedClubsLayout) and the network KPI (NetworkKpisLayout), both of the network
  * document, restricted to the clubs of the competition of their condition (D-251); F7-03 the KPI of
  * the campaign (CampaignKpisLayout, one page per variant) and the digital key figures
- * (DigitalFiguresLayout, continued on more pages beyond 12 clubs).
+ * (DigitalFiguresLayout, continued on more pages beyond 12 clubs); F7-04 the KPI of the club
+ * (ClubKpisLayout) and its digital figures (DigitalClubLayout), slides of the club for the club
+ * document, drawn on the standard grid (D-516).
  */
 enum DocumentLayout: string
 {
@@ -28,6 +30,8 @@ enum DocumentLayout: string
     case NetworkKpis = 'network_kpis';
     case CampaignKpis = 'campaign_kpis';
     case DigitalFigures = 'digital_figures';
+    case ClubKpis = 'club_kpis';
+    case DigitalClub = 'digital_club';
 
     /**
      * Blade view of the layout (resources/views/documents/layouts).
@@ -35,7 +39,7 @@ enum DocumentLayout: string
     public function view(): string
     {
         return match ($this) {
-            self::Cover, self::NetworkRecap, self::ClubRecap, self::InvolvedClubs, self::NetworkKpis, self::CampaignKpis, self::DigitalFigures => 'documents.layouts.positioned',
+            self::Cover, self::NetworkRecap, self::ClubRecap, self::InvolvedClubs, self::NetworkKpis, self::CampaignKpis, self::DigitalFigures, self::ClubKpis, self::DigitalClub => 'documents.layouts.positioned',
             self::LedMockup => 'documents.layouts.led-mockup',
             self::CustomBlocks => 'documents.layouts.custom-blocks',
         };
@@ -93,7 +97,7 @@ enum DocumentLayout: string
     {
         return match ($this) {
             self::NetworkRecap, self::InvolvedClubs, self::NetworkKpis, self::CampaignKpis, self::DigitalFigures => DocumentType::Network,
-            self::ClubRecap => DocumentType::Club,
+            self::ClubRecap, self::ClubKpis, self::DigitalClub => DocumentType::Club,
             self::Cover, self::LedMockup, self::CustomBlocks => null,
         };
     }

@@ -216,7 +216,8 @@ class SlideRequest extends FormRequest
             $validator->errors()->add('layout', match (true) {
                 $layout === DocumentLayout::NetworkRecap => Text::get('content.validation.recap_network'),
                 $documentType === DocumentType::Network => Text::get('content.validation.layout_network', ['layout' => $layout->label()]),
-                default => Text::get('content.validation.recap_club'),
+                $layout === DocumentLayout::ClubRecap => Text::get('content.validation.recap_club'),
+                default => Text::get('content.validation.layout_club', ['layout' => $layout->label()]),
             });
         }
     }
