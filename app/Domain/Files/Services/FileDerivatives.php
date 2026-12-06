@@ -4,6 +4,7 @@ namespace App\Domain\Files\Services;
 
 use App\Domain\Files\Exceptions\InvalidFile;
 use App\Enums\FileDerivativeKind;
+use App\Enums\FileType;
 use App\Models\StoredFile;
 use App\Models\StoredFileDerivative;
 use GdImage;
@@ -19,6 +20,9 @@ use LogicException;
  * - Thumbnail (DM-05): the image scaled to fit 480×270 with its proportions, on a white background
  *   (a transparent PNG would turn black in a JPEG), as a JPEG stored through FileStorage (checked
  *   and re-encoded like every image) with the purpose "thumbnail".
+ * - JPEG q85 (D-310; F7-05b): the PNG slide at the same 1920×1080, transparent areas white as on
+ *   a printed page, with the purpose "slide_jpeg" (checked, not compressed a second time); the PDF
+ *   pipeline then copies it as it is. A JPEG original is its own JPEG: nothing is derived.
  *
  * Two requests for the same missing thumbnail: the second insert hits the unique key (original,
  * kind), its transaction is rolled back (FileStorage deletes its file) and the first thumbnail is
@@ -26,13 +30,20 @@ use LogicException;
  */
 final class FileDerivatives
 {
-    private const JPEG_QUALITY = 80;
-
     public function __construct(private readonly FileStorage $storage) {}
 
     public function thumbnail(StoredFile $original): StoredFile
     {
         return $this->derive($original, FileDerivativeKind::Thumbnail);
+    }
+
+    /**
+     * The image of a slide for the PDF (D-310): the original when it is already a JPEG, otherwise its
+     * JPEG q85, made once and reused by every following document.
+     */
+    public function slideJpeg(StoredFile $original): StoredFile
+    {
+        return $original->type() === FileType::Jpeg ? $original : $this->derive($original, FileDerivativeKind::JpegQ85);
     }
 
     public function derive(StoredFile $original, FileDerivativeKind $kind): StoredFile
@@ -53,7 +64,7 @@ final class FileDerivatives
             throw InvalidFile::unreadable();
         }
 
-        $jpeg = $this->scaled($contents, $kind->box());
+        $jpeg = $this->scaled($contents, $kind->box(), $kind->quality());
 
         try {
             return DB::transaction(function () use ($original, $kind, $jpeg): StoredFile {
@@ -84,7 +95,7 @@ final class FileDerivatives
     /**
      * @param  array{int, int}  $box
      */
-    private function scaled(string $contents, array $box): string
+    private function scaled(string $contents, array $box, int $quality): string
     {
         $image = @imagecreatefromstring($contents);
 
@@ -113,7 +124,7 @@ final class FileDerivatives
         ob_start();
 
         try {
-            $written = imagejpeg($target, null, self::JPEG_QUALITY);
+            $written = imagejpeg($target, null, $quality);
         } finally {
             $output = (string) ob_get_clean();
         }

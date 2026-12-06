@@ -18,7 +18,9 @@ use App\Support\Text;
  * - custom slide image: image of a slide composed with blocks by the agent (D-399, D-430; DM-07),
  *   JPEG or PNG up to 5 MB and 5000 pixels per side, re-encoded like every image;
  * - thumbnail: JPEG derived by the portal from an image (stored_file_derivatives, D-420), at most
- *   480 pixels per side and 1 MB; who sees the original sees its thumbnail.
+ *   480 pixels per side and 1 MB; who sees the original sees its thumbnail;
+ * - slide JPEG: JPEG quality 85 derived by the portal from a PNG slide for the PDF (D-310; F7-05b),
+ *   at most 1920 pixels per side and 10 MB, not re-encoded again; who sees the original sees it.
  *
  * Logos accept at most 5000 pixels per side: beyond that a small file could ask for hundreds of
  * megabytes once decoded.
@@ -35,6 +37,7 @@ enum FilePurpose: string
     case Thumbnail = 'thumbnail';
     case FieldPhoto = 'field_photo';
     case CustomSlideImage = 'custom_slide_image';
+    case SlideJpeg = 'slide_jpeg';
 
     private const MEGABYTE = 1024 * 1024;
 
@@ -48,7 +51,7 @@ enum FilePurpose: string
             self::SlideImage => [FileType::Png],
             self::CalendarImport => [FileType::Xlsx],
             self::GeneratedPdf => [FileType::Pdf],
-            self::Thumbnail => [FileType::Jpeg],
+            self::Thumbnail, self::SlideJpeg => [FileType::Jpeg],
             self::FieldPhoto, self::CustomSlideImage => [FileType::Jpeg, FileType::Png],
         };
     }
@@ -65,6 +68,7 @@ enum FilePurpose: string
             self::CalendarImport => 5 * self::MEGABYTE,
             self::GeneratedPdf => null,
             self::Thumbnail => self::MEGABYTE,
+            self::SlideJpeg => 10 * self::MEGABYTE,
             self::FieldPhoto => 10 * self::MEGABYTE,
             self::CustomSlideImage => 5 * self::MEGABYTE,
         };
@@ -88,6 +92,7 @@ enum FilePurpose: string
         return match ($this) {
             self::ClientLogo, self::ClubLogo, self::FieldPhoto, self::CustomSlideImage => 5000,
             self::Thumbnail => 480,
+            self::SlideJpeg => 1920,
             default => null,
         };
     }
@@ -95,6 +100,16 @@ enum FilePurpose: string
     /**
      * Italian name for the messages and the server commands (lang/it/files.php).
      */
+    /**
+     * Whether FileStorage re-encodes the image (PR-06): every uploaded image is, to drop what it may
+     * hide. The JPEG q85 of a slide for the PDF (D-310) is made by the server from a stored image, and
+     * a second compression at quality 90 would only make it heavier and lose quality.
+     */
+    public function reencodes(): bool
+    {
+        return $this !== self::SlideJpeg;
+    }
+
     public function label(): string
     {
         return Text::get('files.purposes.'.$this->value);

@@ -9,8 +9,9 @@ use RuntimeException;
  * become JPEG quality 85 at the same 1920×1080; JPEG images are used as they are (re-encoding would
  * only lose quality).
  *
- * In S1 the converted file lives in the folder of the job. Slice F7 keeps it as a derivative of the
- * stored file (table stored_file_derivatives, D-310), so it is converted only once.
+ * In S1 the converted file lived in the folder of the job. Since F7-05b DocumentBuilder passes the
+ * JPEG q85 derivative of the stored slide (stored_file_derivatives, FileDerivatives::slideJpeg()),
+ * made once, so here it is only copied; the conversion still serves the PDF trial and the previews.
  */
 final class SlideImages
 {

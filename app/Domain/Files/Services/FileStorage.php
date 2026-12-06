@@ -20,7 +20,8 @@ use LogicException;
  *
  * 1. checks the content against the rules of the purpose (FileInspector): an invalid file throws
  *    InvalidFile with the Italian message for the user;
- * 2. re-encodes the images (ImageReencoder);
+ * 2. re-encodes the images (ImageReencoder), except the JPEG q85 of the slides made by the server
+ *    for the PDF (FilePurpose::reencodes(), D-310);
  * 3. writes the file on the private disk at "<purpose>/<yyyy>/<mm>/<ulid>.<ext>": the name never
  *    comes from the user, the extension comes from the real type, an existing path is never
  *    overwritten;
@@ -63,7 +64,7 @@ final class FileStorage
         $inspected = $this->inspector->inspect($contents, $purpose);
         $type = $inspected->type;
 
-        if ($type->isImage() && $inspected->width !== null && $inspected->height !== null) {
+        if ($purpose->reencodes() && $type->isImage() && $inspected->width !== null && $inspected->height !== null) {
             $contents = $this->reencoder->reencode($contents, $type, $inspected->width, $inspected->height);
         }
 

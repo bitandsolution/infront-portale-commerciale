@@ -31,6 +31,7 @@ use App\Domain\Documents\Layouts\LedMockupLayout;
 use App\Domain\Documents\Layouts\NetworkKpisLayout;
 use App\Domain\Documents\Layouts\NetworkRecapLayout;
 use App\Domain\Documents\Layouts\RecapStyle;
+use App\Domain\Files\Services\FileDerivatives;
 use App\Enums\DiscountType;
 use App\Enums\DocumentLayout;
 use App\Enums\DocumentType;
@@ -97,6 +98,7 @@ final class DocumentBuilder
         private readonly LedMockups $ledMockups,
         private readonly CustomSlideImages $customImages,
         private readonly LayoutTexts $texts,
+        private readonly FileDerivatives $derivatives,
     ) {}
 
     public function build(ProposalGroup $group): BuiltDocument
@@ -738,13 +740,23 @@ final class DocumentBuilder
         ], fn (string $value): bool => $value !== '')).'.pdf';
     }
 
+    /**
+     * Path of the image of a slide for the PDF: its JPEG q85, made at the first document and reused
+     * afterwards (D-310), so that the pipeline only copies it.
+     */
     private function slideImage(?int $fileId, string $title): string
     {
         if ($fileId === null) {
             throw DocumentNotComposable::slideWithoutImage($title);
         }
 
-        return $this->filePath($fileId) ?? throw DocumentNotComposable::fileMissing($title);
+        $file = StoredFile::query()->find($fileId);
+
+        if ($file === null || $this->filePath($file->id) === null) {
+            throw DocumentNotComposable::fileMissing($title);
+        }
+
+        return $this->filePath($this->derivatives->slideJpeg($file)->id) ?? throw DocumentNotComposable::fileMissing($title);
     }
 
     /**
