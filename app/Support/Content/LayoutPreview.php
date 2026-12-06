@@ -7,7 +7,9 @@ use App\Domain\Content\Services\LayoutTexts;
 use App\Domain\Documents\Data\LayoutPage;
 use App\Domain\Documents\Data\NetworkRecap;
 use App\Domain\Documents\Layouts\CampaignKpisLayout;
+use App\Domain\Documents\Layouts\ClubKpisLayout;
 use App\Domain\Documents\Layouts\CoverLayout;
+use App\Domain\Documents\Layouts\DigitalClubLayout;
 use App\Domain\Documents\Layouts\DigitalFiguresLayout;
 use App\Domain\Documents\Layouts\InvolvedClubsLayout;
 use App\Domain\Documents\Layouts\NetworkKpisLayout;
@@ -29,7 +31,8 @@ use Illuminate\Support\Carbon;
  * layouts as the documents: the cover with a sample logo of the client and today's date, the club
  * recap with a sample club recap, the network recap with three sample clubs and a discount, the clubs
  * involved and the network KPI with six sample clubs (F7-02), the campaign of a sample proposal and
- * the digital key figures of six sample clubs (F7-03). Null for
+ * the digital key figures of six sample clubs (F7-03), the KPI and digital figures of a sample club
+ * (F7-04). Null for
  * a slide without options (static slides and the other layouts).
  */
 final class LayoutPreview
@@ -66,6 +69,22 @@ final class LayoutPreview
             // F7-03: the campaign of a sample proposal, the digital key figures of six sample clubs.
             DocumentLayout::CampaignKpis => self::campaign($backgroundPath, $options),
             DocumentLayout::DigitalFigures => self::digital($backgroundPath, $options, $folder),
+            // F7-04: the KPI and digital figures of a sample club, in the colour of the club of the slide.
+            DocumentLayout::ClubKpis => ClubKpisLayout::page(
+                $backgroundPath,
+                SampleDeck::CLUB_KPI_VALUES,
+                app(LayoutTexts::class)->render(LayoutTextKey::SourcesNote, ['{fonti}' => SampleDeck::CLUB_KPI_SOURCES]),
+                app(LayoutTexts::class)->get(LayoutTextKey::MissingValue),
+                $options->accentColor ?? self::clubColor($slide),
+                $options->textColor,
+            ),
+            DocumentLayout::DigitalClub => DigitalClubLayout::page(
+                $backgroundPath,
+                SampleDeck::DIGITAL_CLUB_VALUES,
+                app(LayoutTexts::class)->get(LayoutTextKey::MissingValue),
+                $options->accentColor,
+                $options->textColor,
+            ),
             default => null,
         };
     }
@@ -79,6 +98,11 @@ final class LayoutPreview
         return $slide->document_type === SlideDocumentType::Club || $slide->scope === SlideScope::Club
             ? DocumentType::Club
             : DocumentType::Network;
+    }
+
+    private static function clubColor(Slide $slide): ?string
+    {
+        return $slide->club_id !== null ? Club::query()->find($slide->club_id)?->primary_color : null;
     }
 
     /** The sample recap with the texts of the layouts in force (D-518, F7-01), like the documents. */

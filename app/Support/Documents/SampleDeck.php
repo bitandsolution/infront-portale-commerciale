@@ -53,6 +53,26 @@ final class SampleDeck
 
     private const LONG_NAME = 'Associazione Sportiva Dilettantistica Unione Calcio Borgoverde e Valle del Torrente Alto';
 
+    /**
+     * Sample KPI of a club in the order of ClubKpisLayout::KPI_CODES (F7-04): fanbase, average fans,
+     * attendance, home audience, broadcasts, season tickets.
+     */
+    public const CLUB_KPI_VALUES = [1_250_000, 32_400, 615_600, 18_300_000, 412, 21_800];
+
+    /** Sources and periods of the sample KPI of a club, as the note lists them (F7-04). */
+    public const CLUB_KPI_SOURCES = 'Ricerca di mercato (2026) · Dati del club (stagione 2026-27)';
+
+    /** Sample digital figures of a club by KPI code (F7-04). */
+    public const DIGITAL_CLUB_VALUES = [
+        'FACEBOOK_FOLLOWERS' => 1_900_000,
+        'INSTAGRAM_FOLLOWERS' => 1_350_000,
+        'X_FOLLOWERS' => 420_000,
+        'YOUTUBE_FOLLOWERS' => 185_000,
+        'TIKTOK_FOLLOWERS' => 760_000,
+        'DIGITAL_USERS' => 240_000,
+        'DEM_CONTACTS' => 96_000,
+    ];
+
     /** Sums of fans, live audience and stadium spectators of the sample network KPI (F7-02). */
     public const NETWORK_KPI_SUMS = [12_400_000, 3_150_000, 1_240_000];
 

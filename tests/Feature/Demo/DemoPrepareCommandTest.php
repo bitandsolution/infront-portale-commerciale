@@ -98,16 +98,19 @@ it('D-400: demo:prepare prepares season, clubs, calendar, catalog, clients, slid
         ->and(Client::query()->where('owner_id', User::query()->where('email', 'agente1@example.test')->value('id'))->count())->toBe(4);
 
     // Slides: 16 of the network (F7-02: clubs involved and network KPI of Serie A; F7-03: KPI of the
-    // campaign and digital key figures) and 8 for each of the five clubs (D-405, D-428).
+    // campaign and digital key figures) and 10 for each of the five clubs (D-405, D-428; F7-04: KPI and
+    // digital of the club).
     expect(Slide::query()->where('scope', 'infront')->count())->toBe(16)
-        ->and(Slide::query()->where('scope', 'club')->count())->toBe(40)
+        ->and(Slide::query()->where('scope', 'club')->count())->toBe(50)
         ->and(Slide::query()->where('layout_code', DocumentLayout::CustomBlocks->value)->count())->toBe(6)
         ->and(Slide::query()->where('layout_code', DocumentLayout::LedMockup->value)->whereNull('image_file_id')->count())->toBe(6)
         ->and(Slide::query()->whereNull('image_file_id')->count())->toBe(6)
         ->and(Slide::query()->where('layout_code', DocumentLayout::InvolvedClubs->value)->count())->toBe(1)
         ->and(Slide::query()->where('layout_code', DocumentLayout::NetworkKpis->value)->count())->toBe(1)
         ->and(Slide::query()->where('layout_code', DocumentLayout::CampaignKpis->value)->count())->toBe(1)
-        ->and(Slide::query()->where('layout_code', DocumentLayout::DigitalFigures->value)->count())->toBe(1);
+        ->and(Slide::query()->where('layout_code', DocumentLayout::DigitalFigures->value)->count())->toBe(1)
+        ->and(Slide::query()->where('layout_code', DocumentLayout::ClubKpis->value)->count())->toBe(5)
+        ->and(Slide::query()->where('layout_code', DocumentLayout::DigitalClub->value)->count())->toBe(5);
 
     // Without the folder of the demo: only the three generic Infront photos, drawn.
     expect(LedMockupSetting::query()->whereNull('club_id')->count())->toBe(3)
@@ -116,7 +119,7 @@ it('D-400: demo:prepare prepares season, clubs, calendar, catalog, clients, slid
 
     // Everything written through the Actions: audit events of the admin and of the agent.
     expect(AuditEvent::query()->where('action', 'calendar_import.confirmed')->count())->toBe(1)
-        ->and(AuditEvent::query()->where('action', 'slide.created')->count())->toBe(56);
+        ->and(AuditEvent::query()->where('action', 'slide.created')->count())->toBe(66);
 
     // F6-01: fictitious KPI and digital of the five clubs, one audit event per club.
     expect(ClubKpiValue::query()->where('season_id', $season->id)->count())->toBe(65)

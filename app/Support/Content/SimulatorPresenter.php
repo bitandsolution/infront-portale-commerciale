@@ -194,7 +194,7 @@ final class SimulatorPresenter
             DocumentLayout::NetworkRecap, DocumentLayout::ClubRecap => 'recap',
             DocumentLayout::LedMockup => 'led',
             DocumentLayout::CustomBlocks => 'custom',
-            DocumentLayout::InvolvedClubs, DocumentLayout::NetworkKpis, DocumentLayout::CampaignKpis, DocumentLayout::DigitalFigures => 'kpi',
+            DocumentLayout::InvolvedClubs, DocumentLayout::NetworkKpis, DocumentLayout::CampaignKpis, DocumentLayout::DigitalFigures, DocumentLayout::ClubKpis, DocumentLayout::DigitalClub => 'kpi',
         };
     }
 

@@ -110,6 +110,71 @@ final class DemoArtwork
     }
 
     /**
+     * Background of the KPI of a club (F7-04, D-516, layout-dinamici §4.6): the light page with the
+     * six boxes of the standard 3 × 2 grid and the label of each KPI under its box (y + 120).
+     *
+     * @param  list<string>  $labels  labels of the six KPI, row by row
+     * @param  array{int, int, int}  $accent
+     */
+    public function clubKpis(string $title, array $labels, array $accent): string
+    {
+        $image = imagecreatefromstring($this->light($title, $accent));
+
+        if ($image === false) {
+            return $this->light($title, $accent);
+        }
+
+        $box = $this->color($image, [232, 232, 232]);
+        $line = $this->color($image, $accent);
+
+        foreach ([[140, 360], [710, 360], [1280, 360], [140, 700], [710, 700], [1280, 700]] as $index => [$left, $top]) {
+            imagefilledrectangle($image, $left, $top, $left + 499, $top + 109, $box);
+            imagefilledrectangle($image, $left + 200, $top + 112, $left + 299, $top + 116, $line);
+            $label = mb_strtoupper($labels[$index] ?? '');
+            $this->text($image, $label, $left + 250 - intdiv($this->textWidth($label, 24, 700), 2), $top + 160, 24, [90, 90, 90]);
+        }
+
+        return $this->png($image);
+    }
+
+    /**
+     * Background of the digital figures of a club (F7-04, D-516, layout-dinamici §4.7): the light page
+     * with the label above each box of the standard grid (five social networks, digital users, DEM
+     * contacts, total of the digital fanbase).
+     *
+     * @param  list<string>  $socials  names of the five social networks
+     * @param  array{users: string, dem: string, total: string}  $labels
+     * @param  array{int, int, int}  $accent
+     */
+    public function digitalClub(string $title, array $socials, array $labels, array $accent): string
+    {
+        $image = imagecreatefromstring($this->light($title, $accent));
+
+        if ($image === false) {
+            return $this->light($title, $accent);
+        }
+
+        $box = $this->color($image, [232, 232, 232]);
+
+        foreach ($socials as $index => $name) {
+            $left = 960 + 160 * $index;
+            imagefilledrectangle($image, $left + 24, 625, $left + 175, 714, $box);
+            $this->text($image, $name, $left + 100 - intdiv($this->textWidth($name, 20, 700), 2), 612, 20, [90, 90, 90]);
+        }
+
+        foreach ([[520, $labels['users']], [637, $labels['dem']]] as [$top, $label]) {
+            imagefilledrectangle($image, 208, $top, 887, $top + 59, $box);
+            $this->text($image, mb_strtoupper($label), 208, $top - 10, 20, [90, 90, 90]);
+        }
+
+        imagefilledrectangle($image, 170, 837, 1764, 916, $this->color($image, [225, 225, 225]));
+        $total = mb_strtoupper($labels['total']);
+        $this->text($image, $total, 967 - intdiv($this->textWidth($total, 24, 700), 2), 822, 24, [90, 90, 90]);
+
+        return $this->png($image);
+    }
+
+    /**
      * Background of the KPI of the campaign (F7-03, layout-dinamici §4.4): the light page with the four
      * slanted bands of the template under the texts written by the system.
      *

@@ -81,6 +81,7 @@ return [
         'image_required' => 'Carica l\'immagine della slide (PNG 1920×1080).',
         'recap_network' => 'Il recap network è una slide Infront del documento network.',
         'recap_club' => 'Il recap club è una slide del club per il documento club.',
+        'layout_club' => 'Il layout «:layout» è una slide del club per il documento club.',
         'layout_network' => 'Il layout «:layout» è una slide Infront del documento network.',
         'condition_value' => 'Valore non ammesso per la condizione :condition.',
         'condition_boolean' => 'Per :condition scegli Sì oppure No.',
@@ -159,6 +160,8 @@ return [
         'network_kpis' => 'KPI network',
         'campaign_kpis' => 'KPI campagna',
         'digital_figures' => 'Digital key figures',
+        'club_kpis' => 'KPI club',
+        'digital_club' => 'Digital club',
     ],
 
     // Slides composed with blocks (D-399, D-428…D-432; DM-07).
