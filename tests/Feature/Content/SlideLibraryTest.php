@@ -183,6 +183,15 @@ it('D-405: the network recap is an Infront slide of the network document, the cl
         ->post(route('content.slides.store'), slidesForm(['layout' => 'network_recap', 'document_type' => 'both']))
         ->assertSessionHasErrors(['layout' => 'Il recap network è una slide Infront del documento network.']);
 
+    // F7-02: the clubs involved and the network KPI belong to the network document too.
+    $this->actingAs($admin)
+        ->post(route('content.slides.store'), slidesForm(['layout' => 'network_kpis', 'document_type' => 'both']))
+        ->assertSessionHasErrors(['layout' => 'Il layout «KPI network» è una slide Infront del documento network.']);
+
+    $this->actingAs($admin)
+        ->post(route('content.slides.store'), slidesForm(['layout' => 'involved_clubs', 'document_type' => 'network', 'scope' => 'club', 'club_id' => (string) $club->id]))
+        ->assertSessionHasErrors(['layout' => 'Il layout «Club coinvolti» è una slide Infront del documento network.']);
+
     $this->actingAs($admin)
         ->post(route('content.slides.store'), slidesForm(['layout' => 'club_recap', 'document_type' => 'club']))
         ->assertSessionHasErrors(['layout' => 'Il recap club è una slide del club per il documento club.']);

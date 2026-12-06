@@ -132,7 +132,7 @@ Misure dal PDF (pagina 11, "Infront Football Network Serie A"):
 | Sommatoria spettatori stadio | Centro x = 1345, top 744 | Idem |
 | Etichette e fonti (`*`, `**`) | — | Nello sfondo |
 
-- 💡 Elenco club su **2 colonne** (step 510 px) × fino a 6 righe (step 110 px): massimo 12 club per slide.
+- 💡 Elenco club su **2 colonne** (step 510 px) × fino a 6 righe (step 110 px): massimo 12 club per slide. Oltre 12 club la pagina mostra i primi 12 e la composizione lo segnala, come oltre 16 club nella slide dei club coinvolti (F7-02; ❓ pagina di continuazione da confermare).
 - ⚠️ **Ambito dei dati**: le slide KPI network sono una per competizione (condizione `competition_tier`). Nell'esempio Serie A + Serie B escono due slide (CA 4 di M08). ✅ Quando la slide ha una condizione sulla competizione, elenco club e somme considerano **solo i club della proposta in quella competizione**. Senza condizione considerano tutti i club. È un'estensione di D-118 (D-251).
 - Somme: solo i club con valore presente; i mancanti vengono segnalati (RB-05 M08).
 

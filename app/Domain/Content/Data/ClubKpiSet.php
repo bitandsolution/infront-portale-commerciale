@@ -57,7 +57,43 @@ final readonly class ClubKpiSet
      */
     public function network(?int $tier = null): array
     {
-        $clubs = array_filter($this->clubs, fn (ClubKpiFigures $club): bool => $tier === null || $club->competitionTier === $tier);
+        return $this->sums($this->clubsIn($tier === null ? [] : [$tier]));
+    }
+
+    /**
+     * Network sums of the clubs of the competitions of a slide condition (D-251, F7-02): all the clubs
+     * without tiers.
+     *
+     * @param  list<int>  $tiers
+     * @return array<string, NetworkKpiSum> KPI code → sum
+     */
+    public function networkIn(array $tiers): array
+    {
+        return $this->sums($this->clubsIn($tiers));
+    }
+
+    /**
+     * The clubs of the competitions of a slide condition, in the order of the document (D-251): all the
+     * clubs without tiers.
+     *
+     * @param  list<int>  $tiers
+     * @return array<int, ClubKpiFigures> club id → KPI
+     */
+    public function clubsIn(array $tiers): array
+    {
+        if ($tiers === []) {
+            return $this->clubs;
+        }
+
+        return array_filter($this->clubs, fn (ClubKpiFigures $club): bool => $club->competitionTier !== null && in_array($club->competitionTier, $tiers, true));
+    }
+
+    /**
+     * @param  array<int, ClubKpiFigures>  $clubs
+     * @return array<string, NetworkKpiSum>
+     */
+    private function sums(array $clubs): array
+    {
         $sums = [];
 
         foreach ($this->aggregated() as $definition) {
@@ -154,10 +190,10 @@ final readonly class ClubKpiSet
             ];
         }
 
-        $network = [self::ALL_CLUBS => self::sums($this->network())];
+        $network = [self::ALL_CLUBS => self::snapshotSums($this->network())];
 
         foreach ($this->tiers() as $tier) {
-            $network[(string) $tier] = self::sums($this->network($tier));
+            $network[(string) $tier] = self::snapshotSums($this->network($tier));
         }
 
         return ['clubs' => $clubs, 'network' => $network];
@@ -167,7 +203,7 @@ final readonly class ClubKpiSet
      * @param  array<string, NetworkKpiSum>  $sums
      * @return array<string, array<string, mixed>>
      */
-    private static function sums(array $sums): array
+    private static function snapshotSums(array $sums): array
     {
         return array_map(fn (NetworkKpiSum $sum): array => $sum->toSnapshot(), $sums);
     }

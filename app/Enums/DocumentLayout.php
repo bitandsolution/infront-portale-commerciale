@@ -11,7 +11,9 @@ namespace App\Enums;
  * the club RecapStyle), the LED simulation (a slide without image, one page per club and format with
  * the LED, D-423) by DM-06 (LedMockupLayout). DM-07 adds the background of the slides composed with
  * blocks by the agent (D-399, D-428): never a page by itself, the CustomBlocksLayout draws the blocks
- * of every composed slide of the group on it. Slice F7 adds the other KPI layouts.
+ * of every composed slide of the group on it. Slice F7 adds the other KPI layouts: F7-02 the clubs
+ * involved (InvolvedClubsLayout) and the network KPI (NetworkKpisLayout), both of the network
+ * document, restricted to the clubs of the competition of their condition (D-251).
  */
 enum DocumentLayout: string
 {
@@ -20,6 +22,8 @@ enum DocumentLayout: string
     case ClubRecap = 'club_recap';
     case LedMockup = 'led_mockup';
     case CustomBlocks = 'custom_blocks';
+    case InvolvedClubs = 'involved_clubs';
+    case NetworkKpis = 'network_kpis';
 
     /**
      * Blade view of the layout (resources/views/documents/layouts).
@@ -27,7 +31,7 @@ enum DocumentLayout: string
     public function view(): string
     {
         return match ($this) {
-            self::Cover, self::NetworkRecap, self::ClubRecap => 'documents.layouts.positioned',
+            self::Cover, self::NetworkRecap, self::ClubRecap, self::InvolvedClubs, self::NetworkKpis => 'documents.layouts.positioned',
             self::LedMockup => 'documents.layouts.led-mockup',
             self::CustomBlocks => 'documents.layouts.custom-blocks',
         };
@@ -66,9 +70,23 @@ enum DocumentLayout: string
     public function documentType(): ?DocumentType
     {
         return match ($this) {
-            self::NetworkRecap => DocumentType::Network,
+            self::NetworkRecap, self::InvolvedClubs, self::NetworkKpis => DocumentType::Network,
             self::ClubRecap => DocumentType::Club,
             self::Cover, self::LedMockup, self::CustomBlocks => null,
+        };
+    }
+
+    /**
+     * The most clubs a page of the layout shows (layout-dinamici §4.2, §4.3): 16 in the grid of the
+     * clubs involved, 12 in the list of the network KPI; beyond them the composition warns (M09 F-08).
+     * Null for the layouts without a list of clubs.
+     */
+    public function clubCapacity(): ?int
+    {
+        return match ($this) {
+            self::InvolvedClubs => 16,
+            self::NetworkKpis => 12,
+            default => null,
         };
     }
 

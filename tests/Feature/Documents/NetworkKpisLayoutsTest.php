@@ -1,0 +1,343 @@
+<?php
+
+use App\Domain\Content\Actions\SetClubKpis;
+use App\Domain\Content\Data\ClubFacts;
+use App\Domain\Content\Data\CompositionInput;
+use App\Domain\Content\Data\KpiInput;
+use App\Domain\Content\Data\VariantFacts;
+use App\Domain\Content\Services\ClubKpis;
+use App\Domain\Content\Services\DocumentComposer;
+use App\Domain\Documents\Contracts\RendersPdf;
+use App\Domain\Documents\Data\LayoutPage;
+use App\Domain\Documents\Layouts\InvolvedClubsLayout;
+use App\Domain\Documents\Layouts\NetworkKpisLayout;
+use App\Domain\Documents\Services\TextFitter;
+use App\Enums\DocumentLayout;
+use App\Enums\DocumentStatus;
+use App\Enums\FilePurpose;
+use App\Enums\SlideConditionType;
+use App\Enums\SlideDocumentType;
+use App\Models\Client;
+use App\Models\Club;
+use App\Models\ClubEnrollment;
+use App\Models\CompetitionSeason;
+use App\Models\Document;
+use App\Models\KpiDefinition;
+use App\Models\LayoutText;
+use App\Models\PartnershipCapacity;
+use App\Models\PartnershipPrice;
+use App\Models\PartnershipTier;
+use App\Models\PriceList;
+use App\Models\Proposal;
+use App\Models\Season;
+use App\Models\Slide;
+use App\Models\StoredFile;
+use App\Models\User;
+use App\Support\Documents\DocumentNumbers;
+use App\Support\Documents\SampleDeck;
+use Database\Seeders\SystemDataSeeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Tests\Fakes\FakePdfRenderer;
+
+/*
+| Clubs involved and network KPI (layout-dinamici §4.2, §4.3; M09 F-03, F-08; M08 RB-05; D-251, D-520;
+| slice F7-02): the layouts of the network document with the clubs of the proposal, only those of the
+| competition of the slide condition, and the sums of fans, live audience and stadium spectators of
+| the KPI in force. The queue is synchronous and the renderer is FakePdfRenderer, as in
+| DocumentKpisTest; the drawing itself is checked by the visual regression (tests/Pdf).
+*/
+
+beforeEach(function () {
+    Storage::fake(StoredFile::DISK);
+    $this->travelTo(Carbon::parse('2027-05-24 10:00', 'Europe/Rome'));
+    $this->seed(SystemDataSeeder::class);
+
+    $this->season = Season::query()->where('code', '2027-28')->first() ?? Season::factory()->forYear(2027)->create();
+    $this->priceList = PriceList::factory()->published()->create(['season_id' => $this->season->id]);
+    $this->serieA = CompetitionSeason::factory()->create(['season_id' => $this->season->id, 'standard_home_matches' => 19]);
+    $this->serieA->competition->update(['tier' => 1]);
+    $this->serieB = CompetitionSeason::factory()->create(['season_id' => $this->season->id, 'standard_home_matches' => 19]);
+    $this->serieB->competition->update(['tier' => 2]);
+    $this->tier = PartnershipTier::query()->where('code', 'TOP')->firstOrFail();
+
+    $this->lazio = nkpiClub($this, 'SS Lazio', 'LAZIO', $this->serieA);
+    $this->roma = nkpiClub($this, 'AS Roma', 'ROMA', $this->serieA);
+    $this->empoli = nkpiClub($this, 'Empoli FC', 'EMPOLI', $this->serieB);
+    $this->agent = User::factory()->agent()->create();
+    $this->admin = User::factory()->admin()->create();
+
+    Slide::factory()->forSeason($this->season)->section('INTRO')->layout(DocumentLayout::Cover)->create(['title' => 'Copertina network']);
+    Slide::factory()->forSeason($this->season)->section('RECAP')->layout(DocumentLayout::NetworkRecap)->document(SlideDocumentType::Network)->create(['title' => 'Recap network']);
+    Slide::factory()->forSeason($this->season)->section('CLOSING')->create(['title' => 'Contatti Infront']);
+});
+
+/** An Infront club of a competition with the tier TOP at 155,680.00 €. */
+function nkpiClub(object $test, string $name, string $code, CompetitionSeason $edition): Club
+{
+    $club = Club::factory()->infront()->create([
+        'name' => $name,
+        'code' => $code,
+        'short_name' => ucfirst(strtolower($code)),
+        'logo_file_id' => storeTestFile(FilePurpose::ClubLogo, null, null, 'logo.png')->id,
+    ]);
+    ClubEnrollment::query()->create(['competition_season_id' => $edition->id, 'club_id' => $club->id]);
+    PartnershipPrice::query()->create(['price_list_id' => $test->priceList->id, 'club_id' => $club->id, 'partnership_tier_id' => $test->tier->id, 'season_price' => '155680.00']);
+    PartnershipCapacity::query()->create(['season_id' => $test->season->id, 'club_id' => $club->id, 'partnership_tier_id' => $test->tier->id, 'is_enabled' => true, 'quantity' => 2]);
+
+    return $club;
+}
+
+/**
+ * @param  array<string, int>  $values  KPI code → value
+ */
+function nkpiSet(Season $season, Club $club, array $values): void
+{
+    $inputs = [];
+
+    foreach ($values as $code => $value) {
+        $inputs[] = new KpiInput((int) KpiDefinition::query()->where('code', $code)->value('id'), $value, 'Nielsen', 'Stagione 2026-27');
+    }
+
+    app(SetClubKpis::class)->handle($season, $club, $inputs, User::factory()->manager()->create());
+}
+
+/**
+ * A group with the tier TOP on the clubs given, sent for approval and approved: the document is
+ * generated by the synchronous queue.
+ *
+ * @param  list<Club>  $clubs
+ */
+function nkpiApprovedGroup(object $test, array $clubs): Proposal
+{
+    $client = Client::factory()->ownedBy($test->agent)->create(['company_name' => 'Caffè Rossi S.p.A.']);
+    $test->actingAs($test->agent)->post(route('proposals.store'), ['client_id' => $client->id]);
+    $proposal = Proposal::query()->where('client_id', $client->id)->latest('id')->firstOrFail();
+    $version = $proposal->workingVersion;
+
+    $test->actingAs($test->agent)
+        ->from(route('proposals.edit', ['proposal' => $proposal, 'passo' => 4]))
+        ->put(route('proposals.update', $proposal), [
+            'lock_version' => $proposal->lock_version,
+            'client_id' => $proposal->client_id,
+            'season_id' => $proposal->season_id,
+            'starts_on' => $version?->starts_on?->toDateString(),
+            'ends_on' => $version?->ends_on?->toDateString(),
+            'clubs' => array_map(fn (Club $club): array => [
+                'club_id' => $club->id,
+                'partnership_tier_id' => $test->tier->id,
+                'led_format_id' => null,
+                'led_seconds' => 0,
+                'seats' => [],
+            ], $clubs),
+        ])
+        ->assertSessionHasNoErrors();
+
+    $test->actingAs($test->agent)->post(route('proposals.groups.submit', $proposal->proposal_group_id))->assertSessionHasNoErrors();
+    $test->actingAs($test->admin)->post(route('proposals.groups.approve', $proposal->proposal_group_id))->assertSessionHasNoErrors();
+
+    return $proposal->refresh();
+}
+
+/**
+ * The layout pages of the current document of a proposal with the given layout.
+ *
+ * @return list<LayoutPage>
+ */
+function nkpiPages(DocumentLayout $layout): array
+{
+    $renderer = app(RendersPdf::class);
+    assert($renderer instanceof FakePdfRenderer);
+
+    return array_values(array_filter(
+        $renderer->rendered[0]['pages'] ?? [],
+        fn ($page): bool => $page instanceof LayoutPage && $page->layout === $layout,
+    ));
+}
+
+function nkpiFitter(): TextFitter
+{
+    return app(TextFitter::class);
+}
+
+it('layout §2.2: KPI are written as "1,1 mln", "745 k" or the number, rounded half up', function (int $value, string $expected) {
+    expect(DocumentNumbers::kpi($value))->toBe($expected);
+})->with([
+    [638, '638'],
+    [999, '999'],
+    [1_000, '1 k'],
+    [745_400, '745 k'],
+    [745_500, '746 k'],
+    [999_499, '999 k'],
+    [999_600, '1,0 mln'],
+    [1_050_000, '1,1 mln'],
+    [1_149_999, '1,1 mln'],
+    [19_500_000, '19,5 mln'],
+    [1_234_567_890, '1.234,6 mln'],
+]);
+
+it('D-251: clubs and network sums of a condition on the competition are only those of its competitions', function () {
+    nkpiSet($this->season, $this->lazio, ['FANBASE_ITALY' => 1_800_000]);
+    nkpiSet($this->season, $this->roma, ['FANBASE_ITALY' => 1_250_000]);
+    nkpiSet($this->season, $this->empoli, ['FANBASE_ITALY' => 150_000]);
+
+    $set = app(ClubKpis::class)->of($this->season, [$this->lazio->id => 1, $this->empoli->id => 2, $this->roma->id => 1]);
+
+    expect(array_keys($set->clubsIn([])))->toBe([$this->lazio->id, $this->empoli->id, $this->roma->id])
+        ->and(array_keys($set->clubsIn([1])))->toBe([$this->lazio->id, $this->roma->id])
+        ->and(array_keys($set->clubsIn([2, 3])))->toBe([$this->empoli->id])
+        ->and($set->networkIn([])['FANBASE_ITALY']->sum)->toBe(3_200_000)
+        ->and($set->networkIn([1])['FANBASE_ITALY']->sum)->toBe(3_050_000)
+        ->and($set->networkIn([1, 2])['FANBASE_ITALY']->sum)->toBe(3_200_000)
+        ->and($set->networkIn([3])['FANBASE_ITALY']->clubIds)->toBe([])
+        ->and($set->network(1)['FANBASE_ITALY']->sum)->toBe(3_050_000);
+});
+
+it('M09 F-03, D-251: the network document draws the clubs involved and the KPI of the clubs of the competition of the slide', function () {
+    Slide::factory()->forSeason($this->season)->section('CLUB', 20)->layout(DocumentLayout::InvolvedClubs)->document(SlideDocumentType::Network)->create(['title' => 'Club coinvolti']);
+    Slide::factory()->forSeason($this->season)->section('CLUB', 30)->layout(DocumentLayout::NetworkKpis)->document(SlideDocumentType::Network)
+        ->withCondition(SlideConditionType::CompetitionTier, '1')
+        ->create(['title' => 'KPI Serie A', 'layout_options' => ['text_color' => '#003876']]);
+    Slide::factory()->forSeason($this->season)->section('CLUB', 40)->layout(DocumentLayout::NetworkKpis)->document(SlideDocumentType::Network)
+        ->withCondition(SlideConditionType::CompetitionTier, '2')
+        ->create(['title' => 'KPI Serie B']);
+    nkpiSet($this->season, $this->lazio, ['FANBASE_ITALY' => 1_800_000, 'HOME_AUDIENCE' => 745_400, 'ANNUAL_ATTENDANCE' => 638]);
+    nkpiSet($this->season, $this->roma, ['FANBASE_ITALY' => 1_250_000, 'HOME_AUDIENCE' => 900_000]);
+    nkpiSet($this->season, $this->empoli, ['FANBASE_ITALY' => 150_000]);
+
+    $proposal = nkpiApprovedGroup($this, [$this->lazio, $this->empoli, $this->roma]);
+    $document = Document::query()->where('proposal_group_id', $proposal->proposal_group_id)->whereNull('superseded_at')->sole();
+
+    [$involved] = nkpiPages(DocumentLayout::InvolvedClubs);
+    [$serieA, $serieB] = nkpiPages(DocumentLayout::NetworkKpis);
+
+    expect($document->status)->toBe(DocumentStatus::Ready)
+        ->and(array_column($document->page_model['slides'], 'title'))->toContain('Club coinvolti', 'KPI Serie A', 'KPI Serie B')
+        // All the clubs of the proposal, in its order, with their short name and logo.
+        ->and(array_column($involved->data['clubs'], 'name'))->toBe(['Lazio', 'Empoli', 'Roma'])
+        ->and($involved->data['clubs'][0]['logo'])->toBeString()
+        ->and($involved->data['textColor'])->toBe(InvolvedClubsLayout::TEXT_COLOR)
+        // Serie A: Lazio and Roma, 3,050,000 fans, 1,645,400 audience, the attendance of Lazio only.
+        ->and(array_column($serieA->data['clubs'], 'name'))->toBe(['SS Lazio', 'AS Roma'])
+        ->and($serieA->data['values'])->toBe(['3,1 mln', '1,6 mln', '638'])
+        ->and($serieA->data['textColor'])->toBe('#003876')
+        // Serie B: Empoli alone; no club with audience or attendance → "n.d." (D-520).
+        ->and(array_column($serieB->data['clubs'], 'name'))->toBe(['Empoli FC'])
+        ->and($serieB->data['values'])->toBe(['150 k', 'n.d.', 'n.d.'])
+        ->and($serieB->data['textColor'])->toBeNull()
+        // The sums drawn are those of the snapshot of the document (M08-CA7).
+        ->and($document->kpi_snapshot['network'][1]['FANBASE_ITALY']['sum'])->toBe(3_050_000);
+});
+
+it('D-520: the network KPI write the "n.d." of the layout texts', function () {
+    LayoutText::query()->updateOrCreate(
+        ['layout_code' => 'kpis', 'key' => 'missing_value', 'language' => 'it'],
+        ['body' => 'N/D', 'updated_by' => $this->admin->id],
+    );
+    Slide::factory()->forSeason($this->season)->section('CLUB', 30)->layout(DocumentLayout::NetworkKpis)->document(SlideDocumentType::Network)->create(['title' => 'KPI network']);
+
+    nkpiApprovedGroup($this, [$this->lazio, $this->roma]);
+
+    [$page] = nkpiPages(DocumentLayout::NetworkKpis);
+
+    expect($page->data['values'])->toBe(['N/D', 'N/D', 'N/D']);
+});
+
+it('M09 F-08: beyond 16 clubs involved and 12 clubs of the network KPI the composition warns', function () {
+    Slide::factory()->forSeason($this->season)->section('CLUB', 20)->layout(DocumentLayout::InvolvedClubs)->document(SlideDocumentType::Network)->create(['title' => 'Club coinvolti']);
+    Slide::factory()->forSeason($this->season)->section('CLUB', 30)->layout(DocumentLayout::NetworkKpis)->document(SlideDocumentType::Network)
+        ->withCondition(SlideConditionType::CompetitionTier, '1')->create(['title' => 'KPI Serie A']);
+    $compose = function (int $serieA, int $serieB): array {
+        $facts = [];
+
+        foreach (Club::factory()->infront()->count($serieA)->create() as $club) {
+            $facts[] = new ClubFacts($club->id, 'TOP', true, null, false, 1);
+        }
+
+        foreach (Club::factory()->infront()->count($serieB)->create() as $club) {
+            $facts[] = new ClubFacts($club->id, 'TOP', true, null, false, 2);
+        }
+
+        return app(DocumentComposer::class)->compose(new CompositionInput($this->season, [new VariantFacts('A', $facts)]))->warnings;
+    };
+
+    expect($compose(12, 4))->toBe([])
+        ->and($compose(13, 4))->toBe([
+            'La slide «Club coinvolti» mostra solo i primi 16 club su 17',
+            'La slide «KPI Serie A» mostra solo i primi 12 club su 13',
+        ])
+        // The clubs of the Serie B do not count for the slide of the Serie A (D-251).
+        ->and($compose(10, 7))->toBe(['La slide «Club coinvolti» mostra solo i primi 16 club su 17']);
+});
+
+it('layout §4.2: the grid of the clubs involved depends on their number and is centred in the area', function () {
+    $view = fn (int $clubs): array => InvolvedClubsLayout::viewData(
+        InvolvedClubsLayout::page('/sfondo.png', array_map(fn (array $club): array => ['name' => $club['name'], 'logo' => '/logo.png'], SampleDeck::clubList($clubs, null)))->data,
+        nkpiFitter(),
+        fn (string $path): string => $path,
+    );
+
+    $two = $view(2);
+    $five = $view(5);
+    $sixteen = $view(16);
+
+    expect(InvolvedClubsLayout::grid(1))->toBe([2, 220, 32.0])
+        ->and(InvolvedClubsLayout::grid(4))->toBe([2, 220, 32.0])
+        ->and(InvolvedClubsLayout::grid(9))->toBe([3, 160, 26.7])
+        ->and(InvolvedClubsLayout::grid(10))->toBe([4, 120, 21.3])
+        // 2 clubs: one row of the 2×2 grid, in the middle of the area [113,250 1694×700].
+        ->and(array_column($two['logos'], 'size'))->toBe([220, 220])
+        ->and(array_column($two['logos'], 'left'))->toBe([426.5, 1273.5])
+        ->and($two['texts'][0]['size'])->toBe(32.0)
+        ->and($two['texts'][0]['text'])->toBe('ATLETICO BORGOVERDE')
+        // 5 clubs: 3 + 2, the second row centred.
+        ->and(array_column($five['logos'], 'size'))->toBe([160, 160, 160, 160, 160])
+        ->and($five['logos'][3]['left'])->toBe(597.7)
+        // 16 clubs: the full 4×4 grid.
+        ->and($sixteen['logos'])->toHaveCount(16)
+        ->and($sixteen['logos'][15]['size'])->toBe(120);
+
+    // Beyond 16 clubs the page keeps the first 16.
+    expect(InvolvedClubsLayout::page('/sfondo.png', SampleDeck::clubList(17, null))->data['clubs'])->toHaveCount(16);
+});
+
+it('layout §4.3: clubs on two columns, sums centred at x = 1345, the text colour replaces both colours', function () {
+    $clubs = array_map(fn (array $club): array => ['name' => $club['name'], 'logo' => '/logo.png'], SampleDeck::clubList(13, null));
+    $page = NetworkKpisLayout::page('/sfondo.png', $clubs, [12_400_000, null, 638], 'n.d.');
+    $view = NetworkKpisLayout::viewData($page->data, nkpiFitter(), fn (string $path): string => $path);
+    $values = array_slice($view['texts'], 12);
+
+    expect($page->data['clubs'])->toHaveCount(12)
+        ->and($page->data['values'])->toBe(['12,4 mln', 'n.d.', '638'])
+        ->and(array_map(fn (array $logo): array => [$logo['left'], $logo['top']], array_slice($view['logos'], 0, 3)))->toBe([[113, 264], [623, 264], [113, 374]])
+        ->and($view['logos'][11])->toMatchArray(['left' => 623, 'top' => 814, 'size' => 94])
+        ->and($view['texts'][1])->toMatchArray(['left' => 740, 'top' => 264, 'color' => NetworkKpisLayout::NAME_COLOR, 'align' => 'left'])
+        ->and(array_column($values, 'top'))->toBe([302, 536, 744])
+        ->and(array_column($values, 'text'))->toBe(['12,4 mln', 'n.d.', '638'])
+        ->and($values[0]['left'] + $values[0]['width'] / 2)->toEqual(1345)
+        ->and($values[0])->toMatchArray(['color' => NetworkKpisLayout::VALUE_COLOR, 'weight' => 900, 'size' => 93.3]);
+
+    $colored = NetworkKpisLayout::viewData(NetworkKpisLayout::page('/sfondo.png', array_slice($clubs, 0, 2), [1, 2, 3], 'n.d.', '#003876')->data, nkpiFitter(), fn (string $path): string => $path);
+
+    expect(array_unique(array_column($colored['texts'], 'color')))->toBe(['#003876']);
+});
+
+it('D-512, F7-02: the preview of the clubs involved and of the network KPI draws six sample clubs with the colour of the form', function () {
+    $involved = Slide::factory()->forSeason($this->season)->section('CLUB', 20)->layout(DocumentLayout::InvolvedClubs)->document(SlideDocumentType::Network)->create();
+    $kpis = Slide::factory()->forSeason($this->season)->section('CLUB', 30)->layout(DocumentLayout::NetworkKpis)->document(SlideDocumentType::Network)->create();
+
+    $this->actingAs($this->admin)->get(route('content.slides.preview', ['slide' => $involved, 'layout_options' => ['text_color' => '#111111']]))->assertOk();
+    $this->actingAs($this->admin)->get(route('content.slides.preview', $kpis))->assertOk();
+
+    $renderer = app(RendersPdf::class);
+    assert($renderer instanceof FakePdfRenderer);
+    [$first, $second] = $renderer->screenshots;
+    assert($first instanceof LayoutPage && $second instanceof LayoutPage);
+
+    expect($first->layout)->toBe(DocumentLayout::InvolvedClubs)
+        ->and($first->data['clubs'])->toHaveCount(6)
+        ->and($first->data['textColor'])->toBe('#111111')
+        ->and($second->layout)->toBe(DocumentLayout::NetworkKpis)
+        ->and($second->data['clubs'])->toHaveCount(6)
+        ->and($second->data['values'])->toBe(['12,4 mln', '3,2 mln', '1,2 mln']);
+});

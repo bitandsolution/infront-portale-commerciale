@@ -7,6 +7,8 @@ use App\Domain\Content\Services\LayoutTexts;
 use App\Domain\Documents\Data\LayoutPage;
 use App\Domain\Documents\Data\NetworkRecap;
 use App\Domain\Documents\Layouts\CoverLayout;
+use App\Domain\Documents\Layouts\InvolvedClubsLayout;
+use App\Domain\Documents\Layouts\NetworkKpisLayout;
 use App\Domain\Documents\Layouts\NetworkRecapLayout;
 use App\Domain\Documents\Layouts\RecapStyle;
 use App\Enums\DocumentLayout;
@@ -23,7 +25,8 @@ use Illuminate\Support\Carbon;
 /**
  * The page of a dynamic slide with sample data and the given options (D-512), drawn by the same
  * layouts as the documents: the cover with a sample logo of the client and today's date, the club
- * recap with a sample club recap, the network recap with three sample clubs and a discount. Null for
+ * recap with a sample club recap, the network recap with three sample clubs and a discount, the clubs
+ * involved and the network KPI with six sample clubs (F7-02). Null for
  * a slide without options (static slides and the other layouts).
  */
 final class LayoutPreview
@@ -48,6 +51,15 @@ final class LayoutPreview
                 RecapStyle::network($options->textColor),
                 Text::get('documents.recap.variant_title', ['letter' => 'A']),
             )[0],
+            // F7-02: six sample clubs, the sums of the sample network KPI.
+            DocumentLayout::InvolvedClubs => InvolvedClubsLayout::page($backgroundPath, SampleDeck::clubList(6, $folder), $options->textColor),
+            DocumentLayout::NetworkKpis => NetworkKpisLayout::page(
+                $backgroundPath,
+                SampleDeck::clubList(6, $folder),
+                SampleDeck::NETWORK_KPI_SUMS,
+                app(LayoutTexts::class)->get(LayoutTextKey::MissingValue),
+                $options->textColor,
+            ),
             default => null,
         };
     }

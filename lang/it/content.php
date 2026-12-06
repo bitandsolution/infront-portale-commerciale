@@ -81,6 +81,7 @@ return [
         'image_required' => 'Carica l\'immagine della slide (PNG 1920×1080).',
         'recap_network' => 'Il recap network è una slide Infront del documento network.',
         'recap_club' => 'Il recap club è una slide del club per il documento club.',
+        'layout_network' => 'Il layout «:layout» è una slide Infront del documento network.',
         'condition_value' => 'Valore non ammesso per la condizione :condition.',
         'condition_boolean' => 'Per :condition scegli Sì oppure No.',
         // F6-05 (D-509, D-513).
@@ -154,6 +155,8 @@ return [
         'club_recap' => 'Recap economico club',
         'led_mockup' => 'Simulazione LED',
         'custom_blocks' => 'Sfondo della slide personalizzata',
+        'involved_clubs' => 'Club coinvolti',
+        'network_kpis' => 'KPI network',
     ],
 
     // Slides composed with blocks (D-399, D-428…D-432; DM-07).
@@ -201,6 +204,8 @@ return [
         'missing_led_mockup' => 'Simulazione LED non configurata per :club (:photo): la pagina non entra nel documento',
         // DM-07 (D-428): the slides composed with blocks need the background of the library.
         'missing_custom_background' => 'Manca lo sfondo attivo della slide personalizzata per il :document: le slide personalizzate non entrano nel documento',
+        // F7-02 (layout-dinamici §4.2, §4.3; M09 F-08): the page shows the first clubs only.
+        'too_many_clubs' => 'La slide «:slide» mostra solo i primi :max club su :clubs',
         // F6-03 (D-502): KPI the document type uses (club: all, network: the aggregated ones).
         'missing_kpi_one' => ':club: manca 1 KPI su :total (:names)',
         'missing_kpis' => ':club: mancano :missing KPI su :total (:names)',

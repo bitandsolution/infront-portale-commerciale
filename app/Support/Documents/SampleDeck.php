@@ -53,6 +53,39 @@ final class SampleDeck
 
     private const LONG_NAME = 'Associazione Sportiva Dilettantistica Unione Calcio Borgoverde e Valle del Torrente Alto';
 
+    /** Sums of fans, live audience and stadium spectators of the sample network KPI (F7-02). */
+    public const NETWORK_KPI_SUMS = [12_400_000, 3_150_000, 1_240_000];
+
+    /**
+     * Fictitious clubs of the layouts with a list of clubs (F7-02): $clubs clubs (1-16, the names
+     * repeat after 12 with a number), the logos written into $folder, the first name very long with
+     * $longNames.
+     *
+     * @return list<array{name: string, logo: string|null}>
+     */
+    public static function clubList(int $clubs, ?string $folder, bool $longNames = false): array
+    {
+        $list = [];
+
+        for ($index = 0; $index < max(1, $clubs); $index++) {
+            [$name, $initials, $color] = self::CLUBS[$index % count(self::CLUBS)];
+            $round = intdiv($index, count(self::CLUBS));
+            $logo = null;
+
+            if ($folder !== null) {
+                $logo = $folder.'/logo-'.strtolower($initials).($round > 0 ? '-'.$round : '').'.png';
+                file_put_contents($logo, self::logo($initials, $color));
+            }
+
+            $list[] = [
+                'name' => $longNames && $index === 0 ? self::LONG_NAME : $name.($round > 0 ? ' '.($round + 1) : ''),
+                'logo' => $logo,
+            ];
+        }
+
+        return $list;
+    }
+
     /**
      * Fictitious recap: $clubs clubs (1-12), every third one with hospitality, optional discount and
      * a very long club name to try the fitting of the texts.

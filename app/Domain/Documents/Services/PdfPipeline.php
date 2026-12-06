@@ -12,7 +12,9 @@ use App\Domain\Documents\Data\StaticSlidePage;
 use App\Domain\Documents\Exceptions\DocumentCheckFailed;
 use App\Domain\Documents\Layouts\CoverLayout;
 use App\Domain\Documents\Layouts\CustomBlocksLayout;
+use App\Domain\Documents\Layouts\InvolvedClubsLayout;
 use App\Domain\Documents\Layouts\LedMockupLayout;
+use App\Domain\Documents\Layouts\NetworkKpisLayout;
 use App\Domain\Documents\Layouts\NetworkRecapLayout;
 use App\Enums\DocumentLayout;
 use App\Support\Text;
@@ -184,6 +186,8 @@ final class PdfPipeline implements RendersPdf
             DocumentLayout::Cover => CoverLayout::viewData($page->data, $asset),
             DocumentLayout::LedMockup => LedMockupLayout::viewData($page->data, $asset),
             DocumentLayout::CustomBlocks => CustomBlocksLayout::viewData($page->data, $this->fitter, $asset),
+            DocumentLayout::InvolvedClubs => InvolvedClubsLayout::viewData($page->data, $this->fitter, $asset),
+            DocumentLayout::NetworkKpis => NetworkKpisLayout::viewData($page->data, $this->fitter, $asset),
         };
     }
 
