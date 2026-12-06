@@ -47,6 +47,18 @@ final class ContentActionNotAllowed extends RuntimeException
         return new self(Text::get('content.errors.kpi_not_active'));
     }
 
+    /** F7-01: a text of the layouts that does not exist. */
+    public static function layoutTextUnknown(): self
+    {
+        return new self(Text::get('content.errors.layout_text_unknown'));
+    }
+
+    /** F7-01 (D-518): empty, too long or without one of its placeholders. */
+    public static function layoutTextInvalid(string $label): self
+    {
+        return new self(Text::get('content.errors.layout_text_invalid', ['text' => $label]));
+    }
+
     public function render(): RedirectResponse
     {
         return back()->with('toast', Toast::error($this->getMessage()));

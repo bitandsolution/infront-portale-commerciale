@@ -4,14 +4,16 @@ namespace Database\Seeders;
 
 use App\Enums\KpiGroup;
 use App\Enums\KpiUnit;
+use App\Enums\LayoutTextKey;
 use App\Models\KpiDefinition;
+use App\Models\LayoutText;
 use App\Models\SlideSection;
 use Illuminate\Database\Seeder;
 
 /**
- * System data of the contents (progettazione-tecnica §5.6.1 A1; M08 §4.1, §5; D-406, D-490): the fixed
- * sections of the slides, in the order of the documents, and the 13 KPI of D-108. Called by
- * SystemDataSeeder.
+ * System data of the contents (progettazione-tecnica §5.6.1 A1; M08 §4.1, §5; D-406, D-490, D-518): the
+ * fixed sections of the slides, in the order of the documents, the 13 KPI of D-108 and the fixed texts
+ * of the layouts (F7-01). Called by SystemDataSeeder.
  *
  * Idempotent like SystemDataSeeder (D-295): sections and KPI are found by code and only the missing
  * ones are created; names and flags already in the database are left unchanged.
@@ -61,6 +63,7 @@ class ContentSystemDataSeeder extends Seeder
     {
         $this->sections();
         $this->kpis();
+        $this->layoutTexts();
     }
 
     private function sections(): void
@@ -107,6 +110,33 @@ class ContentSystemDataSeeder extends Seeder
             'KPI definitions: %d created, %d already present (left unchanged).',
             $created,
             count(self::KPIS) - $created,
+        ));
+    }
+
+    /**
+     * The fixed texts of the layouts with their default (D-518, F7-01): only the missing rows are
+     * created, the texts already changed by admin or manager are left unchanged.
+     */
+    private function layoutTexts(): void
+    {
+        $created = 0;
+
+        foreach (LayoutTextKey::cases() as $key) {
+            $text = LayoutText::query()->firstOrCreate([
+                'layout_code' => $key->layoutCode(),
+                'key' => $key->key(),
+                'language' => LayoutTextKey::LANGUAGE,
+            ], ['body' => $key->defaultText()]);
+
+            if ($text->wasRecentlyCreated) {
+                $created++;
+            }
+        }
+
+        $this->command?->line(sprintf(
+            'Layout texts: %d created, %d already present (left unchanged).',
+            $created,
+            count(LayoutTextKey::cases()) - $created,
         ));
     }
 }

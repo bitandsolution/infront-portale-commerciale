@@ -13,6 +13,7 @@ return [
         'nothing_changed' => 'Nessuna modifica da salvare',
         'led_mockup_saved' => 'Simulazione LED salvata: :name, :photo',
         'kpis_saved' => 'KPI di :club salvati (:count modificati)',
+        'layout_texts_saved' => 'Testi dei layout salvati (:count modificati)',
     ],
 
     // F6-01: KPI and digital of the clubs (M08 F-05; D-491). Errors under the fields end with a period.
@@ -26,6 +27,15 @@ return [
             'value' => 'valore',
             'source' => 'fonte',
             'period' => 'periodo',
+        ],
+    ],
+
+    // F7-01: fixed texts of the layouts (D-518). Errors under the fields end with a period.
+    'layout_texts' => [
+        'validation' => [
+            'required' => 'Scrivi il testo: non può restare vuoto.',
+            'max' => 'Il testo può avere al massimo :max caratteri.',
+            'placeholders' => 'Il testo deve contenere :placeholders.',
         ],
     ],
 
@@ -60,6 +70,8 @@ return [
         'kpis_season_closed' => 'La stagione :season è chiusa: i KPI sono in sola lettura',
         'kpis_club_not_in_season' => ':club non è un club Infront iscritto a una competizione della stagione :season',
         'kpi_not_active' => 'Uno dei KPI non è più attivo: ricarica la pagina',
+        'layout_text_unknown' => 'Uno dei testi non esiste più: ricarica la pagina',
+        'layout_text_invalid' => 'Il testo «:text» non è valido: controlla il campo',
     ],
 
     // Errors under the fields (they end with a period).

@@ -55,6 +55,7 @@ final class NavigationMenu
                 new NavigationItem('content_led_mockups', 'Images', $backOffice),
                 new NavigationItem('content_simulator', 'Images', $backOffice),
                 new NavigationItem('content_kpi', 'Images', $backOffice),
+                new NavigationItem('content_layout_texts', 'Images', $backOffice),
             ]),
             new NavigationItem('sports', 'Trophy', $backOffice, [
                 new NavigationItem('sports_calendars', 'Trophy', $backOffice),

@@ -4,8 +4,8 @@
 | Generation of the documents (M09; fetta S1). Texts written in the PDF and errors of the pipeline
 | for the operator (logs, commands, the document marked "failed" from F7).
 |
-| The fixed texts of the layouts move to the table layout_texts with slice F6 (D-124, D-202): here
-| they serve the proof of slice S1.
+| The fixed texts of the layouts that admin and manager can change are in "layout_texts" below: their
+| defaults, used while the row of the table layout_texts is missing (D-518, F7-01).
 */
 
 return [
@@ -21,9 +21,51 @@ return [
         ],
         'total' => 'Totale / stagione',
         'none' => '—',
-        'vat_note' => 'Importi IVA esclusa',
         'discount_percent' => 'Sconto :value%',
         'discount_amount' => 'Sconto :value',
+    ],
+
+    // F7-01: fixed texts of the layouts (D-124, D-202, D-518, D-520). The default is used while the
+    // row of layout_texts is missing; admin and manager change them from "Contenuti › Testi dei
+    // layout". Placeholders in braces are replaced by the document.
+    'layout_texts' => [
+        'groups' => [
+            'recap' => 'Recap economico',
+            'network_recap' => 'Recap economico network',
+            'campaign_kpis' => 'KPI campagna',
+            'kpis' => 'Slide dei KPI',
+            'club_kpis' => 'KPI club',
+        ],
+        'vat_note' => [
+            'label' => 'Nota IVA',
+            'help' => 'Sotto la tabella del recap, nei documenti club e network.',
+            'default' => 'Importi IVA esclusa',
+        ],
+        'relegation_note' => [
+            'label' => 'Nota sulle squadre retrocesse',
+            'help' => 'In fondo all\'ultima pagina del recap network.',
+            'default' => 'N.B. Eventuali squadre retrocesse verranno sostituite con altre presenti nella medesima serie con previa disponibilità degli spazi al momento della conferma',
+        ],
+        'matches_sentence' => [
+            'label' => 'Frase delle partite',
+            'help' => 'Nella slide KPI campagna quando i club non hanno top match. {partite} diventa il numero delle partite.',
+            'default' => '{partite} partite casalinghe di campionato',
+        ],
+        'top_matches_sentence' => [
+            'label' => 'Frase delle partite con i top match',
+            'help' => 'Nella slide KPI campagna quando ci sono top match. {partite} e {top} diventano i numeri delle partite e dei top match.',
+            'default' => '{partite} partite casalinghe di campionato, di cui {top} top match*',
+        ],
+        'missing_value' => [
+            'label' => 'Valore mancante',
+            'help' => 'Al posto di un KPI che il club non ha (M09 RB-10).',
+            'default' => 'n.d.',
+        ],
+        'sources_note' => [
+            'label' => 'Nota delle fonti',
+            'help' => 'A piè di pagina della slide KPI club. {fonti} diventa l\'elenco delle fonti e dei periodi dei valori.',
+            'default' => 'Fonti: {fonti}',
+        ],
     ],
 
     // DM-04: recaps of the documents of the groups (D-396, D-415).

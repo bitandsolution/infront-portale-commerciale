@@ -8,6 +8,7 @@ use App\Domain\Content\Data\CompositionInput;
 use App\Domain\Content\Data\CustomSlide;
 use App\Domain\Content\Data\SlideInstance;
 use App\Domain\Content\Services\DocumentComposer;
+use App\Domain\Content\Services\LayoutTexts;
 use App\Domain\Content\Services\LedMockups;
 use App\Domain\Documents\Data\BuiltDocument;
 use App\Domain\Documents\Data\DocumentPage;
@@ -26,6 +27,7 @@ use App\Domain\Documents\Layouts\RecapStyle;
 use App\Enums\DiscountType;
 use App\Enums\DocumentLayout;
 use App\Enums\DocumentType;
+use App\Enums\LayoutTextKey;
 use App\Enums\ProposalStatus;
 use App\Enums\SlideKind;
 use App\Models\Club;
@@ -82,6 +84,7 @@ final class DocumentBuilder
         private readonly DocumentComposer $composer,
         private readonly LedMockups $ledMockups,
         private readonly CustomSlideImages $customImages,
+        private readonly LayoutTexts $texts,
     ) {}
 
     public function build(ProposalGroup $group): BuiltDocument
@@ -301,7 +304,12 @@ final class DocumentBuilder
             array_push($rows, ...self::hospitalityRows($row));
         }
 
-        return new NetworkRecap($rows, self::totals($version, $clubRows));
+        return new NetworkRecap(
+            $rows,
+            self::totals($version, $clubRows),
+            $this->texts->get(LayoutTextKey::RelegationNote),
+            $this->texts->get(LayoutTextKey::VatNote),
+        );
     }
 
     /**
@@ -346,7 +354,7 @@ final class DocumentBuilder
             array_push($rows, ...self::hospitalityRows($row));
         }
 
-        return new NetworkRecap($rows, self::totals($version, $clubRows));
+        return new NetworkRecap($rows, self::totals($version, $clubRows), null, $this->texts->get(LayoutTextKey::VatNote));
     }
 
     private static function ledSeconds(ProposalVersionClub $row): ?int

@@ -3,6 +3,7 @@
 namespace App\Domain\Audit\Data;
 
 use App\Enums\CatalogValueKind;
+use App\Enums\LayoutTextKey;
 use App\Enums\SettingKey;
 use App\Models\BenefitCategory;
 use App\Models\Client;
@@ -13,6 +14,7 @@ use App\Models\CompetitionSeason;
 use App\Models\Document;
 use App\Models\FixtureMatch;
 use App\Models\HospitalityVariant;
+use App\Models\LayoutText;
 use App\Models\LedFormat;
 use App\Models\OnTopAsset;
 use App\Models\PartnershipTier;
@@ -133,6 +135,14 @@ final readonly class AuditSubject
     public static function slide(Slide $slide, Season $season): self
     {
         return new self('slide', $slide->id, $slide->title.' ('.$season->code.')');
+    }
+
+    /**
+     * A fixed text of the layouts (F7-01), e.g. "Recap economico · Nota IVA".
+     */
+    public static function layoutText(LayoutText $text, LayoutTextKey $key): self
+    {
+        return new self('layout_text', $text->id, $key->group().' · '.$key->label());
     }
 
     public static function stadium(Stadium $stadium): self
