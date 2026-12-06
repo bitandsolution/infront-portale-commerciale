@@ -57,6 +57,23 @@ final class SampleDeck
     public const NETWORK_KPI_SUMS = [12_400_000, 3_150_000, 1_240_000];
 
     /**
+     * Fictitious followers of a club of clubList() on the five social networks (F7-03): deterministic,
+     * one of them missing for every fourth club.
+     *
+     * @return list<int|null>
+     */
+    public static function digitalValues(int $index): array
+    {
+        $values = [];
+
+        foreach ([2_100_000, 1_450_000, 380_000, 260_000, 940_000] as $column => $base) {
+            $values[] = $index % 4 === 3 && $column === 2 ? null : intdiv($base * (12 - $index % 12), 12);
+        }
+
+        return $values;
+    }
+
+    /**
      * Fictitious clubs of the layouts with a list of clubs (F7-02): $clubs clubs (1-16, the names
      * repeat after 12 with a number), the logos written into $folder, the first name very long with
      * $longNames.
@@ -280,6 +297,43 @@ final class SampleDeck
         self::text($image, 'Documento di prova con dati fittizi', 56, 1060, 16, [120, 120, 120]);
 
         return self::png($image);
+    }
+
+    /**
+     * Background of the KPI of the campaign (F7-03, layout-dinamici §4.4): the light page with four red
+     * bands slanted to the left under the texts written by the system, and the box of the sentence.
+     */
+    public static function campaignBackground(string $title): string
+    {
+        $image = imagecreatefromstring(self::background($title));
+
+        if ($image === false) {
+            return self::background($title);
+        }
+
+        self::campaignBands($image, [237, 28, 36]);
+
+        return self::png($image);
+    }
+
+    /**
+     * The four slanted bands of the KPI of the campaign: [top, bottom, centre x] of each band.
+     *
+     * @param  array{int, int, int}  $rgb
+     */
+    public static function campaignBands(GdImage $image, array $rgb): void
+    {
+        $red = self::color($image, $rgb);
+
+        foreach ([[300, 440, 1038], [500, 600, 993], [650, 790, 952], [810, 990, 914]] as [$top, $bottom, $center]) {
+            $shift = intdiv($bottom - $top, 4);
+            imagefilledpolygon($image, [
+                $center - 420 + $shift, $top,
+                $center + 420 + $shift, $top,
+                $center + 420 - $shift, $bottom,
+                $center - 420 - $shift, $bottom,
+            ], $red);
+        }
     }
 
     /**

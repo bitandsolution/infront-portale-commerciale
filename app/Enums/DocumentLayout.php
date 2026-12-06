@@ -13,7 +13,9 @@ namespace App\Enums;
  * blocks by the agent (D-399, D-428): never a page by itself, the CustomBlocksLayout draws the blocks
  * of every composed slide of the group on it. Slice F7 adds the other KPI layouts: F7-02 the clubs
  * involved (InvolvedClubsLayout) and the network KPI (NetworkKpisLayout), both of the network
- * document, restricted to the clubs of the competition of their condition (D-251).
+ * document, restricted to the clubs of the competition of their condition (D-251); F7-03 the KPI of
+ * the campaign (CampaignKpisLayout, one page per variant) and the digital key figures
+ * (DigitalFiguresLayout, continued on more pages beyond 12 clubs).
  */
 enum DocumentLayout: string
 {
@@ -24,6 +26,8 @@ enum DocumentLayout: string
     case CustomBlocks = 'custom_blocks';
     case InvolvedClubs = 'involved_clubs';
     case NetworkKpis = 'network_kpis';
+    case CampaignKpis = 'campaign_kpis';
+    case DigitalFigures = 'digital_figures';
 
     /**
      * Blade view of the layout (resources/views/documents/layouts).
@@ -31,7 +35,7 @@ enum DocumentLayout: string
     public function view(): string
     {
         return match ($this) {
-            self::Cover, self::NetworkRecap, self::ClubRecap, self::InvolvedClubs, self::NetworkKpis => 'documents.layouts.positioned',
+            self::Cover, self::NetworkRecap, self::ClubRecap, self::InvolvedClubs, self::NetworkKpis, self::CampaignKpis, self::DigitalFigures => 'documents.layouts.positioned',
             self::LedMockup => 'documents.layouts.led-mockup',
             self::CustomBlocks => 'documents.layouts.custom-blocks',
         };
@@ -41,6 +45,24 @@ enum DocumentLayout: string
     public function isRecap(): bool
     {
         return $this === self::NetworkRecap || $this === self::ClubRecap;
+    }
+
+    /**
+     * Layouts drawn once for every variant of the proposal (D-396): the recaps and, with F7-03, the KPI
+     * of the campaign, which are those of each variant.
+     */
+    public function isPerVariant(): bool
+    {
+        return $this->isRecap() || $this === self::CampaignKpis;
+    }
+
+    /**
+     * Rows of clubs on a page of the layouts continued on more pages (layout-dinamici §4.5): the
+     * digital key figures; null for the others.
+     */
+    public function rowsPerPage(): ?int
+    {
+        return $this === self::DigitalFigures ? 12 : null;
     }
 
     /** Slides that cannot be excluded from the document (D-397): cover and recap. */
@@ -70,7 +92,7 @@ enum DocumentLayout: string
     public function documentType(): ?DocumentType
     {
         return match ($this) {
-            self::NetworkRecap, self::InvolvedClubs, self::NetworkKpis => DocumentType::Network,
+            self::NetworkRecap, self::InvolvedClubs, self::NetworkKpis, self::CampaignKpis, self::DigitalFigures => DocumentType::Network,
             self::ClubRecap => DocumentType::Club,
             self::Cover, self::LedMockup, self::CustomBlocks => null,
         };

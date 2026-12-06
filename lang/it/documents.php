@@ -79,6 +79,22 @@ return [
 
     // DM-04: the document of a group (audit, PDF metadata, statuses).
     'label' => 'Documento della proposta n. :number',
+    // F7-03 (layout-dinamici §4.4): the texts of the KPI of the campaign written by the system on the
+    // bands of the background (the sentence of the matches is a layout text, D-518).
+    'campaign_kpis' => [
+        'months' => ':count Mesi',
+        'months_one' => '1 Mese',
+        'period' => ':start - :end',
+        'teams' => ':count Squadre',
+        'teams_one' => '1 Squadra',
+        'matches' => ':count Partite',
+        'matches_one' => '1 Partita',
+        'league' => 'Campionato',
+        'spots' => ':count SPOT',
+        'spots_season' => 'Passaggi LED totali Stagione :season',
+        'spot_format' => '(format 15 secondi cad.)',
+    ],
+
     'metadata' => [
         'title' => 'Infront Proposta – :client',
         'subject' => 'Stagione :season',

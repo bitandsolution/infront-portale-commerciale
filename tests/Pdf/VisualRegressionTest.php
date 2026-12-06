@@ -4,8 +4,10 @@ use App\Domain\Content\Data\CustomSlide;
 use App\Domain\Content\Services\CustomSlideContent;
 use App\Domain\Documents\Data\DocumentPage;
 use App\Domain\Documents\Data\StaticSlidePage;
+use App\Domain\Documents\Layouts\CampaignKpisLayout;
 use App\Domain\Documents\Layouts\CoverLayout;
 use App\Domain\Documents\Layouts\CustomBlocksLayout;
+use App\Domain\Documents\Layouts\DigitalFiguresLayout;
 use App\Domain\Documents\Layouts\InvolvedClubsLayout;
 use App\Domain\Documents\Layouts\LedMockupLayout;
 use App\Domain\Documents\Layouts\NetworkKpisLayout;
@@ -16,6 +18,7 @@ use App\Domain\Documents\Services\PdfPipeline;
 use App\Enums\CustomSlideLayout;
 use App\Enums\DocumentType;
 use App\Support\Documents\SampleDeck;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\File;
 
 /*
@@ -27,7 +30,8 @@ use Illuminate\Support\Facades\File;
 | names, static slide; DM-04: network and club cover, club recap, title of a variant on a recap; DM-06:
 | LED simulation (Jumbo, Domination, perspective); DM-07: slides composed with blocks (one column,
 | image on the left, content cut); F7-02: clubs involved (2 and 12 clubs, long name) and network KPI
-| (2 and 12 clubs, missing values, long names). DejaVu substitute font, so CI and the VM draw the same pictures.
+| (2 and 12 clubs, missing values, long names); F7-03: campaign KPI (sentence on top matches, title of a
+| variant, months not available) and digital key figures (2 clubs, 13 clubs on two pages, missing values). DejaVu substitute font, so CI and the VM draw the same pictures.
 |
 | A missing reference is written by the CI job "pdf" (VISUAL_REFERENCES_WRITE_MISSING=true) and
 | committed to the branch of the pull request: Antonio approves it by looking at the image in the
@@ -154,6 +158,55 @@ function visualCasePage(string $case, string $folder): DocumentPage
             $case === 'network_kpis_missing' ? [1_840_000, null, null] : SampleDeck::NETWORK_KPI_SUMS,
             'n.d.',
         );
+    }
+
+    // F7-03: campaign KPI (D-036 sentence, title of a variant, months not available) and digital key
+    // figures (2 clubs, 13 clubs on two pages with the totals on the last one, missing values).
+    if (str_starts_with($case, 'campaign_kpis_')) {
+        file_put_contents($folder.'/sfondo-campagna.png', SampleDeck::campaignBackground('La campagna'));
+        $known = $case !== 'campaign_kpis_missing';
+
+        return CampaignKpisLayout::page(
+            backgroundPath: $folder.'/sfondo-campagna.png',
+            months: $known ? 10 : null,
+            start: $known ? Carbon::parse('2027-08-01') : null,
+            end: $known ? Carbon::parse('2028-05-01') : null,
+            teams: $case === 'campaign_kpis_variant_title' ? 1 : 12,
+            matches: $case === 'campaign_kpis_variant_title' ? 19 : 228,
+            spots: $case === 'campaign_kpis_variant_title' ? 76 : 912,
+            season: '2027-28',
+            sentence: $case === 'campaign_kpis_top_matches'
+                ? 'La campagna prevede 228 partite in casa, di cui 40 top match contro le squadre di maggior richiamo.'
+                : 'La campagna prevede 228 partite in casa di campionato.',
+            missing: 'n.d.',
+            title: $case === 'campaign_kpis_variant_title' ? 'Proposta B' : null,
+        );
+    }
+
+    if (str_starts_with($case, 'digital_figures_')) {
+        file_put_contents($folder.'/sfondo-digital.png', SampleDeck::background('Digital key figures'));
+        [$count, $page] = match ($case) {
+            'digital_figures_thirteen_page_1' => [13, 0],
+            'digital_figures_thirteen_page_2' => [13, 1],
+            default => [2, 0],
+        };
+        $rows = [];
+        $totals = [null, null, null, null, null];
+
+        foreach (SampleDeck::clubList($count, $folder) as $index => $club) {
+            $values = $case === 'digital_figures_missing' && $index === 1
+                ? [null, null, null, null, null]
+                : SampleDeck::digitalValues($index);
+            $rows[] = $club + ['values' => $values];
+
+            foreach ($values as $column => $value) {
+                if ($value !== null) {
+                    $totals[$column] = ($totals[$column] ?? 0) + $value;
+                }
+            }
+        }
+
+        return DigitalFiguresLayout::pages($folder.'/sfondo-digital.png', $rows, $totals, 'n.d.')[$page];
     }
 
     if ($case === 'club_recap') {
@@ -307,4 +360,11 @@ it('layout §6.5 (D-311): the rendering matches the approved reference', functio
     'network_kpis_twelve_clubs',
     'network_kpis_missing',
     'network_kpis_long_names',
+    'campaign_kpis_top_matches',
+    'campaign_kpis_variant_title',
+    'campaign_kpis_missing',
+    'digital_figures_two_clubs',
+    'digital_figures_thirteen_page_1',
+    'digital_figures_thirteen_page_2',
+    'digital_figures_missing',
 ]);

@@ -475,6 +475,8 @@ final class DemoPreparer
                 $text('kpis_sources'),
                 $accent,
             )];
+            // F7-03: the digital key figures of all the clubs.
+            $definitions[] = ['DIGITAL', 'CLUB', 40, DocumentLayout::DigitalFigures, [], fn (): string => $this->artwork->light($text('digital_title'), $accent)];
             $definitions[] = ['TOP', 'PARTNERSHIP', 20, null, [SlideConditionType::PartnershipTier->value => ['TOP']], $slide('top')];
             $definitions[] = ['LED', 'BRAND_EXPOSURE', 10, null, [SlideConditionType::HasLed->value => ['true']], $slide('led')];
             $definitions[] = ['JUMBO', 'BRAND_EXPOSURE', 15, null, [SlideConditionType::LedFormat->value => ['DOMINATION', 'JUMBO']], $slide('jumbo')];
@@ -486,6 +488,11 @@ final class DemoPreparer
         $definitions[] = ['HOSPITALITY', 'BENEFIT', 10, null, [SlideConditionType::HasHospitality->value => ['true']], $slide('hospitality')];
         $definitions[] = ['SIMULAZIONE', 'BRAND_EXPOSURE', 20, DocumentLayout::LedMockup, [], fn (): string => ''];
         $definitions[] = ['PERSONALIZZATA', 'BRAND_EXPOSURE', 90, DocumentLayout::CustomBlocks, [], fn (): string => $this->artwork->light($text('custom_title'), $accent)];
+        if ($club === null) {
+            // F7-03: the KPI of the campaign of every variant, before the recap.
+            $definitions[] = ['KPI_CAMPAGNA', 'BRAND_EXPOSURE', 80, DocumentLayout::CampaignKpis, [], fn (): string => $this->artwork->campaignKpis($text('campaign_title'), $accent)];
+        }
+
         $definitions[] = ['RECAP', 'RECAP', 10, $club !== null ? DocumentLayout::ClubRecap : DocumentLayout::NetworkRecap, [], fn (): string => $this->artwork->light($text('recap_title'), $accent)];
         $definitions[] = ['CHIUSURA', 'CLOSING', 10, null, [], $slide('closing')];
 

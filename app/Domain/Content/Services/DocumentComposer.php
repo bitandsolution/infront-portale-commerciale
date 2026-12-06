@@ -62,6 +62,8 @@ use Illuminate\Database\Eloquent\Builder;
  *   from the warnings like the KPI; they never block.
  * - Clubs involved and network KPI (F7-02): one page; with more clubs than the page shows (16, 12;
  *   only those of the competition of the condition, D-251) a warning.
+ * - KPI of the campaign and digital key figures (F7-03): the first one page per variant, the second
+ *   continued every 12 clubs (M09 §13), counted in the pages.
  */
 final class DocumentComposer
 {
@@ -338,7 +340,7 @@ final class DocumentComposer
      */
     private function instances(Slide $slide, CompositionInput $input): array
     {
-        if ($slide->layout_code?->isRecap() === true) {
+        if ($slide->layout_code?->isPerVariant() === true) {
             return array_map(fn (VariantFacts $variant): SlideInstance => new SlideInstance(variantLetter: $variant->letter), $input->variants);
         }
 
@@ -356,6 +358,16 @@ final class DocumentComposer
             }
 
             return array_values($pairs);
+        }
+
+        $rowsPerPage = $slide->layout_code?->rowsPerPage();
+
+        if ($rowsPerPage !== null) {
+            // F7-03 (M09 §13): the table goes on as many pages as its clubs need (D-251).
+            $tiers = array_map('intval', $slide->conditionValues()[SlideConditionType::CompetitionTier->value] ?? []);
+            $clubs = array_filter(self::clubTiers($input), fn (?int $tier): bool => $tiers === [] || ($tier !== null && in_array($tier, $tiers, true)));
+
+            return [new SlideInstance(pages: max(1, (int) ceil(count($clubs) / $rowsPerPage)))];
         }
 
         return [new SlideInstance];

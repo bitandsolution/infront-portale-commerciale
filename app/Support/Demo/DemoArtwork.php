@@ -3,6 +3,7 @@
 namespace App\Support\Demo;
 
 use App\Domain\Documents\Layouts\CoverLayout;
+use App\Support\Documents\SampleDeck;
 use GdImage;
 use RuntimeException;
 
@@ -103,6 +104,25 @@ final class DemoArtwork
         }
 
         $this->text($image, $sources, 1120, 960, 18, [120, 120, 120], 400);
+
+        return $this->png($image);
+    }
+
+    /**
+     * Background of the KPI of the campaign (F7-03, layout-dinamici §4.4): the light page with the four
+     * slanted bands of the template under the texts written by the system.
+     *
+     * @param  array{int, int, int}  $accent
+     */
+    public function campaignKpis(string $title, array $accent): string
+    {
+        $image = imagecreatefromstring($this->light($title, $accent));
+
+        if ($image === false) {
+            return $this->light($title, $accent);
+        }
+
+        SampleDeck::campaignBands($image, $accent);
 
         return $this->png($image);
     }

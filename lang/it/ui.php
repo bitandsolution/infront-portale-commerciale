@@ -1441,6 +1441,7 @@ return [
             'pages_per_variant' => ':count pagine, una per variante',
             'pages_per_club' => ':count pagine, una per club e format con il LED',
             'page_per_club_one' => '1 pagina, per il club con il LED',
+            'pages_continued' => ':count pagine: la tabella prosegue ogni 12 club',
             'led_not_configured' => 'Nessuna pagina: simulazione LED non configurata',
             'no_thumbnail' => 'Generata con i dati della proposta',
             'empty' => 'Nessuna slide della libreria è adatta a questa proposta.',
@@ -1884,6 +1885,8 @@ return [
                 'led_mockup' => 'Entra una volta per ogni club e format con il LED, con le foto di Contenuti › Simulazioni LED; non nel "Solo riepilogo".',
                 'involved_clubs' => 'Loghi e nomi dei club della proposta su una griglia (fino a 16). Solo slide Infront del documento network. Con la condizione sulla competizione mostra solo i club di quella competizione.',
                 'network_kpis' => 'Club della proposta (fino a 12) e somme di tifosi, audience live e spettatori allo stadio da Contenuti › KPI e digital. Etichette e fonti stanno nello sfondo. Solo slide Infront del documento network; con la condizione sulla competizione considera solo i club di quella competizione.',
+                'campaign_kpis' => 'Mesi, periodo, squadre, partite e spot della campagna dai dati della proposta, con la frase delle partite e dei top match di Contenuti › Testi dei layout. Una pagina per ogni variante. Solo slide Infront del documento network; con la condizione sulla competizione considera solo i club di quella competizione.',
+                'digital_figures' => 'Tabella dei club con i follower di Facebook, Instagram, X, YouTube e TikTok e i totali da Contenuti › KPI e digital. Oltre 12 club prosegue su altre pagine con lo stesso sfondo; i totali sono sull\'ultima. Solo slide Infront del documento network.',
                 'closing' => 'Le slide della sezione Chiusura restano anche nel "Solo riepilogo".',
             ],
             // F6-05 (D-250, D-509…D-513).
