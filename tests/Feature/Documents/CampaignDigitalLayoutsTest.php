@@ -201,7 +201,7 @@ it('M09 F-03, D-251: the KPI of the campaign come from the frozen version, only 
             'matches' => '59 Partite',
             'league' => 'Campionato',
             'spots' => '202 SPOT',
-            'spots_season' => 'Passaggi LED totali Stagione '.$this->season->name,
+            'spots_season' => 'Passaggi LED totali Stagione '.$this->season->code,
             'spot_format' => '(format 15 secondi cad.)',
         ])
         // No competition with the top match KPI (D-036): the sentence without the top matches.

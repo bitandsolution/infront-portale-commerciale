@@ -89,6 +89,7 @@ return [
         'kpis_attendance' => 'Spettatori allo stadio',
         'kpis_sources' => '* ** Fonti fittizie della demo',
         'digital_title' => 'Digital key figures',
+        'digital_total' => 'Follower :network',
         'campaign_title' => 'La campagna',
         'top_title' => 'Top partner',
         'top_text' => 'La partnership più completa',
