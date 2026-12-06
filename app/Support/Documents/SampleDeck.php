@@ -321,7 +321,7 @@ final class SampleDeck
 
     /**
      * Background of the KPI of the campaign (F7-03, layout-dinamici §4.4): the light page with four red
-     * bands slanted to the left under the texts written by the system, and the box of the sentence.
+     * slanted bands under the texts written by the system, and the box of the sentence.
      */
     public static function campaignBackground(string $title): string
     {
@@ -337,7 +337,10 @@ final class SampleDeck
     }
 
     /**
-     * The four slanted bands of the KPI of the campaign: [top, bottom, centre x] of each band.
+     * The four slanted bands of the KPI of the campaign: [top, bottom, left and right x at the top, left
+     * and right x at the bottom] of each band. The third and the fourth band end before the title of
+     * the variant and the sentence of the matches ([1250, 670…870], layout-dinamici §4.4), and the
+     * fourth widens at the bottom to hold the line of the season (up to 760 px around x = 914).
      *
      * @param  array{int, int, int}  $rgb
      */
@@ -345,14 +348,13 @@ final class SampleDeck
     {
         $red = self::color($image, $rgb);
 
-        foreach ([[300, 440, 1038], [500, 600, 993], [650, 790, 952], [810, 990, 914]] as [$top, $bottom, $center]) {
-            $shift = intdiv($bottom - $top, 4);
-            imagefilledpolygon($image, [
-                $center - 420 + $shift, $top,
-                $center + 420 + $shift, $top,
-                $center + 420 - $shift, $bottom,
-                $center - 420 - $shift, $bottom,
-            ], $red);
+        foreach ([
+            [300, 440, 583, 1423, 653, 1493],
+            [500, 600, 588, 1348, 638, 1398],
+            [650, 790, 677, 1157, 747, 1227],
+            [810, 990, 500, 1225, 560, 1345],
+        ] as [$top, $bottom, $topLeft, $topRight, $bottomLeft, $bottomRight]) {
+            imagefilledpolygon($image, [$topLeft, $top, $topRight, $top, $bottomRight, $bottom, $bottomLeft, $bottom], $red);
         }
     }
 

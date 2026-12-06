@@ -479,7 +479,11 @@ final class DemoPreparer
                 $accent,
             )];
             // F7-03: the digital key figures of all the clubs.
-            $definitions[] = ['DIGITAL', 'CLUB', 40, DocumentLayout::DigitalFigures, [], fn (): string => $this->artwork->light($text('digital_title'), $accent)];
+            $definitions[] = ['DIGITAL', 'CLUB', 40, DocumentLayout::DigitalFigures, [], fn (): string => $this->artwork->digitalFigures(
+                $text('digital_title'),
+                array_map(fn (string $network): string => Text::get('demo.drawn.digital_total', ['network' => $network]), DigitalFiguresLayout::NETWORKS),
+                $accent,
+            )];
             $definitions[] = ['TOP', 'PARTNERSHIP', 20, null, [SlideConditionType::PartnershipTier->value => ['TOP']], $slide('top')];
             $definitions[] = ['LED', 'BRAND_EXPOSURE', 10, null, [SlideConditionType::HasLed->value => ['true']], $slide('led')];
             $definitions[] = ['JUMBO', 'BRAND_EXPOSURE', 15, null, [SlideConditionType::LedFormat->value => ['DOMINATION', 'JUMBO']], $slide('jumbo')];

@@ -475,7 +475,7 @@ final class DocumentBuilder
             teams: $teams,
             matches: $matches,
             spots: $spots,
-            season: $season->name,
+            season: $season->code,
             sentence: $sentence,
             missing: $this->texts->get(LayoutTextKey::MissingValue),
             title: $title,
