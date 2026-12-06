@@ -404,6 +404,81 @@ it('D-205, D-414: the admin regenerates after the choice of the client: only the
         ->assertInertia(fn (Assert $page) => $page->has('group.document.previous', 0));
 });
 
+it('M09-CA5, M09-CA6, D-519: after a new version the document of version 1 stays downloadable by who sees the group; one replaced by a regeneration by the admin only', function () {
+    docgClubSlides($this, $this->lazio);
+    $a = docgGroup($this->agent, [[$this->lazio->id => ['tier' => true, 'seconds' => 60]]]);
+    docgApprove($this->admin, $a)->assertSessionHasNoErrors();
+    $approval = docgCurrent($a);
+
+    // A regeneration of version 1: the document of the approval is replaced (D-205).
+    $this->actingAs($this->admin)->post(route('documents.regenerate', $a->proposal_group_id))->assertSessionHasNoErrors();
+    $regenerated = docgCurrent($a);
+
+    // Version 2 by the admin (F5-04): 2nd row from 1′ to 1′30″.
+    $this->actingAs($this->admin)->from(route('proposals.groups.show', $a->proposal_group_id))->post(route('proposals.revision.start', $a))->assertSessionHasNoErrors();
+    $a->refresh();
+    $working = $a->workingVersion;
+    $this->actingAs($this->admin)
+        ->from(route('proposals.revision.edit', ['proposal' => $a, 'passo' => 4]))
+        ->put(route('proposals.revision.update', $a), [
+            'lock_version' => $a->lock_version,
+            'client_id' => $a->client_id,
+            'season_id' => $a->season_id,
+            'starts_on' => $working?->starts_on?->toDateString(),
+            'ends_on' => $working?->ends_on?->toDateString(),
+            'clubs' => [[
+                'club_id' => $this->lazio->id,
+                'partnership_tier_id' => $this->tier->id,
+                'led_format_id' => $this->format->id,
+                'led_seconds' => 90,
+                'seats' => [],
+            ]],
+        ])
+        ->assertSessionHasNoErrors();
+    $a->refresh();
+    $this->actingAs($this->admin)
+        ->from(route('proposals.revision.edit', ['proposal' => $a, 'passo' => 5]))
+        ->post(route('proposals.revision.save', $a), ['lock_version' => $a->lock_version])
+        ->assertSessionHasNoErrors();
+
+    $current = docgCurrent($a);
+    $approval->refresh();
+    $regenerated->refresh();
+
+    expect($current->versionNumber())->toBe(2)
+        ->and($current->generated_by)->toBeNull()
+        ->and($regenerated->superseded_by_id)->toBe($current->id)
+        ->and($regenerated->versionNumber())->toBe(1)
+        ->and($regenerated->isOfSupersededVersion())->toBeTrue()
+        ->and($approval->superseded_by_id)->toBe($regenerated->id)
+        ->and($approval->isOfSupersededVersion())->toBeFalse();
+
+    // M09-CA5, D-519: the document of version 1 for everybody who sees the group.
+    $version1 = StoredFile::query()->findOrFail($regenerated->file_id);
+    $this->actingAs($this->agent)->get(route('files.download', $version1))->assertOk();
+    $this->actingAs($this->manager)->get(route('files.download', $version1))->assertOk();
+    $this->actingAs($this->admin)->get(route('files.download', $version1))->assertOk();
+    // M09-CA6: never another agent.
+    $this->actingAs($this->otherAgent)->get(route('files.download', $version1))->assertForbidden();
+
+    // D-205: the document replaced by the regeneration, the admin only.
+    $replaced = StoredFile::query()->findOrFail($approval->file_id);
+    $this->actingAs($this->admin)->get(route('files.download', $replaced))->assertOk();
+    $this->actingAs($this->manager)->get(route('files.download', $replaced))->assertForbidden();
+    $this->actingAs($this->agent)->get(route('files.download', $replaced))->assertForbidden();
+
+    $this->actingAs($this->agent)->get(route('proposals.groups.show', $a->proposal_group_id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('group.document.previous', 1)
+            ->where('group.document.previous.0.id', $regenerated->id)
+            ->where('group.document.previous.0.archiveLabel', 'Versione 1 · superata')
+            ->where('group.document.previous.0.downloadUrl', route('files.download', $version1)));
+    $this->actingAs($this->admin)->get(route('proposals.groups.show', $a->proposal_group_id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('group.document.previous', 2)
+            ->where('group.document.previous.1.archiveLabel', 'Sostituito da una rigenerazione (solo amministratore)'));
+});
+
 it('D-090: the agent downloads the document of his own group, another agent cannot', function () {
     docgClubSlides($this, $this->lazio);
     $a = docgGroup($this->agent, [[$this->lazio->id => ['tier' => true]]]);

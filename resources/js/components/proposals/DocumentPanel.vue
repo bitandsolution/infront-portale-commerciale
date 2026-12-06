@@ -10,7 +10,8 @@ import type { GroupDocument } from '@/types';
 
 /**
  * PDF document of an approved group (M09; DM-04): status, download, regeneration by the admin and
- * the replaced documents (admin only, D-205). While the document is queued or being generated the
+ * the previous documents: those of the versions replaced by a new version for everybody who sees the
+ * group, "Versione n · superata" (D-519), those replaced by a regeneration for the admin only (D-205). While the document is queued or being generated the
  * page asks the server again every few seconds (prop "group" only).
  */
 const props = defineProps<{ document: GroupDocument }>();
@@ -155,6 +156,10 @@ function regenerate(): void {
                     :key="entry.id"
                     class="flex flex-wrap items-center gap-2"
                 >
+                    <span
+                        v-if="entry.archiveLabel"
+                        class="font-medium text-ink"
+                    >{{ entry.archiveLabel }}</span>
                     <span class="text-muted">{{ t('proposals.document.previous_entry', { status: entry.statusLabel, at: entry.at ?? '' }) }}</span>
                     <a
                         v-if="entry.downloadUrl"
