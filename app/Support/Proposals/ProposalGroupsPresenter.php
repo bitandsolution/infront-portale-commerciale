@@ -367,15 +367,16 @@ final class ProposalGroupsPresenter
     }
 
     /**
-     * The PDF document of the group (DM-04): status, download, regeneration by the admin, the replaced
-     * documents for the admin only (D-205). The reason of a failure reaches admin and manager, who can
+     * The PDF document of the group (DM-04): status, download, regeneration by the admin; the documents
+     * of the versions replaced by a new version for everybody who sees the group, "Versione n ·
+     * superata" (D-519, F7-05), the documents replaced by a regeneration for the admin only (D-205). The reason of a failure reaches admin and manager, who can
      * fix the library (D-416); the agent reads that the document is not ready.
      *
      * @return array<string, mixed>|null
      */
     private function document(ProposalGroup $group, User $viewer, ProposalStatus $status): ?array
     {
-        $documents = $group->documents()->with(['file', 'group'])->limit(self::DOCUMENTS_LIMIT)->get();
+        $documents = $group->documents()->with(['file', 'group', 'supersededBy'])->limit(self::DOCUMENTS_LIMIT)->get();
         /** @var Document|null $current */
         $current = $documents->first(fn (Document $document): bool => $document->isCurrent());
         $canRegenerate = $viewer->can('regenerate', Document::class) && $status === ProposalStatus::Approved;
@@ -391,11 +392,11 @@ final class ProposalGroupsPresenter
             // F5-05 (D-470): the PDF stays as it was; the portal says the proposal is cancelled.
             'cancelled' => $status === ProposalStatus::Cancelled,
             'regenerateUrl' => route('documents.regenerate', $group),
-            'previous' => $viewer->role === Role::Admin
-                ? array_values($documents->reject(fn (Document $document): bool => $document->isCurrent())
-                    ->map(fn (Document $document): array => $this->documentEntry($document, $viewer))
-                    ->all())
-                : [],
+            'previous' => array_values($documents
+                ->reject(fn (Document $document): bool => $document->isCurrent())
+                ->filter(fn (Document $document): bool => $viewer->role === Role::Admin || $document->isOfSupersededVersion())
+                ->map(fn (Document $document): array => $this->documentEntry($document, $viewer))
+                ->all()),
         ];
     }
 
@@ -445,6 +446,12 @@ final class ProposalGroupsPresenter
             'size' => $document->size_bytes !== null ? number_format($document->size_bytes / 1048576, 1, ',', '.') : null,
             'at' => self::moment($document->generated_at ?? $document->created_at),
             'downloadUrl' => $file !== null && $viewer->can('download', $document) ? route('files.download', $file) : null,
+            // D-519: "Versione n · superata", or replaced by a regeneration (admin only, D-205).
+            'archiveLabel' => match (true) {
+                $document->isCurrent() => null,
+                $document->isOfSupersededVersion() => Text::get('ui.proposals.document.superseded_version', ['version' => (string) ($document->versionNumber() ?? '')]),
+                default => Text::get('ui.proposals.document.replaced_by_regeneration'),
+            },
         ];
     }
 

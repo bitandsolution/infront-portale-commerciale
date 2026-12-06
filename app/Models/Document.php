@@ -12,7 +12,8 @@ use Illuminate\Support\Carbon;
 /**
  * A generated document of a group of variants (M09; D-120, D-204, D-205, D-413; DM-04): one row per
  * generation. The current one has superseded_at null; a regeneration replaces it and the old row
- * stays, downloadable by the admin only (D-205). kpi_snapshot and page_model keep what the PDF was
+ * stays, downloadable by the admin only (D-205). The last document of a version replaced by a new
+ * version stays downloadable by everybody who sees the group (D-519, F7-05). kpi_snapshot and page_model keep what the PDF was
  * made of (D-111, D-204).
  *
  * @property int $id
@@ -40,6 +41,7 @@ use Illuminate\Support\Carbon;
  * @property-read ProposalGroup $group
  * @property-read StoredFile|null $file
  * @property-read User|null $generatedBy
+ * @property-read Document|null $supersededBy
  */
 final class Document extends Model
 {
@@ -76,6 +78,46 @@ final class Document extends Model
     public function isReady(): bool
     {
         return $this->status === DocumentStatus::Ready && $this->file_id !== null;
+    }
+
+    /**
+     * D-519: a ready document replaced by the document of a new version (or of the approval), not by
+     * a regeneration of the admin: the document of a version that is no longer current, downloadable
+     * by everybody who sees the group. A document replaced by a regeneration stays for the admin only
+     * (D-205). The documents of a new version and of the approval have no author (D-422).
+     */
+    public function isOfSupersededVersion(): bool
+    {
+        return ! $this->isCurrent()
+            && $this->isReady()
+            && $this->supersededBy !== null
+            && $this->supersededBy->generated_by === null;
+    }
+
+    /**
+     * The version of the document (D-519): the highest version number of its variants in the page
+     * model, null for a document never generated.
+     */
+    public function versionNumber(): ?int
+    {
+        $variants = is_array($this->page_model['variants'] ?? null) ? $this->page_model['variants'] : [];
+        $numbers = [];
+
+        foreach ($variants as $variant) {
+            if (is_array($variant) && is_int($variant['version'] ?? null)) {
+                $numbers[] = $variant['version'];
+            }
+        }
+
+        return $numbers === [] ? null : max($numbers);
+    }
+
+    /**
+     * @return BelongsTo<Document, $this>
+     */
+    public function supersededBy(): BelongsTo
+    {
+        return $this->belongsTo(Document::class, 'superseded_by_id');
     }
 
     /**

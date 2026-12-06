@@ -11,7 +11,7 @@ Riferimenti: `docs/specs/spec-M09-generazione-documentale.md`, `docs/specs/spec-
 | F-02 Composizione | ✅ DM-02: `DocumentComposer` (M08-CA1…CA4) |
 | F-03 Layout dinamici | 🟡 Copertina, recap network e club, simulazione LED, slide composta. Mancano i sei layout KPI (D-486) |
 | F-04 Ottimizzazione per il web | ✅ S1: JPEG q85, qpdf, linearizzazione, sottoinsieme dei font (**M09-CA4**). Il JPEG si rifà a ogni generazione (D-310 non ancora attuata); controlli 7,4 s su 12,3 |
-| F-05 Archivio | 🟡 Un documento corrente per gruppo; i precedenti scaricabili solo dall'admin, anche quelli di una versione superata |
+| F-05 Archivio | 🟡 Un documento corrente per gruppo; i precedenti scaricabili solo dall'admin, anche quelli di una versione superata. F7-05a: quelli di una versione superata scaricabili da chi vede il gruppo (D-519) |
 | F-06 Download | ✅ `DocumentPolicy::download` (agente solo dei propri gruppi) |
 | F-07 Rigenerazione | ✅ Admin, documento precedente "sostituito" (D-205) |
 | RB-09 Nome del file | ✅ `DocumentBuilder::fileName()` |
@@ -58,5 +58,6 @@ Ordine (D-514): F7-01 → F7-02 → F7-03 → F7-04; F7-05 in parallelo. I layou
 | F7-00 | ✅ Unita (#148) |
 | F7-01 | ✅ Unita (#149) |
 | F7-02 | ✅ Unita (#150) |
-| F7-03 | 🔄 Aperta (#151) |
-| F7-04 | 🔄 Aperta |
+| F7-03 | ✅ Unita (#151) |
+| F7-04 | 🔄 Aperta (#152) |
+| F7-05a | ✅ Unita (#153) |
