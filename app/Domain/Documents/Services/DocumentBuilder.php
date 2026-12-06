@@ -359,7 +359,7 @@ final class DocumentBuilder
             /** @var Club|null $club */
             $club = $models->get($clubId);
             $clubs[] = [
-                'name' => $club?->name ?? $figure->clubName,
+                'name' => $club->name ?? $figure->clubName,
                 'logo' => $this->filePath($club?->logo_file_id),
                 'values' => array_map(fn (string $code): ?int => $figure->kpis[$code]->value ?? null, DigitalFiguresLayout::KPI_CODES),
             ];
