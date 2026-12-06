@@ -110,13 +110,17 @@ final class DigitalClubLayout
         }
 
         foreach (['users' => self::USERS_BOX, 'dem' => self::DEM_BOX] as $key => $box) {
-            if (is_string($data[$key] ?? null)) {
-                $view['texts'][] = self::text($box, $data[$key], $fitter, DocumentFontWeight::Bold, self::VALUE_SIZE, $color);
+            $value = $data[$key] ?? null;
+
+            if (is_string($value)) {
+                $view['texts'][] = self::text($box, $value, $fitter, DocumentFontWeight::Bold, self::VALUE_SIZE, $color);
             }
         }
 
-        if (is_string($data['total'] ?? null)) {
-            $view['texts'][] = self::text(self::TOTAL_BOX, $data['total'], $fitter, DocumentFontWeight::Black, self::TOTAL_SIZE, $accent);
+        $total = $data['total'] ?? null;
+
+        if (is_string($total)) {
+            $view['texts'][] = self::text(self::TOTAL_BOX, $total, $fitter, DocumentFontWeight::Black, self::TOTAL_SIZE, $accent);
         }
 
         return $view;
