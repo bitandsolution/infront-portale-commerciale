@@ -1,6 +1,6 @@
 # Fetta F7 — M09 Documenti: elenco delle PR
 
-Stato: ✅ approvato (D-514…D-520, 6/12/2026). Sviluppo dal 6/12/2026, in anticipo sul calendario (F7 era prevista dall'11/3/2027). Demo spostata alla settimana del 14/12/2026 con un'etichetta nuova da `main` (D-515).
+Stato: ✅ **completata il 6/12/2026** (D-514…D-520; PR #148…#154). Sviluppo dal 6/12/2026, in anticipo sul calendario (F7 era prevista dall'11/3/2027). Demo spostata alla settimana del 14/12/2026 con un'etichetta nuova da `main` (D-515).
 Riferimenti: `docs/specs/spec-M09-generazione-documentale.md`, `docs/specs/spec-M08-contenuti-kpi.md`, `docs/layout-dinamici.md` (§3, §4.2–§4.7, §4.10, §6), progettazione-tecnica §5.3.5 e §5.5, `docs/dev/pr-f6.md`, D-108, D-111, D-120, D-124, D-202…D-205, D-250, D-251, D-258, D-310, D-486, D-490…D-513.
 
 ## Cosa c'è già su `main`
@@ -9,13 +9,13 @@ Riferimenti: `docs/specs/spec-M09-generazione-documentale.md`, `docs/specs/spec-
 |---|---|
 | F-01 Generazione all'approvazione e a ogni nuova versione | ✅ DM-04, F5-04: `RequestDocument`, job `GenerateDocument`, `DocumentGenerator` |
 | F-02 Composizione | ✅ DM-02: `DocumentComposer` (M08-CA1…CA4) |
-| F-03 Layout dinamici | 🟡 Copertina, recap network e club, simulazione LED, slide composta. Mancano i sei layout KPI (D-486) |
-| F-04 Ottimizzazione per il web | ✅ S1: JPEG q85, qpdf, linearizzazione, sottoinsieme dei font (**M09-CA4**). Il JPEG si rifà a ogni generazione (D-310 non ancora attuata); controlli 7,4 s su 12,3 |
-| F-05 Archivio | 🟡 Un documento corrente per gruppo; i precedenti scaricabili solo dall'admin, anche quelli di una versione superata. F7-05a: quelli di una versione superata scaricabili da chi vede il gruppo (D-519) |
+| F-03 Layout dinamici | ✅ Copertina, recap network e club, simulazione LED, slide composta; dalla F7-02…F7-04 i sei layout KPI (D-486) |
+| F-04 Ottimizzazione per il web | ✅ S1: JPEG q85, qpdf, linearizzazione, sottoinsieme dei font (**M09-CA4**). Dalla F7-05b il JPEG q85 è un derivato fatto una volta e riusato (D-310): rigenerazione della demo da 1,64 a 1,10 s. Controlli lasciati come sono: il tempo è di `qpdf --check`, che verifica le immagini |
+| F-05 Archivio | ✅ Un documento corrente per gruppo; dalla F7-05a quelli di una versione superata scaricabili da chi vede il gruppo, quelli sostituiti da una rigenerazione solo dall'admin (D-519) |
 | F-06 Download | ✅ `DocumentPolicy::download` (agente solo dei propri gruppi) |
 | F-07 Rigenerazione | ✅ Admin, documento precedente "sostituito" (D-205) |
 | RB-09 Nome del file | ✅ `DocumentBuilder::fileName()` |
-| RB-10 "n.d." | ❌ Nessun layout KPI |
+| RB-10 "n.d." | ✅ Nei sei layout KPI, testo da `layout_texts` (D-520) |
 | Snapshot e `page_model` | ✅ F6-03, F6-04 (`kpi_snapshot` `version` 2, `kpi_warnings`, `coverage_warnings`) |
 | E-mail dopo il documento (D-221) | ✅ F5-06 |
 | Testi fissi (`layout_texts`, D-202) | ❌ I testi del recap stanno in `lang/it/documents.php` |
@@ -61,4 +61,6 @@ Ordine (D-514): F7-01 → F7-02 → F7-03 → F7-04; F7-05 in parallelo. I layou
 | F7-03 | ✅ Unita (#151) |
 | F7-04 | ✅ Unita (#152) |
 | F7-05a | ✅ Unita (#153) |
-| F7-05b | 🔄 Aperta |
+| F7-05b | ✅ Unita (#154) |
+
+Collaudo: #151 e #152 collaudate da Claude il 6/12/2026 in un ambiente cloud con MariaDB 11.8, PHP 8.4, Chromium e qpdf (`demo:prepare`, PDF network e club della demo, anteprime delle 4 slide nuove); trovati e corretti il codice della stagione nei KPI campagna e tre difetti della grafica disegnata della demo. #154 collaudata allo stesso modo (tempi prima e dopo). Da verificare con Antonio: la resa con i font Interstate e con gli sfondi veri di Infront.
