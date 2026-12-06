@@ -285,7 +285,8 @@ it('M09 F-03, D-520: the digital key figures write the followers in force of the
     ])
         ->and($page->data['rows'][0]['logo'])->toBeString()
         ->and($page->data['totals'])->toBe(['4,0 mln', '1,5 mln', '638', 'n.d.', '745 k'])
-        ->and($document->page_count)->toBe(5);
+        // Cover, digital key figures, recap, closing.
+        ->and($document->page_count)->toBe(4);
 });
 
 it('layout §4.4: the texts sit on the bands, the sentence wraps in its box and shrinks before it is cut', function () {
