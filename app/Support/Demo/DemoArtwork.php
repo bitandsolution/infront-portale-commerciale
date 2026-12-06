@@ -81,6 +81,33 @@ final class DemoArtwork
     }
 
     /**
+     * Background of the network KPI (F7-02, layout-dinamici §4.3): the light page with a line between
+     * the clubs and the sums, and under the place of each sum its label and the mark of its source.
+     *
+     * @param  list<string>  $labels  labels of the sums, from the top
+     * @param  array{int, int, int}  $accent
+     */
+    public function networkKpis(string $title, array $labels, string $sources, array $accent): string
+    {
+        $image = imagecreatefromstring($this->light($title, $accent));
+
+        if ($image === false) {
+            return $this->light($title, $accent);
+        }
+
+        imagefilledrectangle($image, 1080, 270, 1083, 900, $this->color($image, [210, 210, 210]));
+
+        foreach ([302, 536, 744] as $index => $top) {
+            $label = $labels[$index] ?? '';
+            $this->text($image, $label, 1345 - intdiv($this->textWidth($label, 28, 700), 2), $top + 140, 28, [90, 90, 90]);
+        }
+
+        $this->text($image, $sources, 1120, 960, 18, [120, 120, 120], 400);
+
+        return $this->png($image);
+    }
+
+    /**
      * Static slide of the library: a page in the colour of the club or of Infront with a lighter
      * band, the title and a line of text.
      *

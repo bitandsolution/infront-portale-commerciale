@@ -6,7 +6,9 @@ use App\Domain\Documents\Data\DocumentPage;
 use App\Domain\Documents\Data\StaticSlidePage;
 use App\Domain\Documents\Layouts\CoverLayout;
 use App\Domain\Documents\Layouts\CustomBlocksLayout;
+use App\Domain\Documents\Layouts\InvolvedClubsLayout;
 use App\Domain\Documents\Layouts\LedMockupLayout;
+use App\Domain\Documents\Layouts\NetworkKpisLayout;
 use App\Domain\Documents\Layouts\NetworkRecapLayout;
 use App\Domain\Documents\Layouts\RecapStyle;
 use App\Domain\Documents\Services\LogoStripColor;
@@ -24,7 +26,8 @@ use Illuminate\Support\Facades\File;
 | slide is kept reduced, since a full-size photo-like PNG would weigh megabytes. Cases: 2 clubs, discount with hospitality, 12 clubs on two slides, long
 | names, static slide; DM-04: network and club cover, club recap, title of a variant on a recap; DM-06:
 | LED simulation (Jumbo, Domination, perspective); DM-07: slides composed with blocks (one column,
-| image on the left, content cut). DejaVu substitute font, so CI and the VM draw the same pictures.
+| image on the left, content cut); F7-02: clubs involved (2 and 12 clubs, long name) and network KPI
+| (2 and 12 clubs, missing values, long names). DejaVu substitute font, so CI and the VM draw the same pictures.
 |
 | A missing reference is written by the CI job "pdf" (VISUAL_REFERENCES_WRITE_MISSING=true) and
 | committed to the branch of the pull request: Antonio approves it by looking at the image in the
@@ -123,6 +126,33 @@ function visualCasePage(string $case, string $folder): DocumentPage
             $folder.'/sfondo-personalizzata.png',
             new CustomSlide(1, 'Prova', $layout, 'BRAND_EXPOSURE', $imageFileId, CustomSlideContent::normalize($blocks)),
             [1 => ['path' => $folder.'/campo.png', 'width' => 1768, 'height' => 726], 2 => ['path' => $folder.'/logo.png', 'width' => 600, 'height' => 200]],
+        );
+    }
+
+    // F7-02: clubs involved (grid 2×2 with 2 clubs, 4×4 with 12, a long name) and network KPI (2 and
+    // 12 clubs, sums without values, long names).
+    if (str_starts_with($case, 'involved_') || str_starts_with($case, 'network_kpis_')) {
+        [$clubs, $longNames] = match ($case) {
+            'involved_two_clubs', 'network_kpis_two_clubs' => [2, false],
+            'involved_twelve_clubs', 'network_kpis_twelve_clubs' => [12, false],
+            'network_kpis_missing' => [3, false],
+            default => [5, true],
+        };
+        $list = SampleDeck::clubList($clubs, $folder, $longNames);
+
+        if (str_starts_with($case, 'involved_')) {
+            file_put_contents($folder.'/sfondo-club.png', SampleDeck::background('I club della proposta'));
+
+            return InvolvedClubsLayout::page($folder.'/sfondo-club.png', $list);
+        }
+
+        file_put_contents($folder.'/sfondo-kpi.png', SampleDeck::background('Infront Football Network Serie A'));
+
+        return NetworkKpisLayout::page(
+            $folder.'/sfondo-kpi.png',
+            $list,
+            $case === 'network_kpis_missing' ? [1_840_000, null, null] : SampleDeck::NETWORK_KPI_SUMS,
+            'n.d.',
         );
     }
 
@@ -270,4 +300,11 @@ it('layout §6.5 (D-311): the rendering matches the approved reference', functio
     'custom_blocks',
     'custom_image_text',
     'custom_cut',
+    'involved_two_clubs',
+    'involved_twelve_clubs',
+    'involved_long_names',
+    'network_kpis_two_clubs',
+    'network_kpis_twelve_clubs',
+    'network_kpis_missing',
+    'network_kpis_long_names',
 ]);

@@ -1436,6 +1436,7 @@ return [
                 'recap' => 'Riepilogo economico dai dati della proposta',
                 'led' => 'Simulazione del logo del cliente sul LED',
                 'custom' => 'Slide personalizzata della proposta',
+                'kpi' => 'Club e KPI dai dati della proposta',
             ],
             'pages_per_variant' => ':count pagine, una per variante',
             'pages_per_club' => ':count pagine, una per club e format con il LED',
@@ -1881,6 +1882,8 @@ return [
                 'network_recap' => 'Obbligatoria: una pagina per ogni variante della proposta (Proposta A, B…). Solo slide Infront del documento network.',
                 'club_recap' => 'Obbligatoria: una pagina per ogni variante della proposta (Proposta A, B…). Solo slide del club per il documento club.',
                 'led_mockup' => 'Entra una volta per ogni club e format con il LED, con le foto di Contenuti › Simulazioni LED; non nel "Solo riepilogo".',
+                'involved_clubs' => 'Loghi e nomi dei club della proposta su una griglia (fino a 16). Solo slide Infront del documento network. Con la condizione sulla competizione mostra solo i club di quella competizione.',
+                'network_kpis' => 'Club della proposta (fino a 12) e somme di tifosi, audience live e spettatori allo stadio da Contenuti › KPI e digital. Etichette e fonti stanno nello sfondo. Solo slide Infront del documento network; con la condizione sulla competizione considera solo i club di quella competizione.',
                 'closing' => 'Le slide della sezione Chiusura restano anche nel "Solo riepilogo".',
             ],
             // F6-05 (D-250, D-509…D-513).

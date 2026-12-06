@@ -60,6 +60,8 @@ use Illuminate\Database\Eloquent\Builder;
  * - Coverage (F6-04; D-506, D-508): every partnership tier (not the Libera) and LED format chosen in the
  *   group without a candidate slide with the explicit condition on it (SlideCoverage), listed apart
  *   from the warnings like the KPI; they never block.
+ * - Clubs involved and network KPI (F7-02): one page; with more clubs than the page shows (16, 12;
+ *   only those of the competition of the condition, D-251) a warning.
  */
 final class DocumentComposer
 {
@@ -134,7 +136,8 @@ final class DocumentComposer
             );
         }
 
-        $warnings = [...$this->warnings($slides, $type), ...$this->ledWarnings($slides)];
+        $clubTiers = self::clubTiers($input);
+        $warnings = [...$this->warnings($slides, $type), ...$this->ledWarnings($slides), ...self::capacityWarnings($slides, $clubTiers)];
 
         if ($input->customSlides !== []) {
             if ($background === null) {
@@ -144,7 +147,7 @@ final class DocumentComposer
             }
         }
 
-        $kpis = $this->kpis->of($season, self::clubTiers($input));
+        $kpis = $this->kpis->of($season, $clubTiers);
 
         return new Composition(
             documentType: $type,
@@ -395,6 +398,41 @@ final class DocumentComposer
             fn (SlideInstance $instance): string => $this->ledMockups->missingWarning((string) ($names[$instance->clubId] ?? $instance->clubId), (string) $instance->formatCode),
             $missing,
         ));
+    }
+
+    /**
+     * F7-02 (layout-dinamici §4.2, §4.3; M09 F-08): a slide with a list of clubs shows at most the
+     * clubs of its layout; with more clubs (of the competition of its condition, D-251) it warns.
+     *
+     * @param  list<ComposedSlide>  $slides
+     * @param  array<int, int|null>  $clubTiers  club id → tier of its competition
+     * @return list<string>
+     */
+    private static function capacityWarnings(array $slides, array $clubTiers): array
+    {
+        $warnings = [];
+
+        foreach ($slides as $composed) {
+            $capacity = $composed->slide->layout_code?->clubCapacity();
+
+            if ($capacity === null || ! $composed->included) {
+                continue;
+            }
+
+            $clubs = $composed->competitionTiers === []
+                ? count($clubTiers)
+                : count(array_filter($clubTiers, fn (?int $tier): bool => $tier !== null && in_array($tier, $composed->competitionTiers, true)));
+
+            if ($clubs > $capacity) {
+                $warnings[] = Text::get('content.composition.too_many_clubs', [
+                    'slide' => $composed->slide->title,
+                    'max' => (string) $capacity,
+                    'clubs' => (string) $clubs,
+                ]);
+            }
+        }
+
+        return $warnings;
     }
 
     /**

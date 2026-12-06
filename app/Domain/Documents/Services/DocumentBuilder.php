@@ -6,6 +6,7 @@ use App\Domain\Content\Data\ClubKpiSet;
 use App\Domain\Content\Data\ComposedSlide;
 use App\Domain\Content\Data\CompositionInput;
 use App\Domain\Content\Data\CustomSlide;
+use App\Domain\Content\Data\LayoutOptions;
 use App\Domain\Content\Data\SlideInstance;
 use App\Domain\Content\Services\DocumentComposer;
 use App\Domain\Content\Services\LayoutTexts;
@@ -21,7 +22,9 @@ use App\Domain\Documents\Data\StaticSlidePage;
 use App\Domain\Documents\Exceptions\DocumentNotComposable;
 use App\Domain\Documents\Layouts\CoverLayout;
 use App\Domain\Documents\Layouts\CustomBlocksLayout;
+use App\Domain\Documents\Layouts\InvolvedClubsLayout;
 use App\Domain\Documents\Layouts\LedMockupLayout;
+use App\Domain\Documents\Layouts\NetworkKpisLayout;
 use App\Domain\Documents\Layouts\NetworkRecapLayout;
 use App\Domain\Documents\Layouts\RecapStyle;
 use App\Enums\DiscountType;
@@ -66,6 +69,9 @@ use Illuminate\Support\Str;
  * - KPI (F6-03; D-493, D-500…D-503): the snapshot keeps the KPI of the campaign of every variant, the
  *   KPI in force of the clubs of the document and the network sums; the clubs without KPI are in the
  *   page model ("kpi_warnings"), they never stop the document.
+ * - Clubs involved and network KPI (F7-02): the clubs of the document (of the competition of the
+ *   condition, D-251) with their logos, and the network sums of fans, live audience and stadium
+ *   spectators of the same KPI in force of the snapshot; "n.d." for a sum without values (D-520).
  * - Coverage (F6-04; D-508): the tiers and formats without a slide that covers them are in the page
  *   model ("coverage_warnings"); they never stop the document.
  *
@@ -132,7 +138,7 @@ final class DocumentBuilder
 
         foreach ($composition->includedSlides() as $composed) {
             foreach ($composed->instances as $instance) {
-                $built = $this->pages($composed, $instance, $type, $versions, $rows, $firstVersion);
+                $built = $this->pages($composed, $instance, $type, $versions, $rows, $firstVersion, $composition->kpis);
 
                 if ($built === null) {
                     $skipped[] = ['slide_id' => $composed->slide->id, 'layout' => $composed->slide->layout_code?->value, 'club_id' => $instance->clubId, 'format' => $instance->formatCode];
@@ -224,7 +230,7 @@ final class DocumentBuilder
      * @param  array<int, list<ProposalVersionClub>>  $rows  version id → club rows
      * @return list<DocumentPage>|null
      */
-    private function pages(ComposedSlide $composed, SlideInstance $instance, DocumentType $type, array $versions, array $rows, ProposalVersion $firstVersion): ?array
+    private function pages(ComposedSlide $composed, SlideInstance $instance, DocumentType $type, array $versions, array $rows, ProposalVersion $firstVersion, ?ClubKpiSet $kpis): ?array
     {
         $slide = $composed->slide;
 
@@ -257,6 +263,10 @@ final class DocumentBuilder
             )];
         }
 
+        if ($slide->layout_code === DocumentLayout::InvolvedClubs || $slide->layout_code === DocumentLayout::NetworkKpis) {
+            return [$this->clubsPage($composed, $background, $options, $kpis)];
+        }
+
         $version = $versions[(string) $instance->variantLetter] ?? null;
 
         if ($version === null) {
@@ -278,6 +288,46 @@ final class DocumentBuilder
         }
 
         return NetworkRecapLayout::pages($this->networkRecap($version, $clubRows), $background, RecapStyle::network($options->textColor), $title);
+    }
+
+    /**
+     * Clubs involved and network KPI (F7-02; layout-dinamici §4.2, §4.3): the clubs of the document in
+     * its order, only those of the competition of the condition of the slide (D-251), and for the KPI
+     * the network sums of the same clubs from the KPI in force (ClubKpiSet, the ones of the snapshot).
+     * A sum without any club with the value is "n.d." (D-520).
+     */
+    private function clubsPage(ComposedSlide $composed, string $background, LayoutOptions $options, ?ClubKpiSet $kpis): LayoutPage
+    {
+        $layout = $composed->slide->layout_code;
+        $figures = $kpis?->clubsIn($composed->competitionTiers) ?? [];
+        $models = Club::query()->whereKey(array_keys($figures))->get()->keyBy('id');
+        $clubs = [];
+
+        foreach ($figures as $clubId => $figure) {
+            /** @var Club|null $club */
+            $club = $models->get($clubId);
+            $clubs[] = [
+                'name' => $club === null ? $figure->clubName : ($layout === DocumentLayout::InvolvedClubs ? $club->short_name : $club->name),
+                'logo' => $this->filePath($club?->logo_file_id),
+            ];
+        }
+
+        if ($layout === DocumentLayout::InvolvedClubs) {
+            return InvolvedClubsLayout::page($background, $clubs, $options->textColor);
+        }
+
+        $sums = $kpis?->networkIn($composed->competitionTiers) ?? [];
+
+        return NetworkKpisLayout::page(
+            $background,
+            $clubs,
+            array_map(
+                fn (string $code): ?int => isset($sums[$code]) && $sums[$code]->clubIds !== [] ? $sums[$code]->sum : null,
+                NetworkKpisLayout::KPI_CODES,
+            ),
+            $this->texts->get(LayoutTextKey::MissingValue),
+            $options->textColor,
+        );
     }
 
     /**

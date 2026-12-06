@@ -929,7 +929,7 @@ export interface DocumentSlide {
     /** A slide composed with blocks of the group (DM-07): its tick is saved on the slide itself. */
     custom: boolean;
     title: string;
-    kind: 'static' | 'cover' | 'recap' | 'led' | 'custom';
+    kind: 'static' | 'cover' | 'recap' | 'led' | 'custom' | 'kpi';
     note: string | null;
     mandatory: boolean;
     inSummary: boolean;

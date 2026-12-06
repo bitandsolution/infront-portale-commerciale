@@ -206,16 +206,18 @@ class SlideRequest extends FormRequest
         $layout = DocumentLayout::tryFrom($this->string('layout')->toString());
         $documentType = $layout?->documentType();
 
-        if ($documentType === null) {
+        if ($layout === null || $documentType === null) {
             return;
         }
 
         $scope = $documentType === DocumentType::Network ? SlideScope::Infront : SlideScope::Club;
 
         if ($this->input('scope') !== $scope->value || $this->input('document_type') !== $documentType->value) {
-            $validator->errors()->add('layout', Text::get($documentType === DocumentType::Network
-                ? 'content.validation.recap_network'
-                : 'content.validation.recap_club'));
+            $validator->errors()->add('layout', match (true) {
+                $layout === DocumentLayout::NetworkRecap => Text::get('content.validation.recap_network'),
+                $documentType === DocumentType::Network => Text::get('content.validation.layout_network', ['layout' => $layout->label()]),
+                default => Text::get('content.validation.recap_club'),
+            });
         }
     }
 

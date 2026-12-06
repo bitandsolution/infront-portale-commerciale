@@ -153,6 +153,7 @@ final class DocumentSlidesPresenter
             DocumentLayout::NetworkRecap, DocumentLayout::ClubRecap => 'recap',
             DocumentLayout::LedMockup => 'led',
             DocumentLayout::CustomBlocks => 'custom',
+            DocumentLayout::InvolvedClubs, DocumentLayout::NetworkKpis => 'kpi',
         };
         $pages = $composed->pageCount();
         $summaryOnly = $composition->selection->mode === DocumentMode::Summary;

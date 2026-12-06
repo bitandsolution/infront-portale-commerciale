@@ -10,7 +10,8 @@ use App\Enums\DocumentLayout;
  *   and the colour of the date (no text colour, D-509);
  * - club recap: the accent colour (header and title of the variant; the primary colour of the club by
  *   default) and the colour of the texts on white (D-510);
- * - network recap: the colour of the texts on white.
+ * - network recap: the colour of the texts on white;
+ * - clubs involved and network KPI (F7-02): the colour of all their texts.
  * An option left empty is null and takes the default of the layout (layout-dinamici §3). Colours are
  * "#RRGGBB" in capitals.
  */
@@ -53,7 +54,7 @@ final readonly class LayoutOptions
         return match ($layout) {
             DocumentLayout::Cover => [self::LOGO_BOX, self::DATE_COLOR],
             DocumentLayout::ClubRecap => [self::ACCENT_COLOR, self::TEXT_COLOR],
-            DocumentLayout::NetworkRecap => [self::TEXT_COLOR],
+            DocumentLayout::NetworkRecap, DocumentLayout::InvolvedClubs, DocumentLayout::NetworkKpis => [self::TEXT_COLOR],
             default => [],
         };
     }

@@ -56,4 +56,5 @@ Ordine (D-514): F7-01 → F7-02 → F7-03 → F7-04; F7-05 in parallelo. I layou
 | PR | Esito |
 |---|---|
 | F7-00 | ✅ Unita (#148) |
-| F7-01 | 🔄 Aperta (#149) |
+| F7-01 | ✅ Unita (#149) |
+| F7-02 | 🔄 Aperta (#150) |

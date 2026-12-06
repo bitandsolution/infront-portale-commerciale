@@ -97,12 +97,15 @@ it('D-400: demo:prepare prepares season, clubs, calendar, catalog, clients, slid
         ->and(Client::query()->count())->toBe(5)
         ->and(Client::query()->where('owner_id', User::query()->where('email', 'agente1@example.test')->value('id'))->count())->toBe(4);
 
-    // Slides: 12 of the network and 8 for each of the five clubs (D-405, D-428).
-    expect(Slide::query()->where('scope', 'infront')->count())->toBe(12)
+    // Slides: 14 of the network (F7-02: clubs involved and network KPI of Serie A) and 8 for each of
+    // the five clubs (D-405, D-428).
+    expect(Slide::query()->where('scope', 'infront')->count())->toBe(14)
         ->and(Slide::query()->where('scope', 'club')->count())->toBe(40)
         ->and(Slide::query()->where('layout_code', DocumentLayout::CustomBlocks->value)->count())->toBe(6)
         ->and(Slide::query()->where('layout_code', DocumentLayout::LedMockup->value)->whereNull('image_file_id')->count())->toBe(6)
-        ->and(Slide::query()->whereNull('image_file_id')->count())->toBe(6);
+        ->and(Slide::query()->whereNull('image_file_id')->count())->toBe(6)
+        ->and(Slide::query()->where('layout_code', DocumentLayout::InvolvedClubs->value)->count())->toBe(1)
+        ->and(Slide::query()->where('layout_code', DocumentLayout::NetworkKpis->value)->count())->toBe(1);
 
     // Without the folder of the demo: only the three generic Infront photos, drawn.
     expect(LedMockupSetting::query()->whereNull('club_id')->count())->toBe(3)
@@ -111,7 +114,7 @@ it('D-400: demo:prepare prepares season, clubs, calendar, catalog, clients, slid
 
     // Everything written through the Actions: audit events of the admin and of the agent.
     expect(AuditEvent::query()->where('action', 'calendar_import.confirmed')->count())->toBe(1)
-        ->and(AuditEvent::query()->where('action', 'slide.created')->count())->toBe(52);
+        ->and(AuditEvent::query()->where('action', 'slide.created')->count())->toBe(54);
 
     // F6-01: fictitious KPI and digital of the five clubs, one audit event per club.
     expect(ClubKpiValue::query()->where('season_id', $season->id)->count())->toBe(65)

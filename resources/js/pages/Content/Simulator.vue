@@ -42,7 +42,7 @@ interface SimulatorOptions {
 interface SimulatorSlide {
     id: number;
     title: string;
-    kind: 'static' | 'cover' | 'recap' | 'led' | 'custom';
+    kind: 'static' | 'cover' | 'recap' | 'led' | 'custom' | 'kpi';
     note: string | null;
     conditions: string[];
     mandatory: boolean;

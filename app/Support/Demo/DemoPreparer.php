@@ -467,6 +467,14 @@ final class DemoPreparer
         if ($club === null) {
             $definitions[] = ['INTRO', 'INTRO', 20, null, [], $slide('intro')];
             $definitions[] = ['NETWORK', 'CLUB', 10, null, [], $slide('network')];
+            // F7-02: the clubs of the proposal and the KPI of the clubs of Serie A (D-251).
+            $definitions[] = ['CLUB_COINVOLTI', 'CLUB', 20, DocumentLayout::InvolvedClubs, [], fn (): string => $this->artwork->light($text('involved_title'), $accent)];
+            $definitions[] = ['KPI_SERIE_A', 'CLUB', 30, DocumentLayout::NetworkKpis, [SlideConditionType::CompetitionTier->value => ['1']], fn (): string => $this->artwork->networkKpis(
+                $text('kpis_title'),
+                [$text('kpis_fans'), $text('kpis_audience'), $text('kpis_attendance')],
+                $text('kpis_sources'),
+                $accent,
+            )];
             $definitions[] = ['TOP', 'PARTNERSHIP', 20, null, [SlideConditionType::PartnershipTier->value => ['TOP']], $slide('top')];
             $definitions[] = ['LED', 'BRAND_EXPOSURE', 10, null, [SlideConditionType::HasLed->value => ['true']], $slide('led')];
             $definitions[] = ['JUMBO', 'BRAND_EXPOSURE', 15, null, [SlideConditionType::LedFormat->value => ['DOMINATION', 'JUMBO']], $slide('jumbo')];
