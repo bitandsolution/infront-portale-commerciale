@@ -154,6 +154,8 @@ Misure dal PDF (pagina 11, "Infront Football Network Serie A"):
 - Top match solo per la Serie A (D-036). ⚠️ Vedi §5 sulla regola di conteggio.
 - ⚠️ Lo sfondo contiene il logo **Serie A**: per una proposta Serie A + Serie B serve uno sfondo neutro, oppure una slide per competizione come per i KPI network. ✅ Stessa regola di ambito di §4.3 (D-251): partite, squadre e top match contano solo i club della competizione della slide.
 
+- ✅ **Implementato in F7-03** (`CampaignKpisLayout`): mesi e periodo dai KPI di campagna congelati sulla versione (stessi per tutte le competizioni); squadre, partite e spot dalle righe club della versione filtrate per livello con la condizione sulla competizione (D-251); frase da `layout_texts` (con top match solo se la competizione ha il KPI, D-036), riquadro [1250,740 600×130] con riduzione fino al 70% e poi taglio con "…"; una pagina per variante con il titolo "Proposta X" sopra la frase; `text_color` colora solo i testi delle fasce. Mesi o periodo non calcolabili: "n.d." (D-520).
+
 ### 4.5 Digital key figures (network)
 | Elemento | Misura (px) | Stile |
 |---|---|---|
@@ -164,6 +166,7 @@ Misure dal PDF (pagina 11, "Infront Football Network Serie A"):
 | Icone ed etichette (LIKES, FOLLOWERS, SUBSCRIBERS) | — | Nello sfondo |
 
 - Capienza: 12 righe club (fino a top 831, prima dei totali). Oltre 12 club la tabella prosegue su una slide di continuazione con lo stesso sfondo, e i totali compaiono solo nell'ultima.
+- ✅ **Implementato in F7-03** (`DigitalFiguresLayout`): KPI digital Facebook, Instagram, X, YouTube e TikTok dei club in vigore nella stagione (con la condizione sulla competizione solo i club di quella competizione, D-251); valore mancante "n.d."; totali dei soli club con il valore, "n.d." se nessuno lo ha; 12 club per pagina, continuazione con lo stesso sfondo e totali sull'ultima; pagine contate dal composer (`SlideInstance::$pages`) e mostrate nel simulatore e nel passo "Documento".
 - 💡 Le etichette dei totali restano nello sfondo. Nel documento attuale Facebook e Instagram riportano entrambi "LIKES": va corretto lo sfondo, non il codice.
 
 ### 4.6 KPI club (club)

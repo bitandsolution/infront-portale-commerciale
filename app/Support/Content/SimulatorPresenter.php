@@ -157,6 +157,8 @@ final class SimulatorPresenter
                 ! $composed->included => null,
                 $kind === 'led' && $pages === 0 => Text::get('ui.proposals.slides.led_not_configured'),
                 $kind === 'led' => Text::get($pages === 1 ? 'ui.proposals.slides.page_per_club_one' : 'ui.proposals.slides.pages_per_club', ['count' => (string) $pages]),
+                // F7-03 (M09 §13): the table of the digital key figures continued on more pages.
+                $slide->layout_code?->rowsPerPage() !== null && $pages > 1 => Text::get('ui.proposals.slides.pages_continued', ['count' => (string) $pages]),
                 default => null,
             },
             'thumbnailUrl' => $kind !== 'led' && $slide->image_file_id !== null ? route('files.thumbnail', $slide->image_file_id) : null,
@@ -192,7 +194,7 @@ final class SimulatorPresenter
             DocumentLayout::NetworkRecap, DocumentLayout::ClubRecap => 'recap',
             DocumentLayout::LedMockup => 'led',
             DocumentLayout::CustomBlocks => 'custom',
-            DocumentLayout::InvolvedClubs, DocumentLayout::NetworkKpis => 'kpi',
+            DocumentLayout::InvolvedClubs, DocumentLayout::NetworkKpis, DocumentLayout::CampaignKpis, DocumentLayout::DigitalFigures => 'kpi',
         };
     }
 

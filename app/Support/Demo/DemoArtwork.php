@@ -3,6 +3,8 @@
 namespace App\Support\Demo;
 
 use App\Domain\Documents\Layouts\CoverLayout;
+use App\Domain\Documents\Layouts\DigitalFiguresLayout;
+use App\Support\Documents\SampleDeck;
 use GdImage;
 use RuntimeException;
 
@@ -103,6 +105,52 @@ final class DemoArtwork
         }
 
         $this->text($image, $sources, 1120, 960, 18, [120, 120, 120], 400);
+
+        return $this->png($image);
+    }
+
+    /**
+     * Background of the KPI of the campaign (F7-03, layout-dinamici §4.4): the light page with the four
+     * slanted bands of the template under the texts written by the system.
+     *
+     * @param  array{int, int, int}  $accent
+     */
+    public function campaignKpis(string $title, array $accent): string
+    {
+        $image = imagecreatefromstring($this->light($title, $accent));
+
+        if ($image === false) {
+            return $this->light($title, $accent);
+        }
+
+        SampleDeck::campaignBands($image, $accent);
+
+        return $this->png($image);
+    }
+
+    /**
+     * Background of the digital key figures (F7-03, layout-dinamici §4.5): the light page with, above
+     * the place of each total of the platforms (centres DigitalFiguresLayout::TOTAL_CENTERS), its label
+     * and a line in the accent colour, as the icons and the labels of the template.
+     *
+     * @param  list<string>  $labels  labels of the five totals, in the order of the platforms
+     * @param  array{int, int, int}  $accent
+     */
+    public function digitalFigures(string $title, array $labels, array $accent): string
+    {
+        $image = imagecreatefromstring($this->light($title, $accent));
+
+        if ($image === false) {
+            return $this->light($title, $accent);
+        }
+
+        $line = $this->color($image, $accent);
+
+        foreach (DigitalFiguresLayout::TOTAL_CENTERS as $index => $center) {
+            $label = mb_strtoupper($labels[$index] ?? '');
+            $this->text($image, $label, $center - intdiv($this->textWidth($label, 22, 700), 2), 846, 22, [90, 90, 90]);
+            imagefilledrectangle($image, $center - 50, 856, $center + 49, 860, $line);
+        }
 
         return $this->png($image);
     }

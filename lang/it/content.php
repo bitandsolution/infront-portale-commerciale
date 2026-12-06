@@ -157,6 +157,8 @@ return [
         'custom_blocks' => 'Sfondo della slide personalizzata',
         'involved_clubs' => 'Club coinvolti',
         'network_kpis' => 'KPI network',
+        'campaign_kpis' => 'KPI campagna',
+        'digital_figures' => 'Digital key figures',
     ],
 
     // Slides composed with blocks (D-399, D-428…D-432; DM-07).

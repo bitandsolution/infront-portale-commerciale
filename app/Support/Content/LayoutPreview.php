@@ -6,7 +6,9 @@ use App\Domain\Content\Data\LayoutOptions;
 use App\Domain\Content\Services\LayoutTexts;
 use App\Domain\Documents\Data\LayoutPage;
 use App\Domain\Documents\Data\NetworkRecap;
+use App\Domain\Documents\Layouts\CampaignKpisLayout;
 use App\Domain\Documents\Layouts\CoverLayout;
+use App\Domain\Documents\Layouts\DigitalFiguresLayout;
 use App\Domain\Documents\Layouts\InvolvedClubsLayout;
 use App\Domain\Documents\Layouts\NetworkKpisLayout;
 use App\Domain\Documents\Layouts\NetworkRecapLayout;
@@ -26,7 +28,8 @@ use Illuminate\Support\Carbon;
  * The page of a dynamic slide with sample data and the given options (D-512), drawn by the same
  * layouts as the documents: the cover with a sample logo of the client and today's date, the club
  * recap with a sample club recap, the network recap with three sample clubs and a discount, the clubs
- * involved and the network KPI with six sample clubs (F7-02). Null for
+ * involved and the network KPI with six sample clubs (F7-02), the campaign of a sample proposal and
+ * the digital key figures of six sample clubs (F7-03). Null for
  * a slide without options (static slides and the other layouts).
  */
 final class LayoutPreview
@@ -60,6 +63,9 @@ final class LayoutPreview
                 app(LayoutTexts::class)->get(LayoutTextKey::MissingValue),
                 $options->textColor,
             ),
+            // F7-03: the campaign of a sample proposal, the digital key figures of six sample clubs.
+            DocumentLayout::CampaignKpis => self::campaign($backgroundPath, $options),
+            DocumentLayout::DigitalFigures => self::digital($backgroundPath, $options, $folder),
             default => null,
         };
     }
@@ -86,6 +92,43 @@ final class LayoutPreview
             $network ? $texts->get(LayoutTextKey::RelegationNote) : null,
             $texts->get(LayoutTextKey::VatNote),
         );
+    }
+
+    private static function campaign(string $backgroundPath, LayoutOptions $options): LayoutPage
+    {
+        $texts = app(LayoutTexts::class);
+
+        return CampaignKpisLayout::page(
+            backgroundPath: $backgroundPath,
+            months: 10,
+            start: Carbon::parse('2027-08-01'),
+            end: Carbon::parse('2028-05-01'),
+            teams: 2,
+            matches: 38,
+            spots: 152,
+            season: '2027-28',
+            sentence: $texts->render(LayoutTextKey::TopMatchesSentence, ['{partite}' => '38', '{top}' => '10']),
+            missing: $texts->get(LayoutTextKey::MissingValue),
+            textColor: $options->textColor,
+        );
+    }
+
+    private static function digital(string $backgroundPath, LayoutOptions $options, string $folder): LayoutPage
+    {
+        $clubs = SampleDeck::clubList(6, $folder);
+        $rows = [];
+        $totals = [0, 0, 0, 0, 0];
+
+        foreach ($clubs as $index => $club) {
+            $values = SampleDeck::digitalValues($index);
+            $rows[] = $club + ['values' => $values];
+
+            foreach ($values as $column => $value) {
+                $totals[$column] += $value ?? 0;
+            }
+        }
+
+        return DigitalFiguresLayout::pages($backgroundPath, $rows, array_values($totals), app(LayoutTexts::class)->get(LayoutTextKey::MissingValue), $options->textColor)[0];
     }
 
     private static function cover(Slide $slide, LayoutOptions $options, string $backgroundPath, string $folder): LayoutPage

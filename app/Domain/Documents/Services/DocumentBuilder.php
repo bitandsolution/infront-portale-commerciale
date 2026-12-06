@@ -20,8 +20,10 @@ use App\Domain\Documents\Data\RecapRow;
 use App\Domain\Documents\Data\RecapTotals;
 use App\Domain\Documents\Data\StaticSlidePage;
 use App\Domain\Documents\Exceptions\DocumentNotComposable;
+use App\Domain\Documents\Layouts\CampaignKpisLayout;
 use App\Domain\Documents\Layouts\CoverLayout;
 use App\Domain\Documents\Layouts\CustomBlocksLayout;
+use App\Domain\Documents\Layouts\DigitalFiguresLayout;
 use App\Domain\Documents\Layouts\InvolvedClubsLayout;
 use App\Domain\Documents\Layouts\LedMockupLayout;
 use App\Domain\Documents\Layouts\NetworkKpisLayout;
@@ -72,6 +74,8 @@ use Illuminate\Support\Str;
  * - Clubs involved and network KPI (F7-02): the clubs of the document (of the competition of the
  *   condition, D-251) with their logos, and the network sums of fans, live audience and stadium
  *   spectators of the same KPI in force of the snapshot; "n.d." for a sum without values (D-520).
+ * - KPI of the campaign (F7-03): one page per variant from its frozen version; digital key figures:
+ *   the five social networks of the clubs, 12 per page, the totals on the last one.
  * - Coverage (F6-04; D-508): the tiers and formats without a slide that covers them are in the page
  *   model ("coverage_warnings"); they never stop the document.
  *
@@ -138,7 +142,7 @@ final class DocumentBuilder
 
         foreach ($composition->includedSlides() as $composed) {
             foreach ($composed->instances as $instance) {
-                $built = $this->pages($composed, $instance, $type, $versions, $rows, $firstVersion, $composition->kpis);
+                $built = $this->pages($composed, $instance, $type, $versions, $rows, $firstVersion, $composition->kpis, $season);
 
                 if ($built === null) {
                     $skipped[] = ['slide_id' => $composed->slide->id, 'layout' => $composed->slide->layout_code?->value, 'club_id' => $instance->clubId, 'format' => $instance->formatCode];
@@ -230,7 +234,7 @@ final class DocumentBuilder
      * @param  array<int, list<ProposalVersionClub>>  $rows  version id → club rows
      * @return list<DocumentPage>|null
      */
-    private function pages(ComposedSlide $composed, SlideInstance $instance, DocumentType $type, array $versions, array $rows, ProposalVersion $firstVersion, ?ClubKpiSet $kpis): ?array
+    private function pages(ComposedSlide $composed, SlideInstance $instance, DocumentType $type, array $versions, array $rows, ProposalVersion $firstVersion, ?ClubKpiSet $kpis, Season $season): ?array
     {
         $slide = $composed->slide;
 
@@ -267,6 +271,10 @@ final class DocumentBuilder
             return [$this->clubsPage($composed, $background, $options, $kpis)];
         }
 
+        if ($slide->layout_code === DocumentLayout::DigitalFigures) {
+            return $this->digitalPages($composed, $background, $options, $kpis);
+        }
+
         $version = $versions[(string) $instance->variantLetter] ?? null;
 
         if ($version === null) {
@@ -275,6 +283,10 @@ final class DocumentBuilder
 
         $title = count($versions) > 1 ? Text::get('documents.recap.variant_title', ['letter' => (string) $instance->variantLetter]) : null;
         $clubRows = $rows[$version->id] ?? [];
+
+        if ($slide->layout_code === DocumentLayout::CampaignKpis) {
+            return [$this->campaignPage($version, $clubRows, $composed->competitionTiers, $background, $options, $season, $title)];
+        }
 
         if ($slide->layout_code === DocumentLayout::ClubRecap) {
             $club = $clubRows[0]->club ?? null;
@@ -327,6 +339,98 @@ final class DocumentBuilder
             ),
             $this->texts->get(LayoutTextKey::MissingValue),
             $options->textColor,
+        );
+    }
+
+    /**
+     * Digital key figures (F7-03; layout-dinamici §4.5): the five social networks of the clubs of the
+     * document (of the competition of the condition, D-251) from the KPI in force of the snapshot, and
+     * the network sums of the same clubs; 12 clubs per page, the totals on the last one.
+     *
+     * @return list<LayoutPage>
+     */
+    private function digitalPages(ComposedSlide $composed, string $background, LayoutOptions $options, ?ClubKpiSet $kpis): array
+    {
+        $figures = $kpis?->clubsIn($composed->competitionTiers) ?? [];
+        $models = Club::query()->whereKey(array_keys($figures))->get()->keyBy('id');
+        $clubs = [];
+
+        foreach ($figures as $clubId => $figure) {
+            /** @var Club|null $club */
+            $club = $models->get($clubId);
+            $clubs[] = [
+                'name' => $club->name ?? $figure->clubName,
+                'logo' => $this->filePath($club?->logo_file_id),
+                'values' => array_map(fn (string $code): ?int => $figure->kpis[$code]->value ?? null, DigitalFiguresLayout::KPI_CODES),
+            ];
+        }
+
+        $sums = $kpis?->networkIn($composed->competitionTiers) ?? [];
+
+        return DigitalFiguresLayout::pages(
+            $background,
+            $clubs,
+            array_map(fn (string $code): ?int => isset($sums[$code]) && $sums[$code]->clubIds !== [] ? $sums[$code]->sum : null, DigitalFiguresLayout::KPI_CODES),
+            $this->texts->get(LayoutTextKey::MissingValue),
+            $options->textColor,
+        );
+    }
+
+    /**
+     * KPI of the campaign of a variant (F7-03; layout-dinamici §4.4) from its frozen version: months and
+     * period of the campaign, and the teams, matches and spots of its club rows; with a condition on the
+     * competition only the rows of that competition (D-251). The top matches are those of the version,
+     * counted only in the competitions with the KPI (D-036): the sentence mentions them only when the
+     * clubs of the slide play in such a competition.
+     *
+     * @param  list<ProposalVersionClub>  $clubRows
+     * @param  list<int>  $tiers
+     */
+    private function campaignPage(ProposalVersion $version, array $clubRows, array $tiers, string $background, LayoutOptions $options, Season $season, ?string $title): LayoutPage
+    {
+        $rows = $tiers === []
+            ? $clubRows
+            : array_values(array_filter($clubRows, fn (ProposalVersionClub $row): bool => in_array($row->edition?->competition->tier, $tiers, true)));
+        $matches = 0;
+        $spots = 0;
+        $topApplicable = false;
+
+        foreach ($rows as $row) {
+            $count = (int) $row->home_matches;
+            $matches += $count;
+            $seconds = self::ledSeconds($row);
+            $spots += $seconds !== null ? intdiv($seconds, self::SPOT_SECONDS) * $count : 0;
+            $topApplicable = $topApplicable || $row->edition?->competition->has_top_match_kpi === true;
+        }
+
+        if ($tiers === []) {
+            // The whole proposal: the totals frozen on the version (D-111).
+            $matches = $version->total_matches ?? $matches;
+            $spots = $version->total_spots ?? $spots;
+        }
+
+        $teams = count(array_unique(array_map(fn (ProposalVersionClub $row): int => $row->club_id, $rows)));
+        $top = $topApplicable ? $version->top_matches : null;
+        $months = $version->campaign_months;
+        $start = $version->campaign_starts_on;
+        $end = $start !== null && $months !== null && $months > 0 ? $start->copy()->addMonthsNoOverflow($months - 1) : null;
+        $sentence = $top !== null
+            ? $this->texts->render(LayoutTextKey::TopMatchesSentence, ['{partite}' => DocumentNumbers::integer($matches), '{top}' => DocumentNumbers::integer($top)])
+            : $this->texts->render(LayoutTextKey::MatchesSentence, ['{partite}' => DocumentNumbers::integer($matches)]);
+
+        return CampaignKpisLayout::page(
+            backgroundPath: $background,
+            months: $months,
+            start: $end !== null ? $start : null,
+            end: $end,
+            teams: $teams,
+            matches: $matches,
+            spots: $spots,
+            season: $season->code,
+            sentence: $sentence,
+            missing: $this->texts->get(LayoutTextKey::MissingValue),
+            title: $title,
+            textColor: $options->textColor,
         );
     }
 
@@ -514,7 +618,7 @@ final class DocumentBuilder
 
         foreach ($versions as $version) {
             $rows[$version->id] = array_values($version->clubs()
-                ->with(['club', 'partnershipTier', 'ledFormat', 'seats.variant'])
+                ->with(['club', 'partnershipTier', 'ledFormat', 'seats.variant', 'edition.competition'])
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get()
