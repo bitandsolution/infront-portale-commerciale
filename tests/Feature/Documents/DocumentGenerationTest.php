@@ -12,6 +12,7 @@ use App\Enums\AuditAction;
 use App\Enums\DocumentLayout;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
+use App\Enums\FileDerivativeKind;
 use App\Enums\FilePurpose;
 use App\Enums\LayoutTextKey;
 use App\Enums\SlideDocumentType;
@@ -33,6 +34,7 @@ use App\Models\Proposal;
 use App\Models\Season;
 use App\Models\Slide;
 use App\Models\StoredFile;
+use App\Models\StoredFileDerivative;
 use App\Models\User;
 use Database\Seeders\SystemDataSeeder;
 use Illuminate\Support\Carbon;
@@ -630,4 +632,34 @@ it('D-518 (F7-01): the club recap has the VAT note and no note on the relegated 
 
     expect($recap->data['vatNote'])->toBe('Importi IVA esclusa')
         ->and($recap->data['relegationNote'])->toBeNull();
+});
+
+it('D-310: the slides go into the PDF as their JPEG q85, made at the first document and reused by the regeneration', function () {
+    docgClubSlides($this, $this->lazio);
+    $a = docgGroup($this->agent, [[$this->lazio->id => ['tier' => true, 'seconds' => 60]]]);
+
+    docgApprove($this->admin, $a)->assertSessionHasNoErrors();
+    $afterApproval = StoredFileDerivative::query()->where('kind', FileDerivativeKind::JpegQ85->value)->pluck('derivative_file_id', 'original_file_id')->all();
+
+    $this->actingAs($this->admin)->post(route('documents.regenerate', $a->proposal_group_id))->assertSessionHasNoErrors();
+    $afterRegeneration = StoredFileDerivative::query()->where('kind', FileDerivativeKind::JpegQ85->value)->pluck('derivative_file_id', 'original_file_id')->all();
+
+    $slides = Slide::query()->where('club_id', $this->lazio->id)->orderBy('id')->get();
+    $path = fn (int $fileId): string => Storage::disk(StoredFile::DISK)->path(StoredFile::query()->findOrFail($fileId)->path);
+    $closing = $slides->firstWhere('title', 'Contatti Lazio');
+    assert($closing instanceof Slide && $closing->image_file_id !== null);
+
+    // Cover, recap and closing: three PNG of the library, three JPEG q85, the same at the regeneration.
+    expect($afterApproval)->toHaveCount(3)
+        ->and(array_keys($afterApproval))->toEqualCanonicalizing($slides->pluck('image_file_id')->all())
+        ->and($afterRegeneration)->toBe($afterApproval)
+        ->and(docgRenderer()->rendered)->toHaveCount(2);
+
+    foreach (docgRenderer()->rendered as $render) {
+        $pages = $render['pages'];
+        assert($pages[0] instanceof LayoutPage && $pages[2] instanceof StaticSlidePage);
+
+        expect($pages[2]->imagePath)->toBe($path($afterApproval[$closing->image_file_id]))
+            ->and($pages[0]->backgroundPath)->toBe($path($afterApproval[$slides->firstWhere('title', 'Copertina Lazio')?->image_file_id ?? 0]));
+    }
 });

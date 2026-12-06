@@ -15,6 +15,7 @@ return [
         'thumbnail' => 'Miniatura',
         'field_photo' => 'Foto del campo',
         'custom_slide_image' => 'Immagine della slide personalizzata',
+        'slide_jpeg' => 'Slide in JPEG per il PDF',
     ],
 
     'types' => [

@@ -2,6 +2,7 @@
 
 use App\Domain\Documents\Contracts\RendersPdf;
 use App\Domain\Documents\Data\LayoutPage;
+use App\Domain\Files\Services\FileDerivatives;
 use App\Enums\AuditAction;
 use App\Enums\CustomSlideLayout;
 use App\Enums\DocumentLayout;
@@ -435,7 +436,8 @@ it('D-419: the approval freezes the composed slides on the versions and the PDF 
         ->and($titles[array_search('Perché Lazio', $titles, true) + 1])->toBe('Recap Lazio')
         ->and($document->page_model['excluded_custom_slide_ids'])->toBe([])
         ->and($page->layout)->toBe(DocumentLayout::CustomBlocks)
-        ->and($page->backgroundPath)->toBe(Storage::disk(StoredFile::DISK)->path(StoredFile::query()->findOrFail($this->background->image_file_id)->path))
+        // D-310: the background is the JPEG q85 of the PNG of the library, made at this document.
+        ->and($page->backgroundPath)->toBe(Storage::disk(StoredFile::DISK)->path(app(FileDerivatives::class)->slideJpeg(StoredFile::query()->findOrFail($this->background->image_file_id))->path))
         ->and($page->data['slide']->title)->toBe('Perché Lazio');
 
     // A later change of the row (impossible from the portal) does not touch the frozen copy.
