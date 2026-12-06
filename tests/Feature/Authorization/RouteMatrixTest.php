@@ -263,6 +263,9 @@ function routeMatrix(): array
         // F6-01 — KPI and digital of a club (D-109, D-491): admin and manager; the form is sent empty
         'content.kpis.edit' => ['method' => 'GET', 'expected' => $backOffice],
         'content.kpis.update' => ['method' => 'PUT', 'expected' => $backOfficeForm],
+        // F7-01 — fixed texts of the layouts (D-518): admin and manager; the form is sent empty
+        'pages.content_layout_texts' => ['method' => 'GET', 'expected' => $backOffice],
+        'content.layout-texts.update' => ['method' => 'PUT', 'expected' => $backOfficeForm],
 
         // M02 — calendars, import, matches, stadiums: manager and admin (D-137)
         'pages.sports_calendars' => ['method' => 'GET', 'expected' => $backOffice],

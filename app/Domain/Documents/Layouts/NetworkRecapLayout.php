@@ -9,6 +9,7 @@ use App\Domain\Documents\Data\RecapRow;
 use App\Domain\Documents\Data\RecapTotals;
 use App\Domain\Documents\Services\TextFitter;
 use App\Enums\DocumentFontWeight;
+use App\Enums\LayoutTextKey;
 use App\Support\Documents\DocumentNumbers;
 use App\Support\Text;
 use Closure;
@@ -141,6 +142,7 @@ final class NetworkRecapLayout
                 'rows' => $rows,
                 'totals' => $last ? $recap->totals : null,
                 'relegationNote' => $last ? $recap->relegationNote : null,
+                'vatNote' => $recap->vatNote ?? LayoutTextKey::VatNote->defaultText(),
                 'style' => $style,
                 'title' => $title,
             ]);
@@ -164,6 +166,7 @@ final class NetworkRecapLayout
         $rows = $data['rows'] ?? [];
         $totals = ($data['totals'] ?? null) instanceof RecapTotals ? $data['totals'] : null;
         $relegationNote = is_string($data['relegationNote'] ?? null) ? $data['relegationNote'] : null;
+        $vatNote = is_string($data['vatNote'] ?? null) ? $data['vatNote'] : LayoutTextKey::VatNote->defaultText();
         $style = ($data['style'] ?? null) instanceof RecapStyle ? $data['style'] : RecapStyle::network();
         $title = is_string($data['title'] ?? null) ? $data['title'] : null;
 
@@ -225,7 +228,7 @@ final class NetworkRecapLayout
                 'weight' => DocumentFontWeight::Regular->value,
                 'size' => self::VAT_NOTE_SIZE,
                 'color' => $style->textColor,
-                'text' => Text::get('documents.network_recap.vat_note'),
+                'text' => $vatNote,
                 'strike' => false,
             ];
         }

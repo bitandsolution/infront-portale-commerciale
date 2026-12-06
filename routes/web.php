@@ -13,6 +13,7 @@ use App\Http\Controllers\Clients\ClientController;
 use App\Http\Controllers\Clients\ClientManagementController;
 use App\Http\Controllers\Clients\CommoditySectorController;
 use App\Http\Controllers\Content\KpiController;
+use App\Http\Controllers\Content\LayoutTextController;
 use App\Http\Controllers\Content\LedMockupController;
 use App\Http\Controllers\Content\SlideController;
 use App\Http\Controllers\Documents\DocumentController;
@@ -256,6 +257,10 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
             // capacities, or from the top bar.
             Route::get('contenuti/kpi/club/{club}', [KpiController::class, 'edit'])->whereNumber('club')->name('content.kpis.edit');
             Route::put('contenuti/kpi/club/{club}', [KpiController::class, 'update'])->whereNumber('club')->name('content.kpis.update');
+
+            // Fixed texts of the layouts (D-518; F7-01): admin and manager. The page is
+            // "contenuti/testi-layout" above; all the texts are saved together.
+            Route::put('contenuti/testi-layout', [LayoutTextController::class, 'update'])->name('content.layout-texts.update');
         });
 
         // Clients (M05 F-01, F-03, F-04; D-076, D-078, D-358). New client: agent and admin. Page and

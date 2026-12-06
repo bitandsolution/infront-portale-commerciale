@@ -8,6 +8,7 @@ use App\Domain\Documents\Data\RecapRow;
 use App\Domain\Documents\Data\RecapTotals;
 use App\Domain\Documents\Data\StaticSlidePage;
 use App\Domain\Documents\Layouts\NetworkRecapLayout;
+use App\Enums\LayoutTextKey;
 use App\Support\Text;
 use GdImage;
 use Illuminate\Support\Facades\File;
@@ -130,7 +131,7 @@ final class SampleDeck
         return new NetworkRecap(
             $rows,
             new RecapTotals($matchesTotal, $secondsTotal, $spotsTotal, self::decimal($listCents), $label, self::decimal($finalCents)),
-            $clubs > 6 ? 'N.B. Eventuali squadre retrocesse verranno sostituite con altre presenti nella medesima serie con previa disponibilità degli spazi al momento della conferma' : null,
+            $clubs > 6 ? LayoutTextKey::RelegationNote->defaultText() : null,
         );
     }
 

@@ -50,6 +50,7 @@ return [
         'content_led_mockups' => 'Simulazioni LED',
         'content_simulator' => 'Simulatore',
         'content_kpi' => 'KPI e digital',
+        'content_layout_texts' => 'Testi dei layout',
 
         'sports' => 'Anagrafiche sportive',
         'sports_calendars' => 'Calendari',
@@ -1983,6 +1984,19 @@ return [
             'never' => 'Mai inserito',
             'stale' => 'Non aggiornato da oltre :months mesi',
             'save' => 'Salva i KPI',
+            'saving' => 'Salvataggio…',
+        ],
+        // F7-01: fixed texts of the layouts (D-518).
+        'layout_texts' => [
+            'intro' => 'Testi fissi scritti dal portale nei documenti PDF. Le modifiche valgono per i documenti generati o rigenerati dopo il salvataggio; quelli già generati non cambiano.',
+            'placeholders' => 'Da lasciare nel testo: :placeholders',
+            'length' => ':count su :max caratteri',
+            'default' => 'Predefinito: «:text»',
+            'restore' => 'Usa il predefinito',
+            'restore_label' => 'Usa il testo predefinito per :name',
+            'updated_by' => 'Modificato il :date da :name',
+            'never' => 'Testo predefinito, mai modificato',
+            'save' => 'Salva i testi',
             'saving' => 'Salvataggio…',
         ],
         // F6-02 (M08 F-04, D-494…D-498): nothing is saved.

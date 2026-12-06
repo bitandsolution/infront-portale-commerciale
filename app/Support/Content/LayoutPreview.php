@@ -3,12 +3,15 @@
 namespace App\Support\Content;
 
 use App\Domain\Content\Data\LayoutOptions;
+use App\Domain\Content\Services\LayoutTexts;
 use App\Domain\Documents\Data\LayoutPage;
+use App\Domain\Documents\Data\NetworkRecap;
 use App\Domain\Documents\Layouts\CoverLayout;
 use App\Domain\Documents\Layouts\NetworkRecapLayout;
 use App\Domain\Documents\Layouts\RecapStyle;
 use App\Enums\DocumentLayout;
 use App\Enums\DocumentType;
+use App\Enums\LayoutTextKey;
 use App\Enums\SlideDocumentType;
 use App\Enums\SlideScope;
 use App\Models\Club;
@@ -34,13 +37,13 @@ final class LayoutPreview
         return match ($slide->layout_code) {
             DocumentLayout::Cover => self::cover($slide, $options, $backgroundPath, $folder),
             DocumentLayout::ClubRecap => NetworkRecapLayout::pages(
-                SampleDeck::clubRecap(),
+                self::withTexts(SampleDeck::clubRecap(), false),
                 $backgroundPath,
                 self::clubStyle($slide, $options),
                 Text::get('documents.recap.variant_title', ['letter' => 'A']),
             )[0],
             DocumentLayout::NetworkRecap => NetworkRecapLayout::pages(
-                SampleDeck::recap(3, SampleDeck::DISCOUNT_PERCENT),
+                self::withTexts(SampleDeck::recap(3, SampleDeck::DISCOUNT_PERCENT), true),
                 $backgroundPath,
                 RecapStyle::network($options->textColor),
                 Text::get('documents.recap.variant_title', ['letter' => 'A']),
@@ -58,6 +61,19 @@ final class LayoutPreview
         return $slide->document_type === SlideDocumentType::Club || $slide->scope === SlideScope::Club
             ? DocumentType::Club
             : DocumentType::Network;
+    }
+
+    /** The sample recap with the texts of the layouts in force (D-518, F7-01), like the documents. */
+    private static function withTexts(NetworkRecap $recap, bool $network): NetworkRecap
+    {
+        $texts = app(LayoutTexts::class);
+
+        return new NetworkRecap(
+            $recap->rows,
+            $recap->totals,
+            $network ? $texts->get(LayoutTextKey::RelegationNote) : null,
+            $texts->get(LayoutTextKey::VatNote),
+        );
     }
 
     private static function cover(Slide $slide, LayoutOptions $options, string $backgroundPath, string $folder): LayoutPage

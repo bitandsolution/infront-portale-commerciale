@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Content\Actions\UpdateLayoutTexts;
 use App\Domain\Documents\Actions\RequestDocument;
 use App\Domain\Documents\Contracts\RendersPdf;
 use App\Domain\Documents\Data\LayoutPage;
@@ -12,6 +13,7 @@ use App\Enums\DocumentLayout;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
 use App\Enums\FilePurpose;
+use App\Enums\LayoutTextKey;
 use App\Enums\SlideDocumentType;
 use App\Jobs\GenerateDocument;
 use App\Models\Client;
@@ -524,4 +526,33 @@ it('D-416: with cover and recap both missing the reason is one sentence for the 
     docgApprove($this->admin, $a)->assertSessionHasNoErrors();
 
     expect(docgCurrent($a)->last_error)->toBe('Manca la copertina attiva per il documento club e manca il recap attivo per il documento club nella libreria della stagione 2027-28: aggiungile in "Contenuti › Slide" e rigenera il documento.');
+});
+
+it('D-518 (F7-01): the recaps write the texts of the layouts in force: VAT note, and the note on the relegated teams in the network', function () {
+    docgNetworkSlides($this);
+    $roma = docgClub($this, 'AS Roma', 'ROMA');
+    app(UpdateLayoutTexts::class)->handle([
+        LayoutTextKey::VatNote->value => 'Importi al netto di IVA',
+        LayoutTextKey::RelegationNote->value => 'Le squadre retrocesse saranno sostituite',
+    ], $this->admin);
+    $a = docgGroup($this->agent, [[$this->lazio->id => ['tier' => true], $roma->id => ['seconds' => 30]]]);
+
+    docgApprove($this->admin, $a)->assertSessionHasNoErrors();
+
+    $recap = array_values(array_filter(docgRenderer()->rendered[0]['pages'], fn ($page): bool => $page instanceof LayoutPage && $page->layout === DocumentLayout::NetworkRecap))[0];
+
+    expect($recap->data['vatNote'])->toBe('Importi al netto di IVA')
+        ->and($recap->data['relegationNote'])->toBe('Le squadre retrocesse saranno sostituite');
+});
+
+it('D-518 (F7-01): the club recap has the VAT note and no note on the relegated teams', function () {
+    docgClubSlides($this, $this->lazio);
+    $a = docgGroup($this->agent, [[$this->lazio->id => ['tier' => true]]]);
+
+    docgApprove($this->admin, $a)->assertSessionHasNoErrors();
+
+    $recap = docgRenderer()->rendered[0]['pages'][1];
+
+    expect($recap->data['vatNote'])->toBe('Importi IVA esclusa')
+        ->and($recap->data['relegationNote'])->toBeNull();
 });

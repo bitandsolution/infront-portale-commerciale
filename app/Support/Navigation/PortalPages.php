@@ -8,6 +8,7 @@ use App\Http\Controllers\Catalog\PriceListController;
 use App\Http\Controllers\Clients\ClientController;
 use App\Http\Controllers\Clients\CommoditySectorController;
 use App\Http\Controllers\Content\KpiController;
+use App\Http\Controllers\Content\LayoutTextController;
 use App\Http\Controllers\Content\LedMockupController;
 use App\Http\Controllers\Content\SimulatorController;
 use App\Http\Controllers\Content\SlideController;
@@ -67,6 +68,7 @@ final class PortalPages
         'content_led_mockups' => ['contenuti/simulazioni-led', Ability::ContentManage],
         'content_simulator' => ['contenuti/simulatore', Ability::ContentManage],
         'content_kpi' => ['contenuti/kpi', Ability::ContentManage],
+        'content_layout_texts' => ['contenuti/testi-layout', Ability::ContentManage],
 
         'sports_calendars' => ['anagrafiche/calendari', Ability::SportsCalendarsManage],
         'sports_import' => ['anagrafiche/import', Ability::SportsCalendarsManage],
@@ -121,6 +123,7 @@ final class PortalPages
         'content_led_mockups' => [LedMockupController::class, 'index'],
         'content_simulator' => [SimulatorController::class, 'index'],
         'content_kpi' => [KpiController::class, 'index'],
+        'content_layout_texts' => [LayoutTextController::class, 'index'],
     ];
 
     /**
