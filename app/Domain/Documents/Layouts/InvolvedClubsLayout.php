@@ -94,7 +94,7 @@ final class InvolvedClubsLayout
         $nameHeight = (int) ceil($size * 1.3);
         $blockHeight = $logo + self::NAME_GAP + $nameHeight;
 
-        foreach (array_chunk($clubs, $columns) as $row => $rowClubs) {
+        foreach (array_chunk($clubs, max(1, $columns)) as $row => $rowClubs) {
             $left = $areaLeft + ($areaWidth - count($rowClubs) * $cellWidth) / 2;
             $cellTop = $top + $row * $cellHeight + ($cellHeight - $blockHeight) / 2;
 
