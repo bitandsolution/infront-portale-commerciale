@@ -152,7 +152,7 @@ final class LayoutPreview
             }
         }
 
-        return DigitalFiguresLayout::pages($backgroundPath, $rows, $totals, app(LayoutTexts::class)->get(LayoutTextKey::MissingValue), $options->textColor)[0];
+        return DigitalFiguresLayout::pages($backgroundPath, $rows, array_values($totals), app(LayoutTexts::class)->get(LayoutTextKey::MissingValue), $options->textColor)[0];
     }
 
     private static function cover(Slide $slide, LayoutOptions $options, string $backgroundPath, string $folder): LayoutPage
