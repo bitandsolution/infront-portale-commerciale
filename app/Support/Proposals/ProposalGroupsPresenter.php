@@ -15,6 +15,7 @@ use App\Domain\Proposals\Services\DraftEvaluator;
 use App\Domain\Proposals\Services\DraftRepricing;
 use App\Domain\Proposals\Services\ReviewLock;
 use App\Domain\Settings\Services\Settings;
+use App\Enums\Ability;
 use App\Enums\DiscountType;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
@@ -27,6 +28,7 @@ use App\Models\ProposalGroup;
 use App\Models\ProposalVersion;
 use App\Models\User;
 use App\Support\Amounts;
+use App\Support\Audit\AuditPresenter;
 use App\Support\Text;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -301,6 +303,8 @@ final class ProposalGroupsPresenter
             'availability' => $review !== null ? array_map(self::need(...), $review->needs) : null,
             'problems' => $review !== null ? $review->problems : [],
             'history' => $this->history($variants),
+            // F8-01 (RB-A4, D-524): the admin opens the audit filtered on the variants of the group.
+            'auditUrl' => $viewer->can(Ability::AuditView->value) ? AuditPresenter::groupUrl($group->id) : null,
             'document' => $this->document($group, $viewer, $status),
             'documentWarnings' => $composition !== null ? $composition->warnings : [],
             'documentKpiWarnings' => $composition !== null ? $composition->kpiWarnings() : [],

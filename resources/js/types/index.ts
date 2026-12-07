@@ -836,6 +836,8 @@ export interface ProposalGroupDetail {
     availability: ProposalGroupNeed[] | null;
     problems: string[];
     history: Array<{ at: string | null; variant: string | null; label: string; user: string; notes: string | null }>;
+    /** Admin only (RB-A4, D-524): the audit page filtered on the variants of the group. */
+    auditUrl: string | null;
     /** PDF document of the group (DM-04); null before the approval. */
     document: GroupDocument | null;
     /** Admin and manager, while the group waits: what the document would miss (D-416). */
@@ -1062,6 +1064,54 @@ export interface LedMockupEditor {
     indexUrl: string;
 }
 
+/** Filters of the audit page as typed in the address (AuditPresenter::filters, D-524). */
+export interface AuditFilterValues {
+    dal: string;
+    al: string;
+    utente: string;
+    area: string;
+    azione: string;
+    oggetto: string;
+    id: string;
+    gruppo: string;
+}
+
+/** Options of the filters of the audit page (AuditPresenter::options). */
+export interface AuditFilterOptions {
+    users: Option[];
+    areas: Option[];
+    actions: Array<Option & { area: string }>;
+    objects: Option[];
+}
+
+/** One event of the audit page (AuditPresenter::row). */
+export interface AuditEventRow {
+    id: number;
+    at: string;
+    user: string;
+    area: string;
+    action: string;
+    actionCode: string;
+    objectType: string | null;
+    objectId: number | null;
+    object: string | null;
+    objectUrl: string | null;
+    changes: Array<{ field: string; before: string | null; after: string | null }>;
+    reason: string | null;
+    ip: string | null;
+    request: string | null;
+}
+
+/** One page of events (AuditPresenter::page). */
+export interface AuditPage {
+    rows: AuditEventRow[];
+    total: number;
+    page: number;
+    lastPage: number;
+    from: number | null;
+    to: number | null;
+}
+
 /** Common filters of the reports as typed in the address (ReportFiltersInput, D-522). */
 export interface ReportFilterValues {
     dal: string;
@@ -1105,4 +1155,34 @@ export interface AgentReportRowData {
     sold: string;
     approvalRate: string | null;
     url: string;
+}
+
+export interface ClubReportRowData {
+    id: number;
+    name: string;
+    proposals: number;
+    value: string;
+    led: string | null;
+    tiers: number[];
+    seats: number[];
+    url: string;
+}
+
+export interface ClubReportData {
+    tiers: Array<{ id: number; name: string }>;
+    variants: Array<{ id: number; name: string }>;
+    rows: ClubReportRowData[];
+    total: { value: string; led: string | null; tiers: number[]; seats: number[] } | null;
+}
+
+export interface SectorReportRowData {
+    id: number | null;
+    name: string;
+    active: boolean;
+    clients: number;
+    proposals: number;
+    approved: number;
+    sold: number;
+    soldFinal: string;
+    share: string | null;
 }
