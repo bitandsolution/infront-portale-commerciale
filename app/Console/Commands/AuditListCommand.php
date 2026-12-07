@@ -13,8 +13,8 @@ use Illuminate\Console\Command;
 
 /**
  * Read-only list of the latest audit events, from the server (D-283): to check the audit during the
- * acceptance tests and, in production, through SSH. The audit page of the portal arrives with slice
- * F8 (M10 RB-A3, only the admin). The command never changes an event.
+ * acceptance tests and, in production, through SSH. In the portal the admin reads the audit page
+ * (M10 RB-A3, D-524; slice F8). The command never changes an event.
  */
 class AuditListCommand extends Command
 {

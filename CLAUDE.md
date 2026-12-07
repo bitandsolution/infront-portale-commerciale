@@ -307,6 +307,7 @@ Le migrazioni devono essere **compatibili all'indietro di una versione** (D-178)
 | Almeno un admin attivo | `ActiveAdminGuard` (`App\Domain\Users\Services`) |
 | Regola di gestione utenti che rifiuta l'operazione | `UserActionNotAllowed` |
 | Scrittura degli eventi di audit | `AuditLog` (`App\Domain\Audit\Services`): `record()` per le Action, `access()` per gli accessi (con IP) |
+| Pagina "Audit" (solo admin: filtri `dal`, `al`, `utente` anche `sistema`, `area`, `azione`, `oggetto` e `id`, `gruppo` per le varianti e i documenti di una proposta; 50 eventi per pagina, `pagina`) / download di un documento tracciato | `AuditSearch` (`App\Domain\Audit\Services`, `PER_PAGE`, `PAGE_NAME`) con `AuditFilters` (`App\Domain\Audit\Data`), `AuditPresenter` (`App\Support\Audit`: `filters()`, `page()`, `options()`, `groupUrl()`), `AuditController`, pagina `Audit/Index`; link "Audit di questa proposta" con `auditUrl` del dettaglio del gruppo / `RecordDocumentDownload` (`App\Domain\Documents\Actions`, chiamata da `StoredFileDownloadController`), evento `document.downloaded` (M10 RB-A3, RB-A4; D-524, F8-01) |
 | Azione / area dell'evento di audit | `AuditAction` (nomi stabili, es. `user.created`, `access.login_failed`) / `AuditArea` |
 | Oggetto dell'evento di audit | `AuditSubject` (`object_type` breve e stabile, es. `user`; `object_label` leggibile) |
 | Autore "sistema" (comandi da server) | `user_id` nullo, `user_name` e `user_role` = `AuditEvent::SYSTEM` |
