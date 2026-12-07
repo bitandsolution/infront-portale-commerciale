@@ -1021,9 +1021,18 @@ function reject(): void {
             />
 
             <section class="flex flex-col gap-3 rounded-[14px] border border-line bg-white p-5">
-                <h2 class="text-lg font-semibold text-ink">
-                    {{ t('proposals.groups.history') }}
-                </h2>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-lg font-semibold text-ink">
+                        {{ t('proposals.groups.history') }}
+                    </h2>
+                    <Link
+                        v-if="group.auditUrl"
+                        :href="group.auditUrl"
+                        :class="buttonClasses.secondary"
+                    >
+                        {{ t('proposals.groups.audit_link') }}
+                    </Link>
+                </div>
                 <p
                     v-if="group.history.length === 0"
                     class="text-sm text-muted"
