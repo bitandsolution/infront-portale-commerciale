@@ -19,6 +19,7 @@ use App\Models\User;
 use App\Support\Files\SampleFiles;
 use Database\Seeders\SystemDataSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Fakes\FakePdfRenderer;
@@ -180,7 +181,7 @@ it('D-512: the form shows the saved options, the defaults and the preview of a s
 });
 
 it('D-512: the preview of a cover uses the values of the form, not saved, with a sample logo and today\'s date', function () {
-    $this->travelTo(now()->setDate(2027, 5, 24));
+    $this->travelTo(Carbon::parse('2027-05-24 10:00', 'Europe/Rome'));
     $slide = Slide::factory()->forSeason($this->season)->layout(DocumentLayout::Cover)
         ->create(['layout_options' => ['date_color' => '#000000']]);
 
