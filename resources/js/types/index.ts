@@ -1106,3 +1106,33 @@ export interface AgentReportRowData {
     approvalRate: string | null;
     url: string;
 }
+
+export interface ClubReportRowData {
+    id: number;
+    name: string;
+    proposals: number;
+    value: string;
+    led: string | null;
+    tiers: number[];
+    seats: number[];
+    url: string;
+}
+
+export interface ClubReportData {
+    tiers: Array<{ id: number; name: string }>;
+    variants: Array<{ id: number; name: string }>;
+    rows: ClubReportRowData[];
+    total: { value: string; led: string | null; tiers: number[]; seats: number[] } | null;
+}
+
+export interface SectorReportRowData {
+    id: number | null;
+    name: string;
+    active: boolean;
+    clients: number;
+    proposals: number;
+    approved: number;
+    sold: number;
+    soldFinal: string;
+    share: string | null;
+}

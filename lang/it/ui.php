@@ -972,6 +972,37 @@ return [
             'empty_title' => 'Nessun agente',
             'empty_message' => 'Nessuna proposta in questa stagione con questi filtri.',
         ],
+        'clubs' => [
+            'intro' => 'Venduto della stagione per club: proposte approvate con la scelta del cliente fatta, dalla versione in vigore. Il valore è a listino, perché lo sconto si applica al totale della proposta; i minuti LED sono per partita.',
+            'columns' => [
+                'club' => 'Club',
+                'proposals' => 'Proposte',
+                'value' => 'Valore di listino (€)',
+                'led' => 'LED per partita',
+                'seats' => 'Posti :name',
+            ],
+            'partnerships' => 'Partnership',
+            'hospitality' => 'Hospitality',
+            'total' => 'Totale',
+            'open' => 'Apri la dashboard proposte di :name',
+            'empty_title' => 'Nessun venduto',
+            'empty_message' => 'Nessuna proposta approvata in questa stagione con questi filtri.',
+        ],
+        'sectors' => [
+            'intro' => 'Clienti e proposte della stagione per settore merceologico, con il venduto al totale finale. Il settore è quello del cliente al momento dell\'approvazione; per le proposte non approvate, quello attuale.',
+            'columns' => [
+                'sector' => 'Settore',
+                'clients' => 'Clienti',
+                'proposals' => 'Proposte',
+                'approved' => 'Approvate',
+                'sold' => 'Venduto (€)',
+                'share' => 'Quota del venduto',
+            ],
+            'no_sector' => 'Senza settore',
+            'inactive' => 'non attivo',
+            'empty_title' => 'Nessuna proposta',
+            'empty_message' => 'Nessuna proposta in questa stagione con questi filtri.',
+        ],
     ],
 
     'settings' => [
