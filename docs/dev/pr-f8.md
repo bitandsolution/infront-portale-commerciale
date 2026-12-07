@@ -1,7 +1,7 @@
 # Fetta F8 — M10 Audit e report + dashboard: elenco delle PR
 
-Stato: 🔄 **in corso dal 7/12/2026** (D-521…D-526), in anticipo sul calendario (F8 era prevista dal 14/4/2027).
-Riferimenti: `docs/specs/spec-M10-audit-reportistica.md`, `docs/ux-architettura.md` (navigazione per ruolo, §4.5), progettazione-tecnica §5.3.6 (audit, report), D-127…D-134, D-161, D-210, D-283…D-286, D-296, D-521…D-526.
+Stato: ✅ **completata il 7/12/2026** (D-521…D-528), in anticipo sul calendario (F8 era prevista dal 14/4/2027).
+Riferimenti: `docs/specs/spec-M10-audit-reportistica.md`, `docs/ux-architettura.md` (navigazione per ruolo, §4.5), progettazione-tecnica §5.3.6 (audit, report), D-127…D-134, D-161, D-210, D-283…D-286, D-296, D-521…D-528.
 
 ## Cosa c'è già su `main`
 
@@ -34,6 +34,8 @@ Ordine (D-521): F8-01 → F8-02 → F8-03 → F8-06; F8-04 e F8-05 in parallelo.
 - Stagione: quella della barra superiore (`CurrentSeason`), anche chiusa.
 - Venduto: solo varianti approvate, al totale finale della versione congelata corrente; mai le "non scelte"; annullate fuori, visibili con il filtro.
 - Sconto medio: (listino − finale) / listino sulle somme delle approvate.
+- Gruppi in attesa della scelta del cliente fuori dal venduto, mostrati a parte; la colonna "Proposte" di R-02 conta anche le bozze (D-527).
+- R-03: valore del club al prezzo di listino, LED in secondi per partita (D-528).
 - Tasso di approvazione: gruppi approvati / (approvati + rifiutati).
 - Filtri di periodo: data di fine ≥ data di inizio (M10 §7).
 - Nessun importo calcolato nel frontend; importi con `Amounts` e `brick/math`.
@@ -47,4 +49,11 @@ Ordine (D-521): F8-01 → F8-02 → F8-03 → F8-06; F8-04 e F8-05 in parallelo.
 
 | PR | Esito |
 |---|---|
-| F8-00 | 🔄 Aperta |
+| F8-00 | ✅ #156, con la chiusura della fetta (D-527, D-528) |
+| F8-01 | ✅ #157 unita il 7/12/2026 |
+| F8-02 | ✅ #158 unita il 7/12/2026; domande confermate in D-527 |
+| F8-03 | ✅ #160 unita il 7/12/2026; domande confermate in D-528 |
+| F8-04 | ✅ #161 unita il 7/12/2026 |
+| F8-05 | ✅ #162 unita il 7/12/2026 |
+| F8-06 | ✅ #163 unita il 7/12/2026 |
+| Correzioni | #159 aggiornamenti di sicurezza delle dipendenze; #164 test della copertina indipendente dall'ora |

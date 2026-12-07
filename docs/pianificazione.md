@@ -1,6 +1,6 @@
 # Pianificazione e MVP (Fase 6) — Portale Commerciale Infront
 
-Stato: **Fase 6 aperta (D-233)** · 6.1 approvato (D-234…D-239) · 6.2 approvato (D-243…D-247) · 6.3 approvato (D-249…D-254) · **6.4 in corso (D-259): F0, S1, F1, F2, F3 e F4 completate; fetta DM "Demo del 4/12/2026" in corso (D-394): DM-00…DM-08 completate; F5 completata il 19/11/2026; F6 completata il 5/12/2026 (D-485…D-513); F7 completata il 6/12/2026 (D-514…D-520); F8 in corso dal 7/12/2026 (D-521…D-526)** · ultimo aggiornamento 2026-12-07
+Stato: **Fase 6 aperta (D-233)** · 6.1 approvato (D-234…D-239) · 6.2 approvato (D-243…D-247) · 6.3 approvato (D-249…D-254) · **6.4 in corso (D-259): F0, S1, F1, F2, F3 e F4 completate; fetta DM "Demo del 4/12/2026" in corso (D-394): DM-00…DM-08 completate; F5 completata il 19/11/2026; F6 completata il 5/12/2026 (D-485…D-513); F7 completata il 6/12/2026 (D-514…D-520); F8 completata il 7/12/2026 (D-521…D-528)** · ultimo aggiornamento 2026-12-07
 
 Legenda: ✅ confermato · 💡 proposta · ❓ da chiarire · ⚠️ rischio
 
@@ -113,7 +113,7 @@ flowchart LR
 | 25/2 – 10/3 | **F6** M08 | 2 | ✅ Completata il 5/12/2026, in anticipo (D-485; F6-01…F6-05, D-495…D-513, `docs/dev/pr-f6.md`), ridotta della parte fatta in DM |
 | 11/3 – 13/4 | **F7** M09 (Pasqua compresa) | 4,5 | ✅ Completata il 6/12/2026, in anticipo (D-514…D-520, PR #148…#154, `docs/dev/pr-f7.md`); restano la prova sullo staging quando sarà pronto e gli sfondi definitivi di Infront |
 | 14/4 – 23/4 | Collaudo **milestone C** | — | |
-| 14/4 – 23/4 | **F8** M10 + dashboard | 1,5 | 🔄 In corso dal 7/12/2026, in anticipo (D-521…D-526, `docs/dev/pr-f8.md`) |
+| 14/4 – 23/4 | **F8** M10 + dashboard | 1,5 | ✅ Completata il 7/12/2026, in anticipo (D-521…D-528, `docs/dev/pr-f8.md`) |
 | 26/4 – 7/5 | **F9** Avvio e sicurezza | 2 | Revisione di sicurezza, prova di ripristino |
 | 10/5 – 14/5 | Collaudo finale **milestone D** | — | Firma di Infront |
 | 17/5 – 21/5 | Finestra di preparazione: completamento dati, utenti, e-mail di attivazione | — | |
