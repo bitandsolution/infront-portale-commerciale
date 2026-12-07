@@ -1,6 +1,6 @@
 # Pianificazione e MVP (Fase 6) — Portale Commerciale Infront
 
-Stato: **Fase 6 aperta (D-233)** · 6.1 approvato (D-234…D-239) · 6.2 approvato (D-243…D-247) · 6.3 approvato (D-249…D-254) · **6.4 in corso (D-259): F0, S1, F1, F2, F3 e F4 completate; fetta DM "Demo del 4/12/2026" in corso (D-394): DM-00…DM-08 completate; F5 completata il 19/11/2026; F6 completata il 5/12/2026 (D-485…D-513); F7 completata il 6/12/2026 (D-514…D-520)** · ultimo aggiornamento 2026-12-06
+Stato: **Fase 6 aperta (D-233)** · 6.1 approvato (D-234…D-239) · 6.2 approvato (D-243…D-247) · 6.3 approvato (D-249…D-254) · **6.4 in corso (D-259): F0, S1, F1, F2, F3 e F4 completate; fetta DM "Demo del 4/12/2026" in corso (D-394): DM-00…DM-08 completate; F5 completata il 19/11/2026; F6 completata il 5/12/2026 (D-485…D-513); F7 completata il 6/12/2026 (D-514…D-520); F8 in corso dal 7/12/2026 (D-521…D-526)** · ultimo aggiornamento 2026-12-07
 
 Legenda: ✅ confermato · 💡 proposta · ❓ da chiarire · ⚠️ rischio
 
@@ -74,7 +74,7 @@ flowchart LR
 | **F5** | M07 Ciclo di vita + notifiche | Invio, ritiro, coda, blocco di lavorazione, sconto, approvazione transazionale (D-216), forzatura, rifiuto e reinvio, versioni, annullamento, cronologia; e-mail di M01 §7. Invio, coda, approvazione, sconto, rifiuto e scelta del cliente fatti nella fetta DM (D-395); il resto in sette PR (D-443, `docs/dev/pr-f5.md`) | F4 | M07: 1–8 · M04: 1, 2, 6, 8, 9 · M01: 4, 6 |
 | **F6** | M08 Contenuti e KPI | Sezioni, libreria slide con condizioni, slide dinamiche, KPI, avvisi; simulatore. Libreria, sezioni, condizioni e composizione fatte nella fetta DM (M08-CA1…CA4, CA8); restano KPI e digital, simulatore, KPI nei documenti, completezza e opzioni dei layout in cinque PR (D-485, `docs/dev/pr-f6.md`); i layout dei KPI sono di F7 (D-486) | F2 | M08: 1–5, 7, 8 (CA6 già soddisfatto in DM-04) |
 | **F7** | M09 Documenti | Composizione, 9 layout dinamici (`docs/layout-dinamici.md`), snapshot e `page_model`, pipeline, archivio, download, rigenerazione (D-205), e-mail dopo il documento (D-221). Composizione, copertina, recap, snapshot, rigenerazione ed e-mail fatte in DM, F5 e F6; restano testi dei layout, sei layout KPI, archivio per versione e JPEG q85 in cinque PR (D-514, `docs/dev/pr-f7.md`) | F5, F6, S1 | M09: 1–7 · M08: 6 · M06: 9 |
-| **F8** | M10 Audit e report + dashboard | Consultazione audit, cronologia completa, R-01…R-07, dashboard per ruolo | F5, F7 | M10: 1, 4–7 |
+| **F8** | M10 Audit e report + dashboard | Consultazione audit, cronologia completa, R-01…R-07, dashboard per ruolo. L'audit registra già gli eventi dalla F0; restano pagina Audit, download tracciati, report e dashboard in sei PR (D-521, `docs/dev/pr-f8.md`) | F5, F7 | M10: 1, 4–7 |
 | **F9** | Avvio e sicurezza | Script utenti (D-229); revisione di sicurezza (§5.2.4); prova di ripristino; checklist di avvio (§5.6.4) | Tutte | Criteri residui |
 
 ### 6.1.4 Milestone di collaudo (✅ D-234, D-238)
@@ -113,7 +113,7 @@ flowchart LR
 | 25/2 – 10/3 | **F6** M08 | 2 | ✅ Completata il 5/12/2026, in anticipo (D-485; F6-01…F6-05, D-495…D-513, `docs/dev/pr-f6.md`), ridotta della parte fatta in DM |
 | 11/3 – 13/4 | **F7** M09 (Pasqua compresa) | 4,5 | ✅ Completata il 6/12/2026, in anticipo (D-514…D-520, PR #148…#154, `docs/dev/pr-f7.md`); restano la prova sullo staging quando sarà pronto e gli sfondi definitivi di Infront |
 | 14/4 – 23/4 | Collaudo **milestone C** | — | |
-| 14/4 – 23/4 | **F8** M10 + dashboard | 1,5 | |
+| 14/4 – 23/4 | **F8** M10 + dashboard | 1,5 | 🔄 In corso dal 7/12/2026, in anticipo (D-521…D-526, `docs/dev/pr-f8.md`) |
 | 26/4 – 7/5 | **F9** Avvio e sicurezza | 2 | Revisione di sicurezza, prova di ripristino |
 | 10/5 – 14/5 | Collaudo finale **milestone D** | — | Firma di Infront |
 | 17/5 – 21/5 | Finestra di preparazione: completamento dati, utenti, e-mail di attivazione | — | |
