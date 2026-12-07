@@ -17,6 +17,7 @@ use App\Enums\FilePurpose;
 use App\Enums\LayoutTextKey;
 use App\Enums\SlideDocumentType;
 use App\Jobs\GenerateDocument;
+use App\Models\AuditEvent;
 use App\Models\Client;
 use App\Models\Club;
 use App\Models\ClubEnrollment;
@@ -496,6 +497,38 @@ it('D-090: the agent downloads the document of his own group, another agent cann
         ->assertInertia(fn (Assert $page) => $page
             ->where('group.document.current.downloadUrl', route('files.download', $file))
             ->where('group.document.canRegenerate', false));
+});
+
+it('M10-CA1, D-524: every download of a document writes "document.downloaded"; a refused download writes nothing', function () {
+    docgClubSlides($this, $this->lazio);
+    $a = docgGroup($this->agent, [[$this->lazio->id => ['tier' => true]]]);
+    docgApprove($this->manager, $a)->assertSessionHasNoErrors();
+    $document = docgCurrent($a);
+    $file = StoredFile::query()->findOrFail($document->file_id);
+    $downloads = fn () => AuditEvent::query()->where('action', AuditAction::DocumentDownloaded->value);
+
+    $this->actingAs($this->agent)->get(route('files.download', $file))->assertOk();
+    $this->actingAs($this->manager)->get(route('files.download', $file))->assertOk();
+    // A revalidation of the browser (304) is an opening too.
+    $this->actingAs($this->admin)->get(route('files.download', $file), ['If-None-Match' => '"'.$file->sha256.'"'])->assertStatus(304);
+    $this->actingAs($this->otherAgent)->get(route('files.download', $file))->assertForbidden();
+
+    expect($downloads()->count())->toBe(3)
+        ->and($downloads()->pluck('user_id')->all())->toEqualCanonicalizing([$this->agent->id, $this->manager->id, $this->admin->id]);
+
+    /** @var AuditEvent $event */
+    $event = $downloads()->where('user_id', $this->agent->id)->firstOrFail();
+    expect($event->area)->toBe('documents')
+        ->and($event->object_type)->toBe('document')
+        ->and($event->object_id)->toBe($document->id)
+        ->and($event->object_label)->toBe('Documento della proposta n. '.$a->number)
+        ->and($event->new_values)->toBe(['document_id' => $document->id, 'proposal_group_id' => $a->proposal_group_id, 'superseded' => false])
+        ->and($event->ip_address)->toBeNull();
+
+    // Other files (a logo) write nothing.
+    $logo = StoredFile::query()->findOrFail($this->lazio->logo_file_id);
+    $this->actingAs($this->admin)->get(route('files.download', $logo))->assertOk();
+    expect($downloads()->count())->toBe(3);
 });
 
 it('D-125: the manager cannot regenerate; a group not approved has no document to regenerate', function () {
