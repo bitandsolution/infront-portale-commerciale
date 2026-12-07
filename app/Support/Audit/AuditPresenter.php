@@ -198,8 +198,8 @@ final class AuditPresenter
 
         $groups = [];
 
-        foreach (Proposal::query()->whereIn('id', $ids['proposal'])->get(['id', 'proposal_group_id']) as $proposal) {
-            $groups['proposal:'.$proposal->id] = $proposal->proposal_group_id;
+        foreach (Proposal::query()->whereIn('id', $ids['proposal'])->whereNotNull('proposal_group_id')->get(['id', 'proposal_group_id']) as $proposal) {
+            $groups['proposal:'.$proposal->id] = (int) $proposal->proposal_group_id;
         }
 
         foreach (Document::query()->whereIn('id', $ids['document'])->get(['id', 'proposal_group_id']) as $document) {
