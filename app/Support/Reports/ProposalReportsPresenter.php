@@ -80,10 +80,10 @@ final class ProposalReportsPresenter
                 'status' => $status->value,
                 'label' => $status->label(),
                 'count' => $summary->counts[$status->value] ?? 0,
-            ], array_values(array_filter(
+            ], array_filter(
                 ProposalReports::STATUSES,
                 fn (ProposalStatus $status): bool => $status !== ProposalStatus::Cancelled || $filters->withCancelled || $filters->status === ProposalStatus::Cancelled,
-            ))),
+            )),
             'sold' => [
                 'count' => $summary->soldCount,
                 'list' => Amounts::italian($summary->soldList),

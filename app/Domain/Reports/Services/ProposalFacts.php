@@ -50,7 +50,9 @@ final class ProposalFacts
         $facts = [];
 
         foreach ($proposals->groupBy('proposal_group_id') as $variants) {
-            $fact = $this->fact(array_values($variants->all()));
+            /** @var non-empty-list<Proposal> $list */
+            $list = array_values($variants->all());
+            $fact = $this->fact($list);
 
             if ($this->keeps($fact, $filters)) {
                 $facts[] = $fact;
@@ -61,7 +63,7 @@ final class ProposalFacts
     }
 
     /**
-     * @param  list<Proposal>  $variants
+     * @param  non-empty-list<Proposal>  $variants
      */
     private function fact(array $variants): GroupFact
     {

@@ -89,13 +89,13 @@ final class ReportFiltersInput
             ->pluck('proposal_version_clubs.club_id');
 
         return [
-            'clubs' => Club::query()->whereIn('id', $clubIds)->orderBy('name')->get()
-                ->map(fn (Club $club): array => ['value' => (string) $club->id, 'label' => $club->name])->values()->all(),
-            'agents' => User::query()->where('role', Role::Agent->value)->orderBy('last_name')->orderBy('first_name')->get()
+            'clubs' => array_values(Club::query()->whereIn('id', $clubIds)->orderBy('name')->get()
+                ->map(fn (Club $club): array => ['value' => (string) $club->id, 'label' => $club->name])->all()),
+            'agents' => array_values(User::query()->where('role', Role::Agent->value)->orderBy('last_name')->orderBy('first_name')->get()
                 ->map(fn (User $agent): array => [
                     'value' => (string) $agent->id,
                     'label' => $agent->fullName().($agent->is_active ? '' : ' · '.Text::get('ui.reports.inactive_agent')),
-                ])->values()->all(),
+                ])->all()),
             'statuses' => array_map(
                 fn (ProposalStatus $status): array => ['value' => $status->value, 'label' => $status->label()],
                 [ProposalStatus::Draft, ProposalStatus::Submitted, ProposalStatus::Approved, ProposalStatus::Rejected, ProposalStatus::Cancelled],
