@@ -64,22 +64,7 @@ final class ProposalGroupsPresenter
      */
     public static function status(Collection $variants): ProposalStatus
     {
-        $statuses = $variants->map(fn (Proposal $variant): ProposalStatus => $variant->status)->unique(fn (ProposalStatus $status): string => $status->value);
-
-        if ($statuses->count() === 1) {
-            /** @var ProposalStatus $only */
-            $only = $statuses->first();
-
-            return $only;
-        }
-
-        return match (true) {
-            // F5-05 (D-473): a cancelled variant makes the group cancelled (the others are "not chosen").
-            $statuses->contains(ProposalStatus::Cancelled) => ProposalStatus::Cancelled,
-            $statuses->contains(ProposalStatus::Approved) => ProposalStatus::Approved,
-            $statuses->contains(ProposalStatus::Rejected) => ProposalStatus::Rejected,
-            default => ProposalStatus::Draft,
-        };
+        return ProposalStatus::ofGroup($variants->map(fn (Proposal $variant): ProposalStatus => $variant->status));
     }
 
     /**
