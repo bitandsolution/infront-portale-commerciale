@@ -16,6 +16,7 @@ use App\Http\Controllers\Inventory\AvailabilityController;
 use App\Http\Controllers\Inventory\CapacityController;
 use App\Http\Controllers\Proposals\ProposalController;
 use App\Http\Controllers\Proposals\ProposalGroupController;
+use App\Http\Controllers\Reports\AccessReportController;
 use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\Sports\CalendarController;
 use App\Http\Controllers\Sports\CalendarImportController;
@@ -124,6 +125,7 @@ final class PortalPages
         'content_simulator' => [SimulatorController::class, 'index'],
         'content_kpi' => [KpiController::class, 'index'],
         'content_layout_texts' => [LayoutTextController::class, 'index'],
+        'reports_access' => [AccessReportController::class, 'index'],
     ];
 
     /**
