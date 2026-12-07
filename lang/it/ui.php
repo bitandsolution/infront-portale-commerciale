@@ -906,6 +906,33 @@ return [
             'note' => 'Ridurre una capacità sotto l\'impegnato è consentito con avviso: il residuo negativo resta evidenziato qui',
         ],
     ],
+    // R-04 "Report › Occupazione magazzino" (M10 §5; D-523, F8-04).
+    'inventory_report' => [
+        'no_season' => 'Nessuna stagione: scegli una stagione nella barra in alto.',
+        'intro' => 'Occupazione del magazzino della stagione per club: per ogni risorsa il residuo, sotto l\'impegnato sulla capacità. Bacini LED in minuti per partita, partnership in contratti, hospitality in posti. I residui negativi sono in rosso.',
+        'availability_link' => 'Dettaglio di un club in Magazzino › Disponibilità',
+        'club' => 'Club',
+        'forced' => 'Forzature',
+        'forced_proposal' => 'N. :number',
+        'forced_label' => 'Apri la proposta forzata n. :number',
+        'no_forced' => '—',
+        'total' => 'Totale gestito',
+        'of' => ':committed di :capacity',
+        'committed_only' => 'impegnato :committed',
+        'not_managed' => 'Non gestito',
+        'not_configured' => 'Non impostato',
+        'negative' => 'sotto l\'impegnato',
+        'over_capacity' => 'oltre la capacità',
+        'no_columns' => 'Nessun valore attivo nel catalogo per questa risorsa.',
+        'empty_title' => 'Nessun club',
+        'empty_message' => 'Nessun club Infront attivo è iscritto a una competizione di questa stagione.',
+        'resources' => [
+            'pool' => 'Bacini LED',
+            'partnership' => 'Partnership',
+            'hospitality' => 'Hospitality',
+        ],
+    ],
+
     // R-07 "Report › Accessi" (M10 §5; D-525, F8-05).
     'access_report' => [
         'intro' => 'Accessi al portale dagli eventi di audit: login riusciti e tentativi falliti nel periodo, utenti attivi che non entrano da un certo numero di giorni.',
