@@ -18,6 +18,7 @@ use App\Http\Controllers\Inventory\AvailabilityController;
 use App\Http\Controllers\Inventory\CapacityController;
 use App\Http\Controllers\Proposals\ProposalController;
 use App\Http\Controllers\Proposals\ProposalGroupController;
+use App\Http\Controllers\Reports\AccessReportController;
 use App\Http\Controllers\Reports\InventoryReportController;
 use App\Http\Controllers\Reports\ProposalReportController;
 use App\Http\Controllers\Settings\SettingsController;
@@ -130,6 +131,7 @@ final class PortalPages
         'content_kpi' => [KpiController::class, 'index'],
         'content_layout_texts' => [LayoutTextController::class, 'index'],
         'reports_inventory' => [InventoryReportController::class, 'index'],
+        'reports_access' => [AccessReportController::class, 'index'],
         'audit' => [AuditController::class, 'index'],
         'reports_proposals' => [ProposalReportController::class, 'proposals'],
         'reports_agents' => [ProposalReportController::class, 'agents'],
