@@ -933,6 +933,55 @@ return [
         ],
     ],
 
+    // R-07 "Report › Accessi" (M10 §5; D-525, F8-05).
+    'access_report' => [
+        'intro' => 'Accessi al portale dagli eventi di audit: login riusciti e tentativi falliti nel periodo, utenti attivi che non entrano da un certo numero di giorni.',
+        'filters' => [
+            'from' => 'Dal',
+            'to' => 'Al',
+            'days' => 'Inattivi da almeno (giorni)',
+            'apply' => 'Applica',
+        ],
+        'errors' => [
+            'date' => 'Inserisci una data valida.',
+            'period' => 'La data di fine non può essere prima della data di inizio.',
+            'days' => 'Inserisci un numero di giorni da 1 a :max.',
+        ],
+        'logins' => [
+            'title' => 'Login riusciti',
+            'user' => 'Utente',
+            'role' => 'Ruolo',
+            'count' => 'Login',
+            'last' => 'Ultimo login',
+            'ip' => 'Ultimo IP',
+            'empty' => 'Nessun login nel periodo.',
+        ],
+        'failures' => [
+            'title' => 'Tentativi falliti',
+            'hint' => 'Password o codice di verifica errati, e-mail sconosciute, utenti non attivi o bloccati, raggruppati per e-mail tentata.',
+            'email' => 'E-mail tentata',
+            'user' => 'Utente',
+            'unknown' => 'nessun utente',
+            'attempts' => 'Tentativi',
+            'lockouts' => 'Blocchi',
+            'last' => 'Ultimo tentativo',
+            'ip' => 'Ultimo IP',
+            'empty' => 'Nessun tentativo fallito nel periodo.',
+        ],
+        'inactive' => [
+            'title' => 'Utenti inattivi',
+            'hint' => 'Utenti attivi senza un login riuscito da almeno :days giorni, o mai entrati.',
+            'user' => 'Utente',
+            'role' => 'Ruolo',
+            'last' => 'Ultimo login',
+            'days' => 'Giorni',
+            'never' => 'Mai entrato',
+            'pending' => 'in attesa di attivazione',
+            'empty' => 'Nessun utente inattivo.',
+        ],
+        'deactivated' => 'disattivato',
+    ],
+
     // Audit page (M10 RB-A3, RB-A4; D-524; F8-01): admin only.
     'audit' => [
         'intro' => 'Tutte le operazioni registrate dal portale, dalla più recente. Gli eventi non si modificano né si cancellano; dopo 5 anni vengono eliminati in automatico.',
