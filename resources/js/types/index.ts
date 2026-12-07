@@ -1110,6 +1110,8 @@ export interface AuditPage {
     lastPage: number;
     from: number | null;
     to: number | null;
+}
+
 /** Common filters of the reports as typed in the address (ReportFiltersInput, D-522). */
 export interface ReportFilterValues {
     dal: string;
