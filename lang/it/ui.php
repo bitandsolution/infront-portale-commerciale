@@ -907,6 +907,41 @@ return [
         ],
     ],
 
+    // Dashboard by role (D-161, D-526; F8-06).
+    'dashboard' => [
+        'no_season' => 'Nessuna stagione: scegli una stagione nella barra in alto.',
+        'agent_intro' => 'Le tue proposte della stagione :season per stato e valore.',
+        'back_office_intro' => 'Le proposte della stagione :season, quelle da approvare e gli avvisi da sistemare.',
+        'new_proposal' => 'Nuova proposta',
+        'recent' => 'Ultime proposte modificate',
+        'recent_empty' => 'Non hai ancora proposte in questa stagione.',
+        'all_mine' => 'Tutte le mie proposte',
+        'open' => 'Apri',
+        'pending' => 'Da approvare',
+        'pending_count' => ':count proposte in attesa, dalla più vecchia',
+        'pending_count_one' => '1 proposta in attesa',
+        'pending_empty' => 'Nessuna proposta da approvare.',
+        'pending_all' => 'Vai a "Da approvare"',
+        'submitted_at' => 'Inviata il :date',
+        'locked_by' => 'In lavorazione da :name',
+        'report' => 'Apri la dashboard proposte',
+        'alerts_title' => 'Avvisi',
+        'alerts_empty' => 'Nessun avviso per questa stagione.',
+        'alerts' => [
+            'negative_residuals' => ':count risorse di magazzino con il residuo negativo',
+            'negative_residuals_one' => '1 risorsa di magazzino con il residuo negativo',
+            'missing_kpis' => ':count club senza tutti i KPI',
+            'missing_kpis_one' => '1 club senza tutti i KPI',
+            'stale_kpis' => ':count club con KPI non aggiornati da oltre 6 mesi',
+            'stale_kpis_one' => '1 club con KPI non aggiornati da oltre 6 mesi',
+            'missing_slides' => ':count documenti senza copertina, recap o chiusura nella libreria',
+            'missing_slides_one' => '1 documento senza copertina, recap o chiusura nella libreria',
+            'failed_documents' => ':count proposte con il documento non riuscito',
+            'failed_documents_one' => '1 proposta con il documento non riuscito',
+        ],
+        'solve' => 'Risolvi',
+    ],
+
     // Reports (M10 §5; D-522…D-526; F8): common filters and pages R-01…R-07.
     'reports' => [
         'no_season' => 'Nessuna stagione: scegli una stagione nella barra in alto.',
