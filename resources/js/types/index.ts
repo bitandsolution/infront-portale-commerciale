@@ -1110,4 +1110,47 @@ export interface AuditPage {
     lastPage: number;
     from: number | null;
     to: number | null;
+/** Common filters of the reports as typed in the address (ReportFiltersInput, D-522). */
+export interface ReportFilterValues {
+    dal: string;
+    al: string;
+    data: string;
+    club: string;
+    agente: string;
+    stato: string;
+    annullate: string;
+}
+
+/** Options of the common filters of the reports (ReportFiltersInput::options). */
+export interface ReportFilterOptions {
+    clubs: Option[];
+    agents: Option[];
+    statuses: Option[];
+    bases: Option[];
+}
+
+/** R-01 Dashboard proposte (ProposalReportsPresenter::summaryData). */
+export interface ProposalsSummaryData {
+    total: number;
+    counts: Array<{ status: string; label: string; count: number }>;
+    sold: { count: number; list: string; final: string; discount: string | null };
+    awaitingChoice: { count: number; max: string };
+    approvalRate: string | null;
+    cancelled: { count: number; final: string } | null;
+}
+
+/** One row of R-02 Proposte per agente (ProposalReportsPresenter::agents). */
+export interface AgentReportRowData {
+    id: number;
+    name: string;
+    active: boolean;
+    total: number;
+    drafts: number;
+    submitted: number;
+    approved: number;
+    rejected: number;
+    cancelled: number | null;
+    sold: string;
+    approvalRate: string | null;
+    url: string;
 }

@@ -17,6 +17,7 @@ use App\Http\Controllers\Inventory\AvailabilityController;
 use App\Http\Controllers\Inventory\CapacityController;
 use App\Http\Controllers\Proposals\ProposalController;
 use App\Http\Controllers\Proposals\ProposalGroupController;
+use App\Http\Controllers\Reports\ProposalReportController;
 use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\Sports\CalendarController;
 use App\Http\Controllers\Sports\CalendarImportController;
@@ -126,6 +127,8 @@ final class PortalPages
         'content_kpi' => [KpiController::class, 'index'],
         'content_layout_texts' => [LayoutTextController::class, 'index'],
         'audit' => [AuditController::class, 'index'],
+        'reports_proposals' => [ProposalReportController::class, 'proposals'],
+        'reports_agents' => [ProposalReportController::class, 'agents'],
     ];
 
     /**
