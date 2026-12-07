@@ -163,6 +163,8 @@ enum AuditAction: string
     case LedMockupSaved = 'led_mockup.saved';
     case DocumentGenerated = 'document.generated';
     case DocumentFailed = 'document.failed';
+    // F8-01: every download of a PDF document, by any role (M10 §4.1, D-524).
+    case DocumentDownloaded = 'document.downloaded';
 
     public function area(): AuditArea
     {
