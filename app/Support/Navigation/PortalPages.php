@@ -13,6 +13,7 @@ use App\Http\Controllers\Content\LayoutTextController;
 use App\Http\Controllers\Content\LedMockupController;
 use App\Http\Controllers\Content\SimulatorController;
 use App\Http\Controllers\Content\SlideController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Inventory\AvailabilityController;
 use App\Http\Controllers\Inventory\CapacityController;
 use App\Http\Controllers\Proposals\ProposalController;
@@ -100,6 +101,7 @@ final class PortalPages
      * @var array<string, array{class-string, string}>
      */
     public const CONTROLLERS = [
+        'dashboard' => [DashboardController::class, 'index'],
         'profile' => [ProfileController::class, 'show'],
         'users' => [UserController::class, 'index'],
         'settings' => [SettingsController::class, 'index'],
