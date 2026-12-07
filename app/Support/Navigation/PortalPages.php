@@ -127,6 +127,8 @@ final class PortalPages
         'content_layout_texts' => [LayoutTextController::class, 'index'],
         'reports_proposals' => [ProposalReportController::class, 'proposals'],
         'reports_agents' => [ProposalReportController::class, 'agents'],
+        'reports_clubs' => [ProposalReportController::class, 'clubs'],
+        'reports_sectors' => [ProposalReportController::class, 'sectors'],
     ];
 
     /**

@@ -9,13 +9,14 @@ use App\Models\User;
 use App\Support\Navigation\LayoutProps;
 use App\Support\Reports\ProposalReportsPresenter;
 use App\Support\Reports\ReportFiltersInput;
+use App\Support\Reports\SalesReportsPresenter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Pages "Report › Dashboard proposte" (R-01) and "Report › Proposte per agente" (R-02) (M10 §5;
- * D-130, D-134, D-522): admin and manager (Gate reports.view on the routes, route × role matrix),
+ * Pages "Report › Dashboard proposte" (R-01), "Proposte per agente" (R-02), "Proposte per club"
+ * (R-03) and "Clienti per settore" (R-05) (M10 §5; D-130, D-134, D-522): admin and manager (Gate reports.view on the routes, route × role matrix),
  * read only, on the season of the top bar with the common filters in the address.
  */
 class ProposalReportController extends Controller
@@ -30,6 +31,18 @@ class ProposalReportController extends Controller
     {
         return $this->render($request, 'reports_agents', 'Reports/Agents', $currentSeason, $input,
             fn ($filters): array => ['agents' => $presenter->agents($filters)]);
+    }
+
+    public function clubs(Request $request, CurrentSeason $currentSeason, ReportFiltersInput $input, SalesReportsPresenter $presenter): Response
+    {
+        return $this->render($request, 'reports_clubs', 'Reports/Clubs', $currentSeason, $input,
+            fn ($filters): array => ['clubs' => $presenter->clubs($filters)]);
+    }
+
+    public function sectors(Request $request, CurrentSeason $currentSeason, ReportFiltersInput $input, SalesReportsPresenter $presenter): Response
+    {
+        return $this->render($request, 'reports_sectors', 'Reports/Sectors', $currentSeason, $input,
+            fn ($filters): array => ['sectors' => $presenter->sectors($filters)]);
     }
 
     /**
