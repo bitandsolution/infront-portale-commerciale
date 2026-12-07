@@ -3,6 +3,7 @@
 namespace App\Support\Navigation;
 
 use App\Enums\Ability;
+use App\Http\Controllers\Audit\AuditController;
 use App\Http\Controllers\Catalog\CatalogValueController;
 use App\Http\Controllers\Catalog\PriceListController;
 use App\Http\Controllers\Clients\ClientController;
@@ -127,8 +128,11 @@ final class PortalPages
         'content_kpi' => [KpiController::class, 'index'],
         'content_layout_texts' => [LayoutTextController::class, 'index'],
         'reports_inventory' => [InventoryReportController::class, 'index'],
+        'audit' => [AuditController::class, 'index'],
         'reports_proposals' => [ProposalReportController::class, 'proposals'],
         'reports_agents' => [ProposalReportController::class, 'agents'],
+        'reports_clubs' => [ProposalReportController::class, 'clubs'],
+        'reports_sectors' => [ProposalReportController::class, 'sectors'],
     ];
 
     /**

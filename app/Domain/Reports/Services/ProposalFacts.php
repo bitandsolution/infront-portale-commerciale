@@ -42,7 +42,7 @@ final class ProposalFacts
                 ->join('proposal_version_clubs', 'proposal_version_clubs.proposal_version_id', '=', 'proposal_versions.id')
                 ->where('proposal_version_clubs.club_id', $filters->clubId)
                 ->select('proposals.proposal_group_id')))
-            ->with('currentVersion:id,proposal_id,list_total,final_total')
+            ->with(['currentVersion:id,proposal_id,list_total,final_total,commodity_sector_id', 'client:id,commodity_sector_id'])
             ->orderBy('proposal_group_id')
             ->orderBy('variant_letter')
             ->get();
@@ -96,6 +96,8 @@ final class ProposalFacts
             maxFinal: $awaitingChoice ? self::max(array_filter($finals, fn (?string $final): bool => $final !== null)) : null,
             cancelledFinal: $status === ProposalStatus::Cancelled && $cancelled !== [] ? $cancelled[0]->currentVersion?->final_total : null,
             clientId: $variants[0]->client_id,
+            soldVersionId: $sold?->currentVersion?->id,
+            sectorId: self::sector($variants),
         );
     }
 
@@ -123,6 +125,23 @@ final class ProposalFacts
 
         return ($filters->from === null || $day->gte($filters->from->startOfDay()))
             && ($filters->to === null || $day->lte($filters->to->startOfDay()));
+    }
+
+    /**
+     * The sector frozen at the approval on the version of the first variant that has one (the
+     * versions of a group share the client, D-396); otherwise the sector of the client now.
+     *
+     * @param  non-empty-list<Proposal>  $variants
+     */
+    private static function sector(array $variants): ?int
+    {
+        foreach ($variants as $variant) {
+            if ($variant->currentVersion?->commodity_sector_id !== null) {
+                return $variant->currentVersion->commodity_sector_id;
+            }
+        }
+
+        return $variants[0]->client?->commodity_sector_id;
     }
 
     private static function local(Carbon $moment): CarbonImmutable
