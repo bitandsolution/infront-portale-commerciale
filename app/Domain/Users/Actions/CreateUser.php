@@ -21,6 +21,9 @@ use Illuminate\Validation\Rules\Password;
  * - the admin from the Users page (D-139), without password: the user receives the activation
  *   link (48 hours) and sets password and second factor himself (D-277, D-278).
  *
+ * - the import of the users from a CSV before the go-live (D-529): without password and without
+ *   e-mail ($sendLink false); the links leave on the go-live day with users:send-activations.
+ *
  * The e-mail is sent inside the transaction: if it cannot be sent, no user is left half created.
  *
  * Audit (D-127): user.created with the data of the new user, in the same transaction; author
@@ -54,9 +57,9 @@ final class CreateUser
         return $rules;
     }
 
-    public function handle(NewUserData $data, ?User $createdBy = null): User
+    public function handle(NewUserData $data, ?User $createdBy = null, bool $sendLink = true): User
     {
-        return DB::transaction(function () use ($data, $createdBy): User {
+        return DB::transaction(function () use ($data, $createdBy, $sendLink): User {
             $withPassword = $data->password !== null;
 
             $user = User::query()->create([
@@ -74,7 +77,7 @@ final class CreateUser
 
             $this->audit->record(AuditAction::UserCreated, $createdBy, AuditSubject::user($user), new: UserAuditValues::of($user));
 
-            if (! $withPassword) {
+            if (! $withPassword && $sendLink) {
                 ($this->sendAccessLink)($user, AccessLinkType::Activation);
             }
 

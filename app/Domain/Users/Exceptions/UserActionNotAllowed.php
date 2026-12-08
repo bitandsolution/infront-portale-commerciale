@@ -52,4 +52,16 @@ final class UserActionNotAllowed extends RuntimeException
     {
         return back()->with('toast', Toast::error($this->getMessage()));
     }
+
+    /** D-529: the CSV of the users cannot be read. */
+    public static function importFileUnreadable(string $path): self
+    {
+        return new self(Text::get('users.import.file_unreadable', ['path' => $path]));
+    }
+
+    /** D-529: the CSV of the users lacks one of the required columns. */
+    public static function importFileColumns(string $columns): self
+    {
+        return new self(Text::get('users.import.file_columns', ['columns' => $columns]));
+    }
 }
