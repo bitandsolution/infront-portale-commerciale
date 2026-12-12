@@ -34,6 +34,9 @@ class AddSecurityHeaders
 
     public const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=()';
 
+    /** Demo prototype (branch demo/dettatura-ai): the dictation needs the microphone of the portal itself. */
+    public const PERMISSIONS_POLICY_DICTATION = 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()';
+
     private const HORIZON_FONTS = 'https://fonts.bunny.net';
 
     public function handle(Request $request, Closure $next): Response
@@ -47,7 +50,7 @@ class AddSecurityHeaders
         $headers->set('X-Frame-Options', 'DENY');
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('Referrer-Policy', 'same-origin');
-        $headers->set('Permissions-Policy', self::PERMISSIONS_POLICY);
+        $headers->set('Permissions-Policy', config('dictation.enabled') === true ? self::PERMISSIONS_POLICY_DICTATION : self::PERMISSIONS_POLICY);
         $headers->set('Cross-Origin-Opener-Policy', 'same-origin');
 
         if ($request->isSecure()) {
