@@ -22,6 +22,7 @@ return [
     'per_match' => 'a partita',
     'spots_per_match' => 'spot a partita',
     'matches' => 'partite in casa',
+    'mockup_kicker' => 'Il tuo brand a bordocampo',
     'campaign_kicker' => 'La tua campagna',
     'campaign_title' => ':client in campo',
     'months' => 'Mesi',

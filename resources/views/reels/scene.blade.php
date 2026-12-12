@@ -124,6 +124,10 @@ td.c .logo{width:56px;height:56px;border:2px solid #e1e4e9}
             @endforeach
         </div></div>
     @endif
+@elseif ($type === 'mockup')
+    <div class="shade-bottom"></div><div class="band"></div>
+    <div class="panel" style="bottom:90px"><div class="kicker">{{ __('reel.mockup_kicker') }}</div>
+        <div class="h1" style="font-size:80px;margin-top:14px">{{ $script->clientName }} · {{ $formats[$scene['format']]['name'] }}</div></div>
 @elseif ($type === 'campaign')
     @if ($layer === 'head')
         <div class="dim"></div><div class="band"></div>
