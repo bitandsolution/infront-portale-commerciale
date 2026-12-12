@@ -36,6 +36,8 @@
         <env name="CACHE_STORE" value="array"/>
         <!-- Test database: MariaDB 11.8, as in production (CLAUDE.md §11). No SQLite. -->
         <env name="DB_CONNECTION" value="mariadb"/>
+        <env name="DEMO_AI_DICTATION" value="false"/>
+        <env name="ANTHROPIC_API_KEY" value=""/>
         <env name="DB_DATABASE" value="testing"/>
         <env name="DB_URL" value=""/>
         <!-- Document fonts in tests: the free DejaVu substitute, even where Interstate is configured (D-311). -->
