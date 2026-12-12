@@ -2,9 +2,15 @@
 
 namespace App\Domain\Reels\Services;
 
+use App\Domain\Content\Services\LedMockups;
+use App\Domain\Documents\Contracts\RendersPdf;
+use App\Domain\Documents\Data\LayoutPage;
+use App\Domain\Documents\Layouts\LedMockupLayout;
 use App\Domain\Documents\Services\Chromium;
 use App\Domain\Documents\Services\DocumentFonts;
+use App\Domain\Documents\Services\LogoStripColor;
 use App\Domain\Reels\Data\ReelScript;
+use App\Models\LedMockupSetting;
 use App\Support\Documents\DocumentNumbers;
 use App\Support\LedDuration;
 use Illuminate\Support\Facades\File;
@@ -29,6 +35,7 @@ final class ReelRenderer
     public function __construct(
         private readonly Chromium $chromium,
         private readonly DocumentFonts $fonts,
+        private readonly RendersPdf $pages,
     ) {}
 
     /**
@@ -40,7 +47,7 @@ final class ReelRenderer
         $folder = $this->workFolder();
 
         try {
-            $scenes = $this->scenes($script, $intro);
+            $scenes = $this->scenes($script, $intro, $folder);
             $segments = [];
 
             foreach ($scenes as $index => $scene) {
@@ -54,7 +61,7 @@ final class ReelRenderer
             }
 
             File::ensureDirectoryExists(dirname($output));
-            $duration = $this->join($segments, array_column($scenes, 'duration'), $intro, $output, $folder);
+            $duration = $this->join($segments, array_column($scenes, 'duration'), array_column($scenes, 'type'), $intro, $output, $folder);
         } finally {
             File::deleteDirectory($folder);
         }
@@ -65,9 +72,9 @@ final class ReelRenderer
     /**
      * The scenes in order: clip, start in the clip, duration and the layers with their entry time.
      *
-     * @return list<array{type: string, clip: ?string, from: float, duration: float, layers: array<string, float>, format?: string}>
+     * @return list<array{type: string, clip: ?string, from: float, duration: float, layers: array<string, float>, format?: string, image?: string}>
      */
-    private function scenes(ReelScript $script, string $intro): array
+    private function scenes(ReelScript $script, string $intro, string $folder): array
     {
         $length = $this->clipLength($intro);
         $scenes = [
@@ -82,6 +89,17 @@ final class ReelRenderer
         foreach (array_keys($script->formats()) as $code) {
             $clip = $this->formatClip($code) ?? $intro;
             $scenes[] = ['type' => 'format', 'format' => $code, 'clip' => $clip, 'from' => $clip === $intro ? 16.0 : 1.0, 'duration' => 5.0, 'layers' => ['head' => 0.3, 'body' => 0.9]];
+
+            // The logo of the client on the LED: the frame where the clip stops with the logo laid on
+            // its LED, or else the simulation of the documents on the field photo; slowly zoomed.
+            $page = ($clip !== $intro ? $this->freezePage($script, $code, $clip, $folder) : null)
+                ?? ($script->ledMockups[$code]['page'] ?? null);
+
+            if ($page !== null) {
+                $image = $folder.'/mockup-'.strtolower($code).'.png';
+                $this->pages->screenshot($page, $image);
+                $scenes[] = ['type' => 'mockup', 'format' => $code, 'clip' => null, 'image' => $image, 'from' => 0.0, 'duration' => 4.5, 'layers' => ['head' => 0.8]];
+            }
         }
 
         $scenes[] = ['type' => 'campaign', 'clip' => $intro, 'from' => min(30.0, max(0.0, $length - 12.0)), 'duration' => 5.0, 'layers' => ['head' => 0.3, 'body' => 0.9]];
@@ -89,6 +107,39 @@ final class ReelRenderer
         $scenes[] = ['type' => 'outro', 'clip' => $intro, 'from' => max(0.0, $length - 3.2), 'duration' => 3.2, 'layers' => []];
 
         return $scenes;
+    }
+
+    /**
+     * The LED simulation on the last frame of the scene of a format clip (config reel.freeze).
+     */
+    private function freezePage(ReelScript $script, string $code, string $clip, string $folder): ?LayoutPage
+    {
+        $freeze = config('reel.freeze.'.$code);
+        $logo = $script->clientLogoPath;
+
+        if (! is_array($freeze) || ! is_array($freeze['areas'] ?? null) || $logo === null || ($size = @getimagesize($logo)) === false) {
+            return null;
+        }
+
+        $frame = $folder.'/frame-'.strtolower($code).'.png';
+        $this->run([$this->ffmpeg(), '-y', '-loglevel', 'error', '-ss', $this->number((float) ($freeze['at'] ?? 6.0) - 0.04), '-i', $clip, '-frames:v', '1', $frame]);
+
+        /** @var list<list<array{int|float, int|float}>> $areas */
+        $areas = $freeze['areas'];
+
+        return LedMockupLayout::page(
+            photoPath: $frame,
+            photoWidth: self::WIDTH,
+            photoHeight: self::HEIGHT,
+            areas: $areas,
+            style: LedMockups::styleForFormat($code),
+            logoPath: $logo,
+            logoWidth: $size[0],
+            logoHeight: $size[1],
+            color: LogoStripColor::of($logo),
+            logoHeightPercent: LedMockupSetting::DEFAULT_LOGO_HEIGHT_PERCENT,
+            spacing: LedMockupSetting::DEFAULT_SPACING,
+        );
     }
 
     /**
@@ -138,7 +189,7 @@ final class ReelRenderer
     }
 
     /**
-     * @param  array{type: string, clip: ?string, from: float, duration: float}  $scene
+     * @param  array{type: string, clip: ?string, from: float, duration: float, image?: string}  $scene
      * @param  list<array{0: string, 1: float}>  $layers
      */
     private function segment(array $scene, array $layers, string $output): string
@@ -147,13 +198,22 @@ final class ReelRenderer
         $duration = $this->number($scene['duration']);
         $command = [$this->ffmpeg(), '-y', '-loglevel', 'error'];
 
-        if ($scene['clip'] === null) {
+        $base = sprintf('[0:v]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,fps=%d,setsar=1,format=rgba[v0]', self::WIDTH, self::HEIGHT, self::WIDTH, self::HEIGHT, $fps);
+
+        if (isset($scene['image'])) {
+            // A still (LED simulation) with a slow push-in.
+            array_push($command, '-loop', '1', '-framerate', (string) $fps, '-t', $duration, '-i', $scene['image']);
+            $base = sprintf(
+                "[0:v]scale=%d:%d,zoompan=z='min(1+0.0009*on,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=%dx%d:fps=%d,setsar=1,format=rgba[v0]",
+                self::WIDTH * 2, self::HEIGHT * 2, self::WIDTH, self::HEIGHT, $fps,
+            );
+        } elseif ($scene['clip'] === null) {
             array_push($command, '-f', 'lavfi', '-i', sprintf('color=c=white:s=%dx%d:r=%d:d=%s', self::WIDTH, self::HEIGHT, $fps, $duration));
         } else {
             array_push($command, '-ss', $this->number($scene['from']), '-t', $duration, '-i', $scene['clip']);
         }
 
-        $filters = [sprintf('[0:v]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,fps=%d,setsar=1,format=rgba[v0]', self::WIDTH, self::HEIGHT, self::WIDTH, self::HEIGHT, $fps)];
+        $filters = [$base];
 
         foreach ($layers as $i => [$png, $start]) {
             array_push($command, '-loop', '1', '-t', $duration, '-i', $png);
@@ -187,8 +247,9 @@ final class ReelRenderer
      *
      * @param  list<string>  $segments
      * @param  list<float>  $durations
+     * @param  list<string>  $types
      */
-    private function join(array $segments, array $durations, string $intro, string $output, string $folder): float
+    private function join(array $segments, array $durations, array $types, string $intro, string $output, string $folder): float
     {
         $command = [$this->ffmpeg(), '-y', '-loglevel', 'error'];
 
@@ -202,7 +263,11 @@ final class ReelRenderer
 
         for ($i = 1; $i < count($segments); $i++) {
             $offset = $elapsed - self::FADE;
-            $transition = $i === count($segments) - 2 ? 'fadewhite' : ($i === 1 ? 'fade' : 'slideleft');
+            $transition = match (true) {
+                $i === count($segments) - 2 => 'fadewhite',
+                $i === 1, $types[$i] === 'mockup' => 'fade',
+                default => 'slideleft',
+            };
             $filters[] = sprintf('%s[%d:v]xfade=transition=%s:duration=%s:offset=%s[x%d]', $previous, $i, $transition, $this->number(self::FADE), $this->number($offset), $i);
             $previous = sprintf('[x%d]', $i);
             $elapsed = $offset + $durations[$i];

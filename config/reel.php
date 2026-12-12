@@ -23,6 +23,19 @@ return [
         ],
     ],
 
+    // "Il tuo brand a bordocampo": the last frame of the scene of a format clip with the logo of the
+    // client on its LED (the LED simulation of the documents, D-398), points measured on that frame
+    // at 1920×1080: top-left, top-right, bottom-right, bottom-left of every LED area.
+    'freeze' => [
+        'FILA_1' => ['at' => 6.0, 'areas' => [[[0, 195], [1920, 208], [1920, 258], [0, 248]]]],
+        'FILA_2' => ['at' => 6.0, 'areas' => [[[0, 150], [1920, 148], [1920, 187], [0, 190]]]],
+        'JUMBO' => ['at' => 6.0, 'areas' => [[[0, 125], [1920, 155], [1920, 221], [0, 221]]]],
+        'DOMINATION' => ['at' => 6.0, 'areas' => [
+            [[0, 142], [1450, 123], [1450, 145], [0, 180]],
+            [[0, 180], [1450, 145], [1450, 166], [0, 221]],
+        ]],
+    ],
+
     'ffmpeg_binary' => env('REEL_FFMPEG_BINARY', 'ffmpeg'),
 
     'output_path' => env('REEL_OUTPUT_PATH', storage_path('app/private/reels')),

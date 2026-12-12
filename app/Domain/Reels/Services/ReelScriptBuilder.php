@@ -3,6 +3,10 @@
 namespace App\Domain\Reels\Services;
 
 use App\Domain\Content\Services\ClubKpis;
+use App\Domain\Content\Services\LedMockups;
+use App\Domain\Documents\Data\LayoutPage;
+use App\Domain\Documents\Layouts\LedMockupLayout;
+use App\Domain\Documents\Services\LogoStripColor;
 use App\Domain\Reels\Data\ReelClub;
 use App\Domain\Reels\Data\ReelScript;
 use App\Enums\ProposalStatus;
@@ -22,7 +26,10 @@ final class ReelScriptBuilder
 {
     public const NETWORK_KPIS = ['FANBASE_ITALY', 'HOME_AUDIENCE', 'ANNUAL_ATTENDANCE'];
 
-    public function __construct(private readonly ClubKpis $kpis) {}
+    public function __construct(
+        private readonly ClubKpis $kpis,
+        private readonly LedMockups $ledMockups,
+    ) {}
 
     /** The approved variant the reel shows, null when the group has none. */
     public function variant(ProposalGroup $group): ?Proposal
@@ -42,9 +49,19 @@ final class ReelScriptBuilder
 
         $rows = $version->clubs()->with(['club.homeStadium', 'partnershipTier', 'ledFormat', 'seats.variant'])->get();
         $clubs = [];
+        $mockups = [];
 
         foreach ($rows as $row) {
             $clubs[] = $this->club($row);
+            $code = $row->ledFormat?->code;
+
+            if ($code !== null && (int) $row->led_seconds_per_match > 0 && ! isset($mockups[$code])) {
+                $page = $this->ledMockup($row->club_id, $code, $version->client_logo_file_id);
+
+                if ($page !== null) {
+                    $mockups[$code] = ['club' => $row->club->short_name, 'page' => $page];
+                }
+            }
         }
 
         $set = $this->kpis->of($group->season, array_fill_keys($rows->pluck('club_id')->all(), null));
@@ -71,6 +88,7 @@ final class ReelScriptBuilder
             spots: (int) $version->total_spots,
             topMatches: $version->top_matches,
             finalTotal: (string) ($version->final_total ?? $version->list_total),
+            ledMockups: $mockups,
         );
     }
 
@@ -98,6 +116,36 @@ final class ReelScriptBuilder
             ledSeconds: (int) $row->led_seconds_per_match,
             matches: (int) $row->home_matches,
             seats: $seats,
+        );
+    }
+
+    /**
+     * The LED simulation of the documents (D-398, D-423…D-425) for a club and a format: the logo of
+     * the client in perspective on the field photo of the club or the generic one; null without it.
+     */
+    private function ledMockup(int $clubId, string $formatCode, ?int $logoFileId): ?LayoutPage
+    {
+        $setting = $this->ledMockups->settingFor($clubId, $formatCode);
+        $logo = $logoFileId === null ? null : StoredFile::query()->find($logoFileId);
+        $logoPath = $this->filePath($logo?->id);
+        $photoPath = $this->filePath($setting?->photo_file_id);
+
+        if ($setting === null || $logo === null || $logoPath === null || $photoPath === null) {
+            return null;
+        }
+
+        return LedMockupLayout::page(
+            photoPath: $photoPath,
+            photoWidth: (int) $setting->photo->width,
+            photoHeight: (int) $setting->photo->height,
+            areas: $setting->areas,
+            style: LedMockups::styleForFormat($formatCode),
+            logoPath: $logoPath,
+            logoWidth: (int) $logo->width,
+            logoHeight: (int) $logo->height,
+            color: LogoStripColor::of($logoPath),
+            logoHeightPercent: $setting->logo_height_percent,
+            spacing: $setting->spacing,
         );
     }
 
