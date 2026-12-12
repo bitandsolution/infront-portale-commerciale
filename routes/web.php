@@ -25,6 +25,7 @@ use App\Http\Controllers\Proposals\ProposalClientController;
 use App\Http\Controllers\Proposals\ProposalController;
 use App\Http\Controllers\Proposals\ProposalCopyController;
 use App\Http\Controllers\Proposals\ProposalCustomSlideController;
+use App\Http\Controllers\Proposals\ProposalDictationController;
 use App\Http\Controllers\Proposals\ProposalGroupController;
 use App\Http\Controllers\Proposals\ProposalGroupDocumentController;
 use App\Http\Controllers\Proposals\ProposalReviewController;
@@ -290,6 +291,11 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::middleware('can:'.Ability::ProposalsOwn->value)->group(function (): void {
             Route::post('proposte', [ProposalController::class, 'store'])->name('proposals.store');
             Route::post('proposte/nuova/cliente', [ProposalClientController::class, 'store'])->name('proposals.clients.store');
+            // Demo prototype (branch demo/dettatura-ai): dictation of a new proposal, only when enabled.
+            if (config('dictation.enabled') === true) {
+                Route::post('proposte/nuova/dettatura', [ProposalDictationController::class, 'interpret'])->middleware('throttle:20,1')->name('proposals.dictation.interpret');
+                Route::post('proposte/nuova/dettatura/bozza', [ProposalDictationController::class, 'apply'])->name('proposals.dictation.apply');
+            }
             Route::get('proposte/{proposal}', [ProposalController::class, 'edit'])->whereNumber('proposal')->name('proposals.edit');
             Route::put('proposte/{proposal}', [ProposalController::class, 'update'])
                 ->whereNumber('proposal')

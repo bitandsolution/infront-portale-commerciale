@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Http\Controllers\Proposals;
+
+use App\Domain\Proposals\Dictation\ApplyDictation;
+use App\Domain\Proposals\Dictation\DictationResult;
+use App\Domain\Proposals\Dictation\InterpretDictation;
+use App\Domain\Proposals\Services\ProposalPeriod;
+use App\Http\Controllers\Controller;
+use App\Models\Proposal;
+use App\Models\User;
+use App\Support\Text;
+use App\Support\Toast;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * Dictation of a new proposal (demo prototype, only with DEMO_AI_DICTATION=true): "Interpreta"
+ * shows what was understood on "Nuova proposta" (flash "dictation"), "Crea la bozza" creates the
+ * draft from the last result kept in the session and opens the configurator at the configuration
+ * step, to be checked by the agent.
+ */
+class ProposalDictationController extends Controller
+{
+    private const SESSION_KEY = 'dictation_pending';
+
+    public function interpret(Request $request, InterpretDictation $interpret): RedirectResponse
+    {
+        Gate::authorize('create', Proposal::class);
+        $validated = $request->validate([
+            'text' => ['required', 'string', 'max:'.(int) config('dictation.max_length')],
+        ], [], ['text' => Text::get('dictation.ui.field')]);
+
+        $result = $interpret->handle($this->actor($request), trim((string) $validated['text']));
+        $request->session()->put(self::SESSION_KEY, $result->toArray());
+
+        return back()->with('dictation', self::present($result));
+    }
+
+    public function apply(Request $request, ApplyDictation $apply): RedirectResponse
+    {
+        Gate::authorize('create', Proposal::class);
+        $stored = $request->session()->pull(self::SESSION_KEY);
+
+        if (! is_array($stored)) {
+            return back()->with('toast', Toast::error(Text::get('dictation.toasts.expired')));
+        }
+
+        /** @var array<string, mixed> $stored */
+        $result = DictationResult::fromArray($stored);
+        ['proposal' => $proposal, 'clubsSaved' => $clubsSaved] = $apply->handle($this->actor($request), $result);
+
+        return redirect()
+            ->route('proposals.edit', ['proposal' => $proposal, 'passo' => $clubsSaved && $result->clubs !== [] ? 4 : 3])
+            ->with('toast', $clubsSaved
+                ? Toast::success(Text::get('dictation.toasts.created', ['number' => (string) $proposal->number]))
+                : Toast::error(Text::get('dictation.toasts.clubs_not_saved', ['number' => (string) $proposal->number])));
+    }
+
+    /**
+     * What the panel shows.
+     *
+     * @return array<string, mixed>
+     */
+    private static function present(DictationResult $result): array
+    {
+        return [
+            'text' => $result->text,
+            'source' => Text::get('dictation.sources.'.$result->source),
+            'isAi' => $result->source === 'claude',
+            'client' => $result->clientName,
+            'season' => $result->seasonLabel,
+            'period' => $result->startsOn !== null && $result->endsOn !== null
+                ? Text::get('dictation.lines.period', [
+                    'from' => ProposalPeriod::italian($result->startsOn),
+                    'to' => ProposalPeriod::italian($result->endsOn),
+                ])
+                : null,
+            'clubs' => array_map(fn (array $club): array => ['name' => $club['name'], 'lines' => $club['lines']], $result->clubs),
+            'notes' => $result->notes,
+            'canCreate' => $result->canCreate(),
+        ];
+    }
+
+    private function actor(Request $request): User
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return $user;
+    }
+}
