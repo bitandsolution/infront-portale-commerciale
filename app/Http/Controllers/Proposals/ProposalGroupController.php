@@ -24,6 +24,7 @@ use App\Support\Navigation\LayoutProps;
 use App\Support\Proposals\DiscountForm;
 use App\Support\Proposals\DocumentSlidesPresenter;
 use App\Support\Proposals\ProposalGroupsPresenter;
+use App\Support\Reels\ReelPresenter;
 use App\Support\Text;
 use App\Support\Toast;
 use Illuminate\Database\Eloquent\Builder;
@@ -121,6 +122,8 @@ class ProposalGroupController extends Controller
             // Slides of the document (DM-05, D-397): admin and manager change them while the group
             // waits, the others read them; reloaded alone after every tick.
             'documentSlides' => fn (): ?array => $slides->forGroup($group, $actor),
+            // Prototype of the reel (REEL_ENABLED only): null otherwise.
+            'reel' => fn (): ?array => app(ReelPresenter::class)->forGroup($group),
         ]);
     }
 

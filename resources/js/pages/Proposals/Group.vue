@@ -9,6 +9,8 @@ import KpiWarnings from '@/components/content/KpiWarnings.vue';
 import SelectField from '@/components/forms/SelectField.vue';
 import TextField from '@/components/forms/TextField.vue';
 import DocumentPanel from '@/components/proposals/DocumentPanel.vue';
+import ReelPanel from '@/components/proposals/ReelPanel.vue';
+import type { ReelPanelData } from '@/components/proposals/ReelPanel.vue';
 import DocumentSlides from '@/components/proposals/DocumentSlides.vue';
 import DraftSummary from '@/components/proposals/DraftSummary.vue';
 import StatusPill from '@/components/StatusPill.vue';
@@ -33,6 +35,7 @@ const props = defineProps<{
     layout: LayoutData;
     group: ProposalGroupDetail;
     documentSlides: DocumentSlidesData | null;
+    reel?: ReelPanelData | null;
 }>();
 
 const { t } = useTrans();
@@ -513,6 +516,12 @@ function reject(): void {
             <DocumentPanel
                 v-if="group.document"
                 :document="group.document"
+            />
+
+            <!-- Prototype: video reel of the approved proposal (REEL_ENABLED only) -->
+            <ReelPanel
+                v-if="reel"
+                :reel="reel"
             />
 
             <!-- Admin and manager: problems and availability of the group (D-216, D-409) -->

@@ -30,6 +30,7 @@ use App\Http\Controllers\Proposals\ProposalGroupDocumentController;
 use App\Http\Controllers\Proposals\ProposalReviewController;
 use App\Http\Controllers\Proposals\ProposalRevisionController;
 use App\Http\Controllers\Proposals\ProposalVariantController;
+use App\Http\Controllers\Reels\ProposalReelController;
 use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\Sports\CalendarImportController;
 use App\Http\Controllers\Sports\ClubController;
@@ -312,6 +313,13 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         // (ProposalGroupPolicy::view); the rejection for admin and manager. The queue is the
         // "proposte/da-approvare" page above.
         Route::get('proposte/gruppi/{group}', [ProposalGroupController::class, 'show'])->whereNumber('group')->name('proposals.groups.show');
+        // Prototype (demo of 14/12/2026, outside 1.0): video reel of an approved group, for whoever
+        // sees it (ProposalGroupPolicy::view). Registered only with REEL_ENABLED.
+        if (config('reel.enabled') === true) {
+            Route::post('proposte/gruppi/{group}/reel', [ProposalReelController::class, 'store'])->whereNumber('group')
+                ->middleware('throttle:6,1')->name('proposals.groups.reel.store');
+            Route::get('proposte/gruppi/{group}/reel.mp4', [ProposalReelController::class, 'show'])->whereNumber('group')->name('proposals.groups.reel.show');
+        }
         Route::post('proposte/gruppi/{group}/rifiuto', [ProposalGroupController::class, 'reject'])
             ->middleware('can:'.Ability::ProposalsReview->value)
             ->whereNumber('group')

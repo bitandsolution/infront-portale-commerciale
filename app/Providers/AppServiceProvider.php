@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Console\Development\DemoPrepareCommand;
+use App\Console\Development\DemoReelCommand;
 use App\Console\Development\DocumentsTryCommand;
 use App\Console\Development\FilesTryCommand;
 use App\Domain\Documents\Contracts\RendersPdf;
@@ -51,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Development commands (PR-06, S1-02, DM-08): never registered in production.
         if ($this->app->runningInConsole() && $this->app->environment('local', 'testing')) {
-            $this->commands([FilesTryCommand::class, DocumentsTryCommand::class, DemoPrepareCommand::class]);
+            $this->commands([FilesTryCommand::class, DocumentsTryCommand::class, DemoPrepareCommand::class, DemoReelCommand::class]);
         }
     }
 
