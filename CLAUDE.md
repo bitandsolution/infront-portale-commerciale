@@ -294,6 +294,7 @@ Le migrazioni devono essere **compatibili all'indietro di una versione** (D-178)
 | E-mail delle proposte (una per gruppo, mai importi né allegati, link al dettaglio; invio ad admin e gestori attivi e attivati, esiti all'agente attivo; approvazione e nuova versione quando il PDF è pronto, senza PDF e con l'avviso agli admin se non riesce, poi "documento pronto" alla rigenerazione riuscita) | `ProposalNotifications` (`App\Domain\Proposals\Services`: `submitted()`, `rejected()`, `cancelled()`, `documentReady()`, `documentFailed()`), e-mail `ProposalMail` (vista `mail.proposal`); e-mail in attesa del documento `documents.pending_notification` (`DocumentNotification`: `approved`, `new_version`, `document_ready`), impostata da `RequestDocument` (la rigenerazione la eredita) e spedita da `DocumentGenerator` (D-221, D-299, D-474…D-478, F5-06) |
 | Conservazione del registro e-mail (12 mesi) / consultazione da server | comandi `notifications:prune` (settimanale) / `notifications:list` |
 | Code di lavoro | `documents` (2 processi), `mail` (2), `default` (1) con Horizon (`config/horizon.php`); pannello `/horizon` solo admin (`Ability::QueuesMonitor`) |
+| Utenti per l'avvio (CSV `nome`, `cognome`, `email`, `ruolo`, `telefono` facoltativo; creati in attesa di attivazione, senza e-mail; link di attivazione il giorno dell'avvio a tutti gli utenti attivi ancora in attesa) | `UserImportFile` (`App\Domain\Users\Services`) → `UserImportRow`, `ImportUsers` → `UserImportReport` (`App\Domain\Users\Actions`, usa `CreateUser::handle(..., sendLink: false)`); `SendPendingActivations` (`pending()`, `handle()`); comandi `users:import` e `users:send-activations` (`docs/dev/utenti-avvio.md`, D-229, D-529, F9-01) |
 | Password dimenticata (reset self-service) | `RequestPasswordReset` (`App\Domain\Users\Actions`), rotte `password.request` / `password.email`, link `AccessLinkType::PasswordForgotten` |
 | E-mail di blocco all'utente e agli admin | listener `SendLockoutNotifications` su `LoginLockedOut` |
 | Piattaforma che legge l'API | `ApiClient` · `api_clients` |
@@ -381,6 +382,8 @@ Da creare con la PR `PR-00`; aggiorna questa sezione se cambiano.
 ./vendor/bin/sail up -d                 # ambiente locale (app con qpdf e poppler-utils, mariadb, redis, mailpit; D-308)
 ./vendor/bin/sail artisan migrate --seed
 ./vendor/bin/sail artisan users:create-admin   # primo admin (interattivo)
+./vendor/bin/sail artisan users:import storage/app/private/utenti.csv --dry-run  # utenti per l'avvio da CSV, senza e-mail (F9-01; senza --dry-run salva)
+./vendor/bin/sail artisan users:send-activations --dry-run  # link di attivazione agli utenti in attesa, il giorno dell'avvio (F9-01; senza --dry-run invia dopo la conferma)
 ./vendor/bin/sail artisan db:seed --class=SystemDataSeeder  # dati di sistema mancanti (PR-07; anche con migrate --seed)
 ./vendor/bin/sail artisan test          # Pest
 ./vendor/bin/sail artisan test --group=pdf  # test della pipeline PDF: Chromium, qpdf, pdffonts (S1-01; in CI job `pdf`)
