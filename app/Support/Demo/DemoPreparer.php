@@ -22,8 +22,11 @@ use App\Domain\Inventory\Data\CapacityInput;
 use App\Domain\Proposals\Actions\AddVariant;
 use App\Domain\Proposals\Actions\ApproveGroup;
 use App\Domain\Proposals\Actions\AttachCustomSlideImage;
+use App\Domain\Proposals\Actions\CancelGroup;
 use App\Domain\Proposals\Actions\CreateCustomSlide;
 use App\Domain\Proposals\Actions\CreateDraft;
+use App\Domain\Proposals\Actions\RecordClientChoice;
+use App\Domain\Proposals\Actions\RejectGroup;
 use App\Domain\Proposals\Actions\SaveCustomSlide;
 use App\Domain\Proposals\Actions\SaveDraft;
 use App\Domain\Proposals\Actions\SubmitGroup;
@@ -95,6 +98,9 @@ use Throwable;
  * 5. LED simulations: generic Infront and Udinese, from the photos of the demo or a drawn field.
  * 6. Proposals (D-440): A/B/C sent for approval; dates "from the start / from January" in draft;
  *    Udinese approved with a 10% discount and a composed slide (the PDF needs the queue worker).
+ * 7. Extended (demo of 14/12/2026, `--estesa` and `demo:reset`): seven more clients and groups of
+ *    both agents in every state (approved with discounts, client choice, in approval, rejected,
+ *    cancelled, draft), so that dashboards and reports have something to show.
  */
 final class DemoPreparer
 {
@@ -123,7 +129,7 @@ final class DemoPreparer
 
     private DemoArtwork $artwork;
 
-    public function __construct(private readonly DemoAssets $assets) {}
+    public function __construct(private readonly DemoAssets $assets, private readonly bool $extended = false) {}
 
     /**
      * Refusals before writing anything: the data are prepared once, on an empty portal.
@@ -383,7 +389,9 @@ final class DemoPreparer
 
     private function clients(): void
     {
-        foreach (DemoData::CLIENTS as [$key, $name, $sector, $owner, $opaque, $background, $text]) {
+        $clients = $this->extended ? [...DemoData::CLIENTS, ...DemoData::EXTRA_CLIENTS] : DemoData::CLIENTS;
+
+        foreach ($clients as [$key, $name, $sector, $owner, $opaque, $background, $text]) {
             $logo = $opaque
                 ? $this->artwork->opaqueLogo($key, $background, $text)
                 : $this->artwork->transparentLogo($key, $background);
@@ -403,7 +411,7 @@ final class DemoPreparer
             );
         }
 
-        $this->report[] = Text::get('demo.console.clients', ['clients' => (string) count($this->clients)]);
+        $this->report[] = Text::get($this->extended ? 'demo.console.clients_extended' : 'demo.console.clients', ['clients' => (string) count($this->clients)]);
     }
 
     /**
@@ -601,16 +609,85 @@ final class DemoPreparer
             $udinese->id => new DiscountInput(DiscountType::Percent, '10'),
         ], $this->admin);
         $this->report[] = Text::get('demo.console.group_approved', ['number' => (string) $udinese->number]);
+
+        if ($this->extended) {
+            $this->extraProposals();
+        }
+    }
+
+    /**
+     * The groups of the extended demo: both agents, every state of the life cycle. Small quantities,
+     * so the residuals of the live demo (dictation included) stay free.
+     */
+    private function extraProposals(): void
+    {
+        $second = User::query()->where('email', DemoData::SECOND_AGENT_EMAIL)->firstOrFail();
+        $line = function (string $key, Proposal $proposal): void {
+            $this->report[] = Text::get('demo.console.extra.'.$key, ['number' => (string) $proposal->number]);
+        };
+
+        // Approved with a discount in percent and in euro.
+        $pasta = $this->draft('FIORENTINI', [$this->choice('BOLOGNA', 'PREMIUM', 'FILA_1', 60, ['PREMIUM' => 2])]);
+        $this->approve($pasta, $this->agent, [$pasta->id => new DiscountInput(DiscountType::Percent, '8')]);
+        $line('fiorentini', $pasta);
+
+        $bank = $this->draft('LAGUNARE', [$this->choice('ROMA', 'OFFICIAL', 'FILA_1', 30)]);
+        $this->approve($bank, $this->agent, [$bank->id => new DiscountInput(DiscountType::Amount, '5000.00')]);
+        $line('lagunare', $bank);
+
+        // Two variants approved, the client chose A: B "Non scelta", its commitments released.
+        $energyA = $this->draft('ENERGIA', [$this->choice('COMO', 'OFFICIAL_2', 'FILA_2', 60)]);
+        $energyB = $this->variant($energyA, [
+            $this->choice('COMO', 'OFFICIAL', 'FILA_2', 30),
+            $this->choice('BOLOGNA', 'OFFICIAL_2', 'FILA_2', 30),
+        ]);
+        $this->approve($energyA, $this->agent, []);
+        app(RecordClientChoice::class)->handle($this->group($energyA), $energyA->id, $this->admin);
+        $this->report[] = Text::get('demo.console.extra.energia', ['number' => (string) $energyA->number, 'other' => (string) $energyB->number]);
+
+        // Ice cream: a draft of agente1.
+        $line('riva', $this->draft('RIVA', [$this->choice('COMO', null, 'FILA_1', 30, ['PREMIUM' => 2])]));
+
+        // agente2: approved, in approval, rejected, cancelled.
+        $delta = $this->draft('DELTA', [$this->choice('LAZIO', 'OFFICIAL', 'FILA_2', 90)], null, $second);
+        $this->approve($delta, $second, []);
+        $line('delta', $delta);
+
+        $tyres = $this->draft('CORSA', [$this->choice('UDINESE', 'OFFICIAL', 'DOMINATION', 30)], null, $second);
+        app(SubmitGroup::class)->handle($this->group($tyres), $second);
+        $line('corsa', $tyres);
+
+        $hotel = $this->draft('BELVEDERE', [$this->choice('BOLOGNA', null, null, 0, ['BASE' => 4])], null, $second);
+        app(SubmitGroup::class)->handle($this->group($hotel), $second);
+        app(RejectGroup::class)->handle($this->group($hotel), Text::get('demo.extra.reject_reason'), $this->admin);
+        $line('belvedere', $hotel);
+
+        $fashion = $this->draft('LARIANA', [$this->choice('ROMA', 'OFFICIAL_2', 'FILA_1', 30)], null, $second);
+        $this->approve($fashion, $second, []);
+        app(CancelGroup::class)->handle($this->group($fashion), Text::get('demo.extra.cancel_reason'), $this->admin);
+        $line('lariana', $fashion);
+    }
+
+    /**
+     * Sends the group of the proposal for approval and approves it as the admin.
+     *
+     * @param  array<int, DiscountInput>  $discounts
+     */
+    private function approve(Proposal $proposal, User $agent, array $discounts): void
+    {
+        app(SubmitGroup::class)->handle($this->group($proposal), $agent);
+        app(ApproveGroup::class)->handle($this->group($proposal), $discounts, $this->admin);
     }
 
     /**
      * @param  list<DraftClubData>  $clubs
      */
-    private function draft(string $client, array $clubs, ?string $startsOn = null): Proposal
+    private function draft(string $client, array $clubs, ?string $startsOn = null, ?User $agent = null): Proposal
     {
-        $proposal = app(CreateDraft::class)->handle($this->agent, $this->clients[$client]);
+        $agent ??= $this->agent;
+        $proposal = app(CreateDraft::class)->handle($agent, $this->clients[$client]);
 
-        return $this->save($proposal, $clubs, $startsOn);
+        return $this->save($proposal, $clubs, $startsOn, $agent);
     }
 
     /**
@@ -626,7 +703,7 @@ final class DemoPreparer
     /**
      * @param  list<DraftClubData>  $clubs
      */
-    private function save(Proposal $proposal, array $clubs, ?string $startsOn): Proposal
+    private function save(Proposal $proposal, array $clubs, ?string $startsOn, ?User $agent = null): Proposal
     {
         $proposal->refresh();
 
@@ -636,7 +713,7 @@ final class DemoPreparer
             $startsOn ?? DemoData::SEASON_START,
             DemoData::SEASON_END,
             $clubs,
-        ), $proposal->lock_version, $this->agent);
+        ), $proposal->lock_version, $agent ?? $this->agent);
 
         return $proposal->refresh();
     }

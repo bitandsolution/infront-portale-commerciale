@@ -218,3 +218,27 @@ it('D-400: demo:prepare refuses a portal with data or without an admin', functio
     [$code, $output] = demoRun();
     expect($code)->toBe(1)->and($output)->toContain('users:create-admin');
 });
+
+it('Demo 14/12: demo:prepare --estesa adds clients and groups of both agents in every state', function () {
+    expect(Artisan::call('demo:prepare', ['--estesa' => true]))->toBe(0);
+
+    $status = fn (string $name) => Proposal::query()
+        ->whereHas('client', fn ($query) => $query->where('company_name', $name))
+        ->orderBy('variant_letter')
+        ->pluck('status')
+        ->all();
+    $second = User::query()->where('email', 'agente2@example.test')->firstOrFail();
+
+    expect(Client::query()->count())->toBe(12)
+        ->and(Client::query()->where('owner_id', $second->id)->count())->toBe(4)
+        ->and(Proposal::query()->count())->toBe(15)
+        ->and($status('Pasta Fiorentini S.p.A.'))->toBe([ProposalStatus::Approved])
+        ->and($status('Banca Lagunare S.p.A.'))->toBe([ProposalStatus::Approved])
+        ->and($status('Energia Verde Italia S.r.l.'))->toBe([ProposalStatus::Approved, ProposalStatus::NotChosen])
+        ->and($status('Gelaterie Riva S.r.l.'))->toBe([ProposalStatus::Draft])
+        ->and($status('Autolinee Delta S.p.A.'))->toBe([ProposalStatus::Approved])
+        ->and($status('Pneumatici Corsa S.p.A.'))->toBe([ProposalStatus::Submitted])
+        ->and($status('Hotel Belvedere S.r.l.'))->toBe([ProposalStatus::Rejected])
+        ->and($status('Moda Lariana S.r.l.'))->toBe([ProposalStatus::Cancelled])
+        ->and(Proposal::query()->where('agent_id', $second->id)->count())->toBe(4);
+});

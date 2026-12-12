@@ -408,6 +408,7 @@ Da creare con la PR `PR-00`; aggiorna questa sezione se cambiano.
 ./vendor/bin/sail artisan files:try     # prova dei controlli sui file (solo sviluppo, PR-06)
 ./vendor/bin/sail artisan documents:try # prova della pipeline PDF: deck di 40 slide, tempi, peso, PDF scaricabile da admin (solo sviluppo, S1-02; --samples con DOCUMENT_SAMPLES_PATH)
 ./vendor/bin/sail artisan demo:prepare  # dati della demo del 4/12/2026 dopo migrate:fresh --seed e users:create-admin (solo sviluppo, DM-08; materiale da DEMO_ASSETS_PATH)
+./vendor/bin/sail artisan demo:reset    # demo del 14/12/2026: ripulisce il database tenendo gli utenti (password e 2FA) e lancia demo:prepare --estesa (solo sviluppo)
 ./vendor/bin/sail artisan health:check  # salute interna con i dettagli di ogni controllo (PR-09; /health risponde solo ok/fail)
 ./vendor/bin/sail artisan schedule:run  # lavori pianificati dovuti e segnale dello scheduler (sulla VM non gira da solo)
 ```

@@ -154,6 +154,22 @@ final class DemoData
     ];
 
     /**
+     * More fictitious clients for the extended demo (demo:prepare --estesa, demo:reset of the demo of
+     * 14/12/2026): same shape as CLIENTS. They fill the dashboards and the reports.
+     *
+     * @var list<array{string, string, string, string, bool, array{int, int, int}, array{int, int, int}}>
+     */
+    public const EXTRA_CLIENTS = [
+        ['FIORENTINI', 'Pasta Fiorentini S.p.A.', 'ALIMENTARI', self::AGENT_EMAIL, true, [200, 30, 45], [255, 255, 255]],
+        ['LAGUNARE', 'Banca Lagunare S.p.A.', 'FINANZA_ASSICURAZIONI', self::AGENT_EMAIL, false, [0, 90, 70], [0, 90, 70]],
+        ['ENERGIA', 'Energia Verde Italia S.r.l.', 'INDUSTRIA_EDILIZIA_ATTIVITA', self::AGENT_EMAIL, true, [70, 160, 60], [255, 255, 255]],
+        ['RIVA', 'Gelaterie Riva S.r.l.', 'ALIMENTARI', self::AGENT_EMAIL, false, [230, 90, 140], [230, 90, 140]],
+        ['CORSA', 'Pneumatici Corsa S.p.A.', 'MOTO_VEICOLI', self::SECOND_AGENT_EMAIL, true, [20, 20, 20], [240, 60, 30]],
+        ['BELVEDERE', 'Hotel Belvedere S.r.l.', 'TURISMO_VIAGGI', self::SECOND_AGENT_EMAIL, false, [20, 60, 120], [20, 60, 120]],
+        ['LARIANA', 'Moda Lariana S.r.l.', 'ABBIGLIAMENTO', self::SECOND_AGENT_EMAIL, true, [60, 40, 90], [240, 220, 180]],
+    ];
+
+    /**
      * Photos of the LED simulation (D-398, D-423): file of the campi/ folder by club (null = generic
      * Infront) and kind of photo; the generic Infront photos for every club without its own.
      *

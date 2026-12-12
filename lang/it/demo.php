@@ -38,10 +38,35 @@ return [
         'group_submitted' => 'Proposte :number…:last (Birra Aurora): varianti A, B e C in approvazione',
         'group_dates' => 'Proposte :number e :january_number (Vela Assicurazioni), bozza: Roma da inizio stagione € :season, da gennaio € :january',
         'group_approved' => 'Proposta :number (Caffè Monteverde, Udinese): approvata con sconto del 10%, documento in coda',
+        'clients_extended' => ':clients clienti fittizi (8 di agente1, 4 di agente2)',
+        'extra' => [
+            'fiorentini' => 'Proposta :number (Pasta Fiorentini, Bologna): approvata con sconto dell\'8%',
+            'lagunare' => 'Proposta :number (Banca Lagunare, Roma): approvata con sconto di € 5.000,00',
+            'energia' => 'Proposte :number e :other (Energia Verde Italia, Como e Bologna): approvate, il cliente ha scelto la A',
+            'riva' => 'Proposta :number (Gelaterie Riva, Como): bozza',
+            'delta' => 'Proposta :number (Autolinee Delta, Lazio, agente2): approvata',
+            'corsa' => 'Proposta :number (Pneumatici Corsa, Udinese, agente2): in approvazione',
+            'belvedere' => 'Proposta :number (Hotel Belvedere, Bologna, agente2): rifiutata',
+            'lariana' => 'Proposta :number (Moda Lariana, Roma, agente2): approvata e poi annullata',
+        ],
+        'reset' => [
+            'only_local' => 'Il comando demo:reset si usa solo in sviluppo (APP_ENV=local)',
+            'confirm' => 'Cancello tutti i dati del portale (proposte, clienti, anagrafiche, libreria, documenti, audit) e tengo solo gli utenti con le loro password e la 2FA. Procedo?',
+            'cancelled' => 'Nessuna modifica',
+            'no_users' => 'Nessun utente da tenere: usa "sail artisan migrate:fresh --seed" e "sail artisan users:create-admin"',
+            'saved' => 'Utenti tenuti: :users',
+            'fresh' => 'Database ricreato da zero (migrate:fresh --seed)…',
+            'restored' => 'Utenti ripristinati con password e 2FA: :users',
+        ],
         'done' => 'Dati della demo pronti. Il documento della proposta approvata si genera solo con il worker delle code avviato ("sail artisan horizon")',
     ],
 
     'contact' => 'Referente di prova',
+
+    'extra' => [
+        'reject_reason' => 'Budget del cliente da rivedere: riproporre con meno posti',
+        'cancel_reason' => 'Il cliente ha rinunciato alla sponsorizzazione per la stagione',
+    ],
     'kpi_source' => 'Dati fittizi della demo',
     'kpi_period' => 'Stagione 2026-27',
 

@@ -15,7 +15,7 @@ use Illuminate\Console\Command;
  */
 class DemoPrepareCommand extends Command
 {
-    protected $signature = 'demo:prepare';
+    protected $signature = 'demo:prepare {--estesa : Aggiunge clienti e proposte in tutti gli stati, per dashboard e report (demo del 14/12/2026)}';
 
     protected $description = 'Prepara i dati della demo (solo sviluppo, docs/dev/prova-generale-demo.md)';
 
@@ -28,7 +28,7 @@ class DemoPrepareCommand extends Command
         }
 
         $assets = DemoAssets::fromConfig();
-        $preparer = new DemoPreparer($assets);
+        $preparer = new DemoPreparer($assets, (bool) $this->option('estesa'));
 
         if (($refusal = $preparer->check()) !== null) {
             $this->error($refusal);
