@@ -302,8 +302,9 @@ it('layout §4.4: the texts sit on the bands, the sentence wraps in its box and 
         ->and($byText['152 SPOT']['top'])->toBe(830)
         ->and($byText['Proposta B'])->toMatchArray(['top' => CampaignKpisLayout::TITLE_TOP, 'color' => '#000000']);
 
-    // The sentence: at most 3 lines of 600 px in the box [1250,740 600×130], black.
-    $sentence = array_values(array_filter($view['texts'], fn (array $text): bool => $text['left'] === 1250 && $text['top'] >= 740));
+    // The sentence: at most 3 lines in the box SENTENCE_BOX, black.
+    [$boxLeft, $boxTop] = CampaignKpisLayout::SENTENCE_BOX;
+    $sentence = array_values(array_filter($view['texts'], fn (array $text): bool => $text['left'] === $boxLeft && $text['top'] >= $boxTop));
     expect(count($sentence))->toBeGreaterThanOrEqual(2)->toBeLessThanOrEqual(3)
         ->and($sentence[0]['color'])->toBe('#000000')
         ->and(implode(' ', array_column($sentence, 'text')))->toBe('38 partite casalinghe di campionato, di cui 10 top match*');

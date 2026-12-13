@@ -44,7 +44,7 @@ final class CampaignKpisLayout
     public const TEXT_COLOR = '#FFFFFF';
 
     /** Box of the sentence of the matches [left, top, width, height]. */
-    public const SENTENCE_BOX = [1250, 740, 600, 130];
+    public const SENTENCE_BOX = [1410, 720, 480, 170];
 
     public const SENTENCE_SIZE = 33.3;
 
@@ -53,7 +53,7 @@ final class CampaignKpisLayout
     public const SENTENCE_LINE_HEIGHT = 1.2;
 
     /** Title of the variant ("Proposta A") above the sentence, when the document has two or more. */
-    public const TITLE_TOP = 670;
+    public const TITLE_TOP = 655;
 
     public const TITLE_SIZE = 32.0;
 
