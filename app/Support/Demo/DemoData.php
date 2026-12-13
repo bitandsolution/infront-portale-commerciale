@@ -177,6 +177,7 @@ final class DemoData
      */
     public const FIELD_PHOTOS = [
         'INFRONT' => ['row_1' => 'INFRONT_FILA1', 'row_2' => 'INFRONT_FILA2', 'both_rows' => 'INFRONT_JUMBO_DOMINATION'],
+        'LAZIO' => ['row_1' => 'LAZIO_FILA1', 'row_2' => 'LAZIO_FILA2', 'both_rows' => 'LAZIO_JUMBO_DOMINATION'],
         'UDINESE' => ['row_1' => 'UDINESE_FILA1', 'row_2' => 'UDINESE_FILA2', 'both_rows' => 'UDINESE_JUMBO_DOMINATION'],
     ];
 
@@ -189,6 +190,7 @@ final class DemoData
      */
     public const FIELD_AREAS = [
         'INFRONT' => ['upper' => [180, 218], 'lower' => [224, 262]],
+        'LAZIO' => ['upper' => [180, 218], 'lower' => [224, 262]],
         'UDINESE' => ['upper' => [61, 98], 'lower' => [101, 139]],
     ];
 
