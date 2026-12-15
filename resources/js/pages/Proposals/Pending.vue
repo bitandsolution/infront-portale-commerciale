@@ -4,6 +4,7 @@ import { CheckCircle2, ClipboardCheck, Lock, TriangleAlert } from '@lucide/vue';
 import { computed } from 'vue';
 import { buttonClasses } from '@/components/buttons';
 import EmptyState from '@/components/states/EmptyState.vue';
+import SpecialRequestBadge from '@/components/proposals/SpecialRequestBadge.vue';
 import { useTrans } from '@/composables/useTrans';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { LayoutData, ProposalPendingGroup } from '@/types';
@@ -124,6 +125,10 @@ const count = computed(() => (props.groups.length === 1 ? t('proposals.pending.c
                             </td>
                             <td class="px-4 py-3 font-medium">
                                 {{ group.client }}
+                                <SpecialRequestBadge
+                                    v-if="group.specialRequest"
+                                    class="mt-1"
+                                />
                             </td>
                             <td class="px-4 py-3">
                                 {{ group.agent }}
@@ -209,6 +214,7 @@ const count = computed(() => (props.groups.length === 1 ? t('proposals.pending.c
                                     class="text-[13px] text-muted"
                                 >{{ t('proposals.pending.variants', { count: String(group.variants) }) }}</span>
                                 <span class="truncate font-medium">{{ group.client }}</span>
+                                <SpecialRequestBadge v-if="group.specialRequest" />
                             </div>
                             <p class="mt-1 text-sm text-muted">
                                 {{ group.agent }} · {{ group.submittedAt }}

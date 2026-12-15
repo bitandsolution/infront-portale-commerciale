@@ -8,6 +8,7 @@ use App\Domain\Proposals\Actions\DeleteDraft;
 use App\Domain\Proposals\Actions\SaveDraft;
 use App\Domain\Proposals\Data\DraftEvaluation;
 use App\Domain\Proposals\Data\DraftPriceChanges;
+use App\Domain\Proposals\Data\SpecialRequestData;
 use App\Domain\Proposals\Services\DraftEvaluator;
 use App\Domain\Proposals\Services\DraftRepricing;
 use App\Domain\Proposals\Services\ProposalPeriod;
@@ -199,6 +200,7 @@ class ProposalController extends Controller
             // ProposalCopyController: like "reopened", they stay while the agent works.
             'copied' => fn (): mixed => session('proposal_copied'),
             'duplicated' => fn (): mixed => session('proposal_duplicated'),
+            'dictated' => fn (): mixed => session('proposal_dictated'),
             // Selectable clubs of the season of the draft with their options (step 3 and 4).
             // Slides of the document of the group (step 6, DM-05): reloaded with the draft, because a
             // change of the clubs changes the slides whose conditions hold.
@@ -213,6 +215,16 @@ class ProposalController extends Controller
             'createUrl' => route('proposals.store'),
             'newClientUrl' => route('proposals.clients.store'),
             'mineUrl' => PortalPages::url('proposals_mine'),
+            // F10-01 (D-531): dictation on "Nuova proposta", when enabled.
+            'dictationPanel' => $proposal === null && config('dictation.enabled') === true ? [
+                'interpretUrl' => route('proposals.dictation.interpret'),
+                'applyUrl' => route('proposals.dictation.apply'),
+                'maxLength' => (int) config('dictation.max_length'),
+                'specialRequestMaxLength' => SpecialRequestData::MAX_LENGTH,
+                'aiConfigured' => is_string(config('dictation.api_key')) && config('dictation.api_key') !== '',
+                'texts' => trans('dictation.ui'),
+            ] : null,
+            'dictation' => fn (): mixed => $proposal === null ? session('dictation') : null,
         ]);
     }
 

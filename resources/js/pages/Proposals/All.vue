@@ -3,8 +3,10 @@ import { Link, router } from '@inertiajs/vue3';
 import { FileText } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { buttonClasses } from '@/components/buttons';
+import CheckboxField from '@/components/forms/CheckboxField.vue';
 import SelectField from '@/components/forms/SelectField.vue';
 import EmptyState from '@/components/states/EmptyState.vue';
+import SpecialRequestBadge from '@/components/proposals/SpecialRequestBadge.vue';
 import StatusPill from '@/components/StatusPill.vue';
 import { useTrans } from '@/composables/useTrans';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -12,13 +14,15 @@ import type { LayoutData, Option, ProposalGroupRow } from '@/types';
 
 /**
  * "Proposte › Tutte" (M07 F-01; DM-03b): every group of variants for admin and manager, the most
- * recently changed first, with the filter by status in the address (?stato=). Read only: the
+ * recently changed first, with the filter by status in the address (?stato=) and, from F10-02
+ * (D-534), the groups with a special request only (?speciale=1). Read only: the
  * decisions are taken in the detail of the group. Table from 1024 px, cards below.
  */
 const props = defineProps<{
     layout: LayoutData;
     groups: ProposalGroupRow[];
     status: string;
+    special: boolean;
     statuses: Option[];
     limit: number;
 }>();
@@ -26,9 +30,17 @@ const props = defineProps<{
 const { t } = useTrans();
 
 const statusFilter = ref(props.status);
+const specialFilter = ref(props.special);
 
-watch(statusFilter, (value) => {
-    router.get(window.location.pathname, value === '' ? {} : { stato: value }, { preserveScroll: true, preserveState: true, replace: true });
+watch([statusFilter, specialFilter], ([status, special]) => {
+    const query: Record<string, string> = {};
+    if (status !== '') {
+        query.stato = status;
+    }
+    if (special) {
+        query.speciale = '1';
+    }
+    router.get(window.location.pathname, query, { preserveScroll: true, preserveState: true, replace: true });
 });
 
 const count = computed(() => (props.groups.length === 1 ? t('proposals.all.count_one') : t('proposals.all.count', { count: String(props.groups.length) })));
@@ -46,12 +58,18 @@ const count = computed(() => (props.groups.length === 1 ? t('proposals.all.count
                         {{ t('proposals.all.intro') }}
                     </p>
                 </div>
-                <div class="w-64">
-                    <SelectField
-                        v-model="statusFilter"
-                        :label="t('proposals.all.filter')"
-                        :options="statuses"
+                <div class="flex flex-wrap items-end gap-4">
+                    <CheckboxField
+                        v-model="specialFilter"
+                        :label="t('proposals.special_request.filter')"
                     />
+                    <div class="w-64">
+                        <SelectField
+                            v-model="statusFilter"
+                            :label="t('proposals.all.filter')"
+                            :options="statuses"
+                        />
+                    </div>
                 </div>
             </div>
 
@@ -59,7 +77,7 @@ const count = computed(() => (props.groups.length === 1 ? t('proposals.all.count
                 <EmptyState
                     v-if="groups.length === 0"
                     :title="t('proposals.all.empty_title')"
-                    :message="status === '' ? t('proposals.all.empty_message') : t('proposals.all.empty_filtered')"
+                    :message="status === '' && !special ? t('proposals.all.empty_message') : t('proposals.all.empty_filtered')"
                 >
                     <template #icon>
                         <FileText
@@ -148,6 +166,10 @@ const count = computed(() => (props.groups.length === 1 ? t('proposals.all.count
                             <td class="px-4 py-3 font-medium">
                                 {{ group.client ?? '—' }}
                                 <span class="block text-[13px] font-normal text-muted">{{ group.season }}</span>
+                                <SpecialRequestBadge
+                                    v-if="group.specialRequest"
+                                    class="mt-1"
+                                />
                             </td>
                             <td class="px-4 py-3">
                                 {{ group.agent }}
@@ -208,6 +230,7 @@ const count = computed(() => (props.groups.length === 1 ? t('proposals.all.count
                                     :tone="group.statusTone"
                                 />
                                 <span class="truncate font-medium">{{ group.client ?? '—' }}</span>
+                                <SpecialRequestBadge v-if="group.specialRequest" />
                             </div>
                             <p class="mt-1 text-sm text-muted">
                                 {{ group.agent }} · {{ group.season }} · {{ group.updatedAt }}
