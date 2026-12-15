@@ -1169,7 +1169,7 @@ return [
     ],
 
     'settings' => [
-        'intro' => "Valori di sistema usati da configuratore, magazzino e audit. Le modifiche valgono da subito e restano registrate nell'audit.",
+        'intro' => "Valori di sistema usati da configuratore, magazzino, audit e notifiche. Le modifiche valgono da subito e restano registrate nell'audit.",
         'fixed' => 'Fisso',
         'default_value' => 'Valore predefinito',
         'range' => 'Valori ammessi: da :min a :max :unit.',

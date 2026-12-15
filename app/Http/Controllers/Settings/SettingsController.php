@@ -81,6 +81,9 @@ class SettingsController extends Controller
                 ? (AvailabilityMethod::tryFrom($value)?->label() ?? $value)
                 : $value.' '.$key->unit(),
             'unit' => $key->unit(),
+            // RN-01: number, yes/no switch or choice of a time (with its options).
+            'input' => $key->input(),
+            'options' => $key->input() === 'time' ? ($key->allowedStrings() ?? []) : [],
             'min' => $range !== null ? $range[0] : null,
             'max' => $range !== null ? $range[1] : null,
             'isDefault' => ! $settings->isStored($key),

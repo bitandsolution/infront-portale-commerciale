@@ -22,6 +22,14 @@ enum SettingKey: string
     case AuditIpRetentionDays = 'audit_ip_retention_days';
     case ProposalMaxVariants = 'proposal_max_variants';
 
+    // Daily digest of the proposals to admins and managers (D-541, D-542; RN-01)
+    case DailyDigestEnabled = 'daily_digest_enabled';
+    case DailyDigestTime = 'daily_digest_time';
+    case DailyDigestWeekends = 'daily_digest_weekends';
+
+    /** Minutes between two times of the daily digest (D-542): the scheduler checks every 15 minutes. */
+    public const DIGEST_TIME_STEP_MINUTES = 15;
+
     /** The audit events themselves last 5 years (RB-A2): keeping the IP longer is meaningless. */
     public const MAX_IP_RETENTION_DAYS = 1826;
 
@@ -37,6 +45,9 @@ enum SettingKey: string
             self::ForcedReasonMinLength => 10,                                // M04 §9
             self::AuditIpRetentionDays => self::configuredIpRetentionDays(),  // D-211, D-286
             self::ProposalMaxVariants => 5,                                   // D-396
+            self::DailyDigestEnabled => 0,                                    // D-541: off until the admin turns it on
+            self::DailyDigestTime => '08:30',                                 // D-542
+            self::DailyDigestWeekends => 0,                                   // D-542: Monday to Friday
         };
     }
 
@@ -49,7 +60,10 @@ enum SettingKey: string
             self::HospitalityMaxSeats,
             self::ForcedReasonMinLength,
             self::AuditIpRetentionDays,
-            self::ProposalMaxVariants => true,
+            self::ProposalMaxVariants,
+            self::DailyDigestEnabled,
+            self::DailyDigestTime,
+            self::DailyDigestWeekends => true,
         };
     }
 
@@ -69,6 +83,10 @@ enum SettingKey: string
             self::AuditIpRetentionDays => [1, self::MAX_IP_RETENTION_DAYS],
             // D-396: variants A…J of a group of proposals.
             self::ProposalMaxVariants => [1, 10],
+            // 0 = no, 1 = yes (SettingKey::input() "switch").
+            self::DailyDigestEnabled,
+            self::DailyDigestWeekends => [0, 1],
+            self::DailyDigestTime => null,
         };
     }
 
@@ -84,6 +102,7 @@ enum SettingKey: string
                 fn (AvailabilityMethod $method): string => $method->value,
                 AvailabilityMethod::cases(),
             ),
+            self::DailyDigestTime => self::digestTimes(),
             default => null,
         };
     }
@@ -104,7 +123,42 @@ enum SettingKey: string
      */
     public function group(): string
     {
-        return $this === self::AuditIpRetentionDays ? 'audit' : 'inventory';
+        return match ($this) {
+            self::AuditIpRetentionDays => 'audit',
+            self::DailyDigestEnabled,
+            self::DailyDigestTime,
+            self::DailyDigestWeekends => 'notifications',
+            default => 'inventory',
+        };
+    }
+
+    /**
+     * Field of the Settings page: a whole number, a yes/no switch (0 or 1) or the choice of a time.
+     */
+    public function input(): string
+    {
+        return match ($this) {
+            self::DailyDigestEnabled,
+            self::DailyDigestWeekends => 'switch',
+            self::DailyDigestTime => 'time',
+            default => 'number',
+        };
+    }
+
+    /**
+     * Times of the daily digest, "00:00" … "23:45" every 15 minutes (D-542).
+     *
+     * @return list<string>
+     */
+    public static function digestTimes(): array
+    {
+        $times = [];
+
+        for ($minutes = 0; $minutes < 24 * 60; $minutes += self::DIGEST_TIME_STEP_MINUTES) {
+            $times[] = sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+        }
+
+        return $times;
     }
 
     /**
@@ -140,6 +194,9 @@ enum SettingKey: string
             self::ForcedReasonMinLength => 'characters',
             self::AuditIpRetentionDays => 'days',
             self::ProposalMaxVariants => 'variants',
+            self::DailyDigestEnabled,
+            self::DailyDigestTime,
+            self::DailyDigestWeekends => null,
         };
 
         if ($unit === null) {

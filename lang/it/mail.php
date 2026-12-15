@@ -144,6 +144,50 @@ return [
         ],
     ],
 
+    // Daily digest of the proposals (App\Mail\DailyDigestMail; D-541…D-543, RN-01): no amount.
+    'digest' => [
+        'subject' => 'Riepilogo proposte del :date',
+        'subject_pending' => 'Riepilogo proposte del :date: :pending da approvare',
+        'intro' => 'ecco la situazione delle proposte del portale il :date alle :time.',
+        'sections' => [
+            'special_requests' => 'Richieste speciali da approvare (:count)',
+            'pending' => 'In approvazione (:count)',
+            'drafts' => 'Bozze nuove o modificate dall\'ultimo riepilogo (:count)',
+            'awaiting_choice' => 'Approvate, in attesa della scelta del cliente (:count)',
+            'failed_documents' => 'Documenti non riusciti (:count)',
+        ],
+        'columns' => [
+            'number' => 'Proposta',
+            'client' => 'Cliente',
+            'agent' => 'Agente',
+            'note' => 'Stato',
+        ],
+        'notes' => [
+            'pending' => 'Inviata il :date, :wait',
+            'special_request' => 'Inviata il :date, :wait. Leggi la richiesta nel dettaglio',
+            'draft_created' => 'Creata il :date',
+            'draft_changed' => 'Modificata il :date',
+            'awaiting_choice' => 'Approvata il :date',
+            'failed_document' => 'Non riuscito il :date',
+        ],
+        'wait' => [
+            'today' => 'oggi',
+            'one' => 'in attesa da 1 giorno',
+            'many' => 'in attesa da :days giorni',
+        ],
+        'more' => 'e altre :count: le trovi nel portale.',
+        'action' => 'Apri le proposte da approvare',
+        'note' => 'Ricevi questa e-mail perché il riepilogo giornaliero è attivo nelle Impostazioni del portale: al suo posto non arriva più un\'e-mail per ogni proposta inviata in approvazione.',
+        'command' => [
+            'not_due' => 'Riepilogo giornaliero non dovuto ora (spento, giorno escluso o ora non ancora raggiunta). Usa --force per inviarlo comunque.',
+            'no_recipients' => 'Nessun admin o gestore attivo a cui inviare il riepilogo.',
+            'sent' => ':name: riepilogo inviato (:sections).',
+            'dry_run' => ':name: riepilogo da inviare (:sections). Prova: nessuna e-mail inviata.',
+            'already_sent' => ':name: riepilogo di oggi già inviato.',
+            'empty' => ':name: nulla da segnalare, nessuna e-mail.',
+        ],
+    ],
+
     // Register of the e-mails (notification_logs, D-209).
     'types' => [
         'activation' => 'Attivazione',
@@ -161,6 +205,7 @@ return [
         'proposal_cancelled' => 'Proposta annullata (agente)',
         'proposal_document_ready' => 'Documento pronto (agente)',
         'proposal_document_failed' => 'Documento non generato (admin)',
+        'daily_digest' => 'Riepilogo giornaliero (admin e gestori)',
     ],
     'statuses' => [
         'queued' => 'In coda',

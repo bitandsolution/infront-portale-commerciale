@@ -21,6 +21,7 @@ return [
     'file' => 'Il campo :attribute deve essere un file.',
     'enum' => 'Il valore scelto per :attribute non è valido.',
     'exists' => 'Il valore scelto per :attribute non esiste.',
+    'in' => 'Il valore scelto per :attribute non è valido.',
     'integer' => 'Il campo :attribute deve essere un numero intero.',
     'max' => [
         'string' => 'Il campo :attribute non può superare :max caratteri.',

@@ -10,6 +10,7 @@ return [
     'groups' => [
         'inventory' => 'Magazzino e configuratore',
         'audit' => 'Audit',
+        'notifications' => 'Notifiche e-mail',
     ],
 
     'keys' => [
@@ -41,6 +42,21 @@ return [
         'proposal_max_variants' => [
             'label' => 'Massimo varianti per proposta',
             'help' => 'Varianti (A, B, C…) di una proposta presentate nello stesso documento, per lo stesso cliente e la stessa stagione.',
+            'fixed' => '',
+        ],
+        'daily_digest_enabled' => [
+            'label' => 'Riepilogo giornaliero delle proposte',
+            'help' => "Admin e gestori ricevono un'unica e-mail al giorno con le proposte da approvare, le bozze, quelle in attesa della scelta del cliente e i documenti non riusciti, al posto dell'e-mail per ogni proposta inviata in approvazione. Le e-mail agli agenti e gli avvisi urgenti restano immediati.",
+            'fixed' => '',
+        ],
+        'daily_digest_time' => [
+            'label' => 'Ora del riepilogo',
+            'help' => "Ora italiana. Se a quell'ora non c'è nulla da segnalare, l'e-mail non parte.",
+            'fixed' => '',
+        ],
+        'daily_digest_weekends' => [
+            'label' => 'Riepilogo anche il sabato e la domenica',
+            'help' => 'Spento, il riepilogo parte solo dal lunedì al venerdì.',
             'fixed' => '',
         ],
     ],

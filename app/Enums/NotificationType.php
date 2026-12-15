@@ -32,6 +32,9 @@ enum NotificationType: string
     case ProposalDocumentReady = 'proposal_document_ready';
     case ProposalDocumentFailed = 'proposal_document_failed';
 
+    // Daily digest of the proposals to admins and managers (D-541…D-543; RN-01)
+    case DailyDigest = 'daily_digest';
+
     public static function forAccessLink(AccessLinkType $type): self
     {
         return match ($type) {

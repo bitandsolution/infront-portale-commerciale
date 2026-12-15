@@ -2,15 +2,18 @@
 import { useForm } from '@inertiajs/vue3';
 import { Lock } from '@lucide/vue';
 import { buttonClasses } from '@/components/buttons';
+import CheckboxField from '@/components/forms/CheckboxField.vue';
+import SelectField from '@/components/forms/SelectField.vue';
 import TextField from '@/components/forms/TextField.vue';
 import { useTrans } from '@/composables/useTrans';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { LayoutData } from '@/types';
 
 /**
- * Settings page (PR-07; D-191, D-286): admin only. The editable values are whole numbers in a
- * single form, validated again by the server; the fixed ones are read-only, with the reason.
- * Labels, descriptions, units and allowed ranges come from the server (SettingKey).
+ * Settings page (PR-07; D-191, D-286): admin only. The editable values are in a single form,
+ * validated again by the server: whole numbers, yes/no switches (0 or 1) and the choice of a time
+ * (daily digest, D-541, D-542; RN-01); the fixed ones are read-only, with the reason. Labels,
+ * descriptions, units, allowed ranges and times come from the server (SettingKey).
  */
 interface SettingItem {
     key: string;
@@ -25,6 +28,8 @@ interface SettingItem {
     max: number | null;
     isDefault: boolean;
     lastChange: string | null;
+    input: 'number' | 'switch' | 'time';
+    options: string[];
 }
 
 interface SettingGroup {
@@ -84,7 +89,32 @@ function save(): void {
                     :key="item.key"
                     class="flex flex-col gap-2 border-b border-line px-5 py-4 last:border-b-0 md:px-6"
                 >
-                    <template v-if="item.editable">
+                    <template v-if="item.editable && item.input === 'switch'">
+                        <CheckboxField
+                            :model-value="form[item.key] === '1'"
+                            :label="item.label"
+                            :help="item.help"
+                            :error="form.errors[item.key]"
+                            @update:model-value="(checked: boolean) => (form[item.key] = checked ? '1' : '0')"
+                        />
+                    </template>
+
+                    <template v-else-if="item.editable && item.input === 'time'">
+                        <div class="sm:max-w-[calc(50%-0.5rem)]">
+                            <SelectField
+                                :model-value="form[item.key] ?? ''"
+                                :label="item.label"
+                                :options="item.options.map((time) => ({ value: time, label: time }))"
+                                :error="form.errors[item.key]"
+                                @update:model-value="(value: string) => (form[item.key] = value)"
+                            />
+                        </div>
+                        <p class="text-[13px] leading-snug text-muted">
+                            {{ item.help }}
+                        </p>
+                    </template>
+
+                    <template v-else-if="item.editable">
                         <div class="sm:max-w-[calc(50%-0.5rem)]">
                             <TextField
                                 :model-value="form[item.key] ?? ''"
