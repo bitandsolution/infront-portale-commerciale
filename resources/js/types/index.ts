@@ -592,6 +592,15 @@ export interface ProposalCopied {
 }
 
 /** A draft just made by "Duplica proposta" (ProposalsPresenter::duplicated, F4-05). */
+/** F10-03 (D-535): the fixed box of a draft just created by the dictation. */
+export interface ProposalDictatedNotice {
+    title: string;
+    help: string;
+    mineLabel: string;
+    mineUrl: string;
+    warning: string | null;
+}
+
 export interface ProposalDuplicatedNotice {
     title: string;
     prices: ProposalRepricing | null;

@@ -200,6 +200,7 @@ class ProposalController extends Controller
             // ProposalCopyController: like "reopened", they stay while the agent works.
             'copied' => fn (): mixed => session('proposal_copied'),
             'duplicated' => fn (): mixed => session('proposal_duplicated'),
+            'dictated' => fn (): mixed => session('proposal_dictated'),
             // Selectable clubs of the season of the draft with their options (step 3 and 4).
             // Slides of the document of the group (step 6, DM-05): reloaded with the draft, because a
             // change of the clubs changes the slides whose conditions hold.
