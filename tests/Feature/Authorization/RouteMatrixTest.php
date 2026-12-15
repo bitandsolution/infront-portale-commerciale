@@ -179,6 +179,8 @@ function routeMatrix(): array
         // toast (the group is a draft) or with the errors of the empty body. The preview is for who
         // sees the group.
         'proposals.groups.custom-slides.store' => ['method' => 'POST', 'expected' => $backOfficeForm],
+        // F10-02 (D-534): on a group in draft without a special request, back with the toast
+        'proposals.groups.custom-slides.special-request' => ['method' => 'POST', 'expected' => $backOfficeForm],
         'proposals.groups.custom-slides.update' => ['method' => 'PUT', 'expected' => $backOfficeForm],
         'proposals.groups.custom-slides.destroy' => ['method' => 'DELETE', 'expected' => $backOfficeForm],
         'proposals.groups.custom-slides.image' => ['method' => 'POST', 'expected' => $backOfficeForm],
@@ -450,7 +452,7 @@ function matrixParameters(string $route): array
         in_array($route, ['proposals.edit', 'proposals.update', 'proposals.clients.update', 'proposals.destroy', 'proposals.copy-clubs', 'proposals.duplicate', 'proposals.variants.store', 'proposals.review.edit', 'proposals.review.update', 'proposals.review.copy-clubs', 'proposals.revision.start', 'proposals.revision.edit', 'proposals.revision.update', 'proposals.revision.copy-clubs', 'proposals.revision.save', 'proposals.revision.discard'], true) => [
             'proposal' => Proposal::factory()->withWorkingVersion()->create()->id,
         ],
-        str_starts_with($route, 'proposals.groups.custom-slides.') && $route !== 'proposals.groups.custom-slides.store' => (function (): array {
+        str_starts_with($route, 'proposals.groups.custom-slides.') && ! in_array($route, ['proposals.groups.custom-slides.store', 'proposals.groups.custom-slides.special-request'], true) => (function (): array {
             (new ContentSystemDataSeeder)->run();
             $group = (int) Proposal::factory()->withWorkingVersion()->create()->proposal_group_id;
 
@@ -463,7 +465,7 @@ function matrixParameters(string $route): array
                 'blocks' => [],
             ])->id];
         })(),
-        $route === 'proposals.groups.custom-slides.store' => (function (): array {
+        in_array($route, ['proposals.groups.custom-slides.store', 'proposals.groups.custom-slides.special-request'], true) => (function (): array {
             (new ContentSystemDataSeeder)->run();
 
             return ['group' => Proposal::factory()->withWorkingVersion()->create()->proposal_group_id];

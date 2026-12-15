@@ -4,6 +4,7 @@ namespace App\Http\Requests\Proposals;
 
 use App\Domain\Proposals\Data\DraftClubData;
 use App\Domain\Proposals\Data\DraftData;
+use App\Domain\Proposals\Data\SpecialRequestData;
 use App\Models\Proposal;
 use App\Models\User;
 use App\Support\Text;
@@ -45,6 +46,10 @@ class SaveDraftRequest extends FormRequest
             'clubs.*.seats' => ['nullable', 'array'],
             'clubs.*.seats.*.variant_id' => ['required', 'integer'],
             'clubs.*.seats.*.seats' => ['required', 'integer', 'min:0', 'max:99'],
+            // F10-02 (D-532): tick and text of the special request, optional.
+            'special_request' => ['sometimes', 'array'],
+            'special_request.requested' => ['required_with:special_request', 'boolean'],
+            'special_request.text' => ['nullable', 'string', 'max:'.SpecialRequestData::MAX_LENGTH],
         ];
     }
 
@@ -64,6 +69,10 @@ class SaveDraftRequest extends FormRequest
             startsOn: $this->filled('starts_on') ? $this->string('starts_on')->toString() : null,
             endsOn: $this->filled('ends_on') ? $this->string('ends_on')->toString() : null,
             clubs: $this->exists('clubs') ? $this->clubs() : null,
+            specialRequest: $this->exists('special_request') ? new SpecialRequestData(
+                requested: $this->boolean('special_request.requested'),
+                text: trim($this->string('special_request.text')->toString()),
+            ) : null,
         );
     }
 

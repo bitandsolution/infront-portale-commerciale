@@ -389,6 +389,10 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
             Route::post('proposte/gruppi/{group}/slide-personalizzate', [ProposalCustomSlideController::class, 'store'])
                 ->whereNumber('group')
                 ->name('proposals.groups.custom-slides.store');
+            // F10-02 (D-534): the custom slide filled with the special request of the agent.
+            Route::post('proposte/gruppi/{group}/slide-personalizzate/richiesta-speciale', [ProposalCustomSlideController::class, 'fromSpecialRequest'])
+                ->whereNumber('group')
+                ->name('proposals.groups.custom-slides.special-request');
             Route::put('proposte/gruppi/{group}/slide-personalizzate/{customSlide}', [ProposalCustomSlideController::class, 'update'])
                 ->whereNumber(['group', 'customSlide'])
                 ->middleware('throttle:60,1,custom-slides')

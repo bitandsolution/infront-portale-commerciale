@@ -5,6 +5,7 @@ namespace App\Domain\Proposals\Dictation;
 use App\Domain\Proposals\Actions\CreateDraft;
 use App\Domain\Proposals\Actions\SaveDraft;
 use App\Domain\Proposals\Data\DraftData;
+use App\Domain\Proposals\Data\SpecialRequestData;
 use App\Domain\Proposals\Exceptions\ProposalsActionNotAllowed;
 use App\Models\Client;
 use App\Models\Proposal;
@@ -27,7 +28,7 @@ final class ApplyDictation
     /**
      * @return array{proposal: Proposal, clubsSaved: bool}
      */
-    public function handle(User $agent, DictationResult $result): array
+    public function handle(User $agent, DictationResult $result, ?SpecialRequestData $specialRequest = null): array
     {
         $client = $result->clientId !== null ? Client::query()->find($result->clientId) : null;
 
@@ -36,7 +37,7 @@ final class ApplyDictation
         }
 
         $proposal = $this->createDraft->handle($agent, $client);
-        $data = $result->draftData();
+        $data = $result->draftData($specialRequest);
 
         try {
             $this->saveDraft->handle($proposal, $data, $proposal->refresh()->lock_version, $agent);
@@ -47,6 +48,7 @@ final class ApplyDictation
                 seasonId: $data->seasonId,
                 startsOn: $data->startsOn,
                 endsOn: $data->endsOn,
+                specialRequest: $specialRequest,
             ), $proposal->lock_version, $agent);
             $clubsSaved = false;
         }

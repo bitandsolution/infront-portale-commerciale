@@ -193,3 +193,16 @@ it('D-531: interprets and creates the draft through the routes of the portal', f
     $response->assertRedirect(route('proposals.edit', ['proposal' => $proposal, 'passo' => 4]));
     expect($proposal->client_id)->toBe($this->client->id);
 });
+
+it('D-532: the draft created from the dictation keeps the special request of the agent', function () {
+    config(['dictation.enabled' => true]);
+    $this->actingAs($this->agent);
+
+    $this->from(route('pages.proposals_new'))
+        ->post(route('proposals.dictation.interpret'), ['text' => 'Birra Aurora, Udinese, pacchetto Premium']);
+    $this->post(route('proposals.dictation.apply'), ['special_request' => ['requested' => true, 'text' => ' Evento con i giocatori a fine stagione ']]);
+
+    $proposal = Proposal::query()->where('agent_id', $this->agent->id)->sole();
+
+    expect($proposal->group?->specialRequest())->toBe('Evento con i giocatori a fine stagione');
+});

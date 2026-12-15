@@ -173,6 +173,16 @@ final class SaveDraft
             $client = $this->client($locked, $data->clientId);
             $season = $this->season($locked, $data->seasonId);
             $group = $this->group($locked, $client, $season);
+            // F10-02 (D-532): the special request of the group, written by the agent only (in review it
+            // is read-only for whoever approves).
+            $requestGroup = ! $review && $data->specialRequest !== null && $locked->proposal_group_id !== null
+                ? ($group ?? ProposalGroup::query()->whereKey($locked->proposal_group_id)->lockForUpdate()->first())
+                : null;
+
+            if ($requestGroup !== null) {
+                $before['has_special_request'] = $requestGroup->has_special_request;
+                $before['special_request'] = $requestGroup->special_request;
+            }
             $startsOn = $season !== null ? $data->startsOn : null;
             $endsOn = $season !== null ? $data->endsOn : null;
 
@@ -213,6 +223,13 @@ final class SaveDraft
             $after['list_total'] = $evaluation->listTotal;
             $after = [...$after, ...ProposalsAuditValues::campaign($version)];
 
+            $special = $requestGroup !== null ? $data->specialRequest : null;
+
+            if ($special !== null) {
+                $after['has_special_request'] = $special->requested;
+                $after['special_request'] = $special->text !== '' ? $special->text : null;
+            }
+
             [$old, $new] = AuditLog::changes($before, $after);
 
             if ($new === []) {
@@ -224,6 +241,13 @@ final class SaveDraft
             $locked->lock_version = $locked->lock_version + 1;
             $locked->save();
             $group?->update(['client_id' => $client->id, 'season_id' => $season?->id]);
+
+            if ($special !== null) {
+                $requestGroup->update([
+                    'has_special_request' => $special->requested,
+                    'special_request' => $special->text !== '' ? $special->text : null,
+                ]);
+            }
 
             $this->audit->record(AuditAction::ProposalDraftUpdated, $actor, AuditSubject::proposal($locked), $old, $new);
 
