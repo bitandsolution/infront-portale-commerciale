@@ -6,9 +6,9 @@ use App\Enums\SettingKey;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Settings page (PR-07): one whole number per editable key, inside its allowed range
- * (SettingKey::range). The fixed keys are not part of the form and are never validated, so a
- * value sent for them does not reach the Action.
+ * Settings page (PR-07): one value per editable key, inside its allowed range (SettingKey::range),
+ * or one of its allowed strings (the time of the daily digest, D-542; RN-01). The fixed keys are
+ * not part of the form and are never validated, so a value sent for them does not reach the Action.
  */
 class UpdateSettingsRequest extends FormRequest
 {
@@ -20,8 +20,11 @@ class UpdateSettingsRequest extends FormRequest
         $rules = [];
 
         foreach (SettingKey::editable() as $key) {
-            [$min, $max] = $key->range() ?? [0, 0];
-            $rules[$key->value] = ['required', 'integer', 'between:'.$min.','.$max];
+            $range = $key->range();
+
+            $rules[$key->value] = $range !== null
+                ? ['required', 'integer', 'between:'.$range[0].','.$range[1]]
+                : ['required', 'string', 'in:'.implode(',', $key->allowedStrings() ?? [])];
         }
 
         return $rules;
@@ -42,16 +45,18 @@ class UpdateSettingsRequest extends FormRequest
     }
 
     /**
-     * New values by key, as integers.
+     * New values by key: integers, or the string of the keys without a range.
      *
-     * @return array<string, int>
+     * @return array<string, int|string>
      */
     public function values(): array
     {
         $values = [];
 
         foreach (SettingKey::editable() as $key) {
-            $values[$key->value] = $this->integer($key->value);
+            $values[$key->value] = $key->range() !== null
+                ? $this->integer($key->value)
+                : $this->string($key->value)->toString();
         }
 
         return $values;

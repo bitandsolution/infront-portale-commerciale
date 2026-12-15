@@ -3,6 +3,7 @@
 namespace App\Domain\Proposals\Services;
 
 use App\Domain\Notifications\Services\Notifications;
+use App\Domain\Settings\Services\Settings;
 use App\Enums\DocumentNotification;
 use App\Enums\NotificationType;
 use App\Enums\ProposalStatus;
@@ -25,20 +26,28 @@ use Illuminate\Support\Str;
  * - One e-mail per group, about its variant A (notification_logs.proposal_id), with number, client,
  *   season, the letters of the variants concerned, the author of the decision and its reason; never an
  *   amount (D-478). The link opens the detail of the group: the PDF is downloaded after the login.
- * - Sending for approval: to the active and activated admins and managers, never to its author (D-475).
+ * - Sending for approval: to the active and activated admins and managers, never to its author (D-475);
+ *   nothing when the daily digest is on (D-541): the group is in the next digest.
  * - Outcomes: to the agent of the group, only if active and activated (D-475).
  * - Approval and new version wait for the document (D-221, D-474): documentReady() and documentFailed()
  *   are called by DocumentGenerator with the pending e-mail of the document.
  */
 final class ProposalNotifications
 {
-    public function __construct(private readonly Notifications $notifications) {}
+    public function __construct(
+        private readonly Notifications $notifications,
+        private readonly Settings $settings,
+    ) {}
 
     /**
      * "Invia in approvazione" of a group, also after a rejection ($again).
      */
     public function submitted(ProposalGroup $group, User $agent, bool $again): void
     {
+        if ($this->settings->dailyDigestEnabled()) {
+            return;
+        }
+
         $variants = $this->variants($group);
         $number = $this->number($variants);
         $key = $again ? 'again' : '';

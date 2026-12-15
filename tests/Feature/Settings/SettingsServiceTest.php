@@ -103,7 +103,7 @@ it('is the same instance within a request (scoped binding)', function () {
 
 it('D-191: every key has its allowed range, its label and the right editability', function () {
     expect(array_map(fn (SettingKey $key): string => $key->value, SettingKey::editable()))
-        ->toBe(['hospitality_max_seats', 'forced_reason_min_length', 'audit_ip_retention_days', 'proposal_max_variants']);
+        ->toBe(['hospitality_max_seats', 'forced_reason_min_length', 'audit_ip_retention_days', 'proposal_max_variants', 'daily_digest_enabled', 'daily_digest_time', 'daily_digest_weekends']);
 
     $ranges = [];
     foreach (SettingKey::cases() as $key) {
@@ -120,6 +120,9 @@ it('D-191: every key has its allowed range, its label and the right editability'
         'forced_reason_min_length' => [1, 200],
         'audit_ip_retention_days' => [1, 1826],
         'proposal_max_variants' => [1, 10],
+        'daily_digest_enabled' => [0, 1],
+        'daily_digest_time' => null,
+        'daily_digest_weekends' => [0, 1],
     ]);
 
     expect(SettingKey::HospitalityMaxSeats->accepts(6))->toBeTrue()
@@ -131,5 +134,14 @@ it('D-191: every key has its allowed range, its label and the right editability'
         ->and(SettingKey::AuditIpRetentionDays->accepts(1827))->toBeFalse()
         ->and(SettingKey::LedStepSeconds->accepts(60))->toBeFalse()
         ->and(SettingKey::AvailabilityMethod->accepts('seasonal'))->toBeTrue()
-        ->and(SettingKey::AvailabilityMethod->accepts('monthly'))->toBeFalse();
+        ->and(SettingKey::AvailabilityMethod->accepts('monthly'))->toBeFalse()
+        // RN-01 (D-542): times every 15 minutes, yes/no as 0 or 1.
+        ->and(SettingKey::digestTimes())->toHaveCount(96)
+        ->and(SettingKey::DailyDigestTime->accepts('08:30'))->toBeTrue()
+        ->and(SettingKey::DailyDigestTime->accepts('23:45'))->toBeTrue()
+        ->and(SettingKey::DailyDigestTime->accepts('08:20'))->toBeFalse()
+        ->and(SettingKey::DailyDigestTime->accepts('24:00'))->toBeFalse()
+        ->and(SettingKey::DailyDigestEnabled->accepts(1))->toBeTrue()
+        ->and(SettingKey::DailyDigestEnabled->accepts(2))->toBeFalse()
+        ->and(SettingKey::DailyDigestWeekends->accepts(true))->toBeFalse();
 });

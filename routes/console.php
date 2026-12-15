@@ -43,6 +43,13 @@ Schedule::command('notifications:prune')
     ->withoutOverlapping()
     ->onOneServer();
 
+// Daily digest of the proposals to admins and managers (D-541, D-542; RN-01): every 15 minutes, it
+// sends only from the time chosen in the Settings page, once a day per recipient.
+Schedule::command('notifications:daily-digest')
+    ->everyFifteenMinutes()
+    ->withoutOverlapping()
+    ->onOneServer();
+
 // Charts of the Horizon panel (PR-08): a snapshot of the queue metrics every 5 minutes.
 Schedule::command('horizon:snapshot')->everyFiveMinutes();
 
