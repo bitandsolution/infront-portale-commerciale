@@ -461,6 +461,13 @@ export interface ProposalVersionEntry {
 }
 
 /** A draft open in the configurator (ProposalsPresenter::draft). */
+export interface ProposalSpecialRequest {
+    requested: boolean;
+    text: string;
+    maxLength: number;
+    editable: boolean;
+}
+
 export interface ProposalDraft {
     id: number;
     number: number;
@@ -502,6 +509,8 @@ export interface ProposalDraft {
     /** DM-03a: "Invia in approvazione" of the group (D-395) and the last rejection (D-412). */
     submitUrl: string | null;
     rejection: { at: string; by: string | null; reason: string | null } | null;
+    // F10-02 (D-532): special request of the group.
+    specialRequest: ProposalSpecialRequest;
 }
 
 /** An option of a club at step 4 (ProposalsPresenter::clubOptions): shown only when available or sold out. */
@@ -583,6 +592,15 @@ export interface ProposalCopied {
 }
 
 /** A draft just made by "Duplica proposta" (ProposalsPresenter::duplicated, F4-05). */
+/** F10-03 (D-535): the fixed box of a draft just created by the dictation. */
+export interface ProposalDictatedNotice {
+    title: string;
+    help: string;
+    mineLabel: string;
+    mineUrl: string;
+    warning: string | null;
+}
+
 export interface ProposalDuplicatedNotice {
     title: string;
     prices: ProposalRepricing | null;
@@ -751,6 +769,8 @@ export interface ProposalPendingGroup {
     problems: string[];
     /** Who holds the lock of the work (F5-01, D-446). */
     lockedBy: string | null;
+    /** F10-02 (D-534): the group has a special request of the agent. */
+    specialRequest: boolean;
     url: string;
 }
 
@@ -816,6 +836,10 @@ export interface ProposalGroupNeed {
 
 /** The detail of a group of variants (ProposalGroupsPresenter::group; DM-03a, DM-03b, D-411). */
 export interface ProposalGroupDetail {
+    /** F10-02 (D-534): the special request of the agent (null without the tick). */
+    specialRequest: string | null;
+    /** "Crea una slide personalizzata dal testo", for whoever approves while the group waits. */
+    specialRequestSlideUrl: string | null;
     id: number;
     number: number;
     title: string;
@@ -924,6 +948,7 @@ export interface ProposalGroupRow {
     /** One per variant: list total, final total only after an approval with discount. */
     totals: Array<{ letter: string | null; status: string | null; total: string; final: string | null }>;
     updatedAt: string | null;
+    specialRequest: boolean;
     url: string;
 }
 

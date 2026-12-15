@@ -6,6 +6,7 @@ import { buttonClasses } from '@/components/buttons';
 import StatTile from '@/components/reports/StatTile.vue';
 import EmptyState from '@/components/states/EmptyState.vue';
 import StatusPill from '@/components/StatusPill.vue';
+import SpecialRequestBadge from '@/components/proposals/SpecialRequestBadge.vue';
 import { useTrans } from '@/composables/useTrans';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { LayoutData, ProposalDraftRow, ProposalPendingGroup, ProposalsSummaryData } from '@/types';
@@ -239,6 +240,10 @@ const pendingCount = computed(() => {
                                     <span class="font-mono font-semibold">{{ group.number }}</span>
                                     <span class="min-w-40 flex-1">
                                         <span class="block font-medium">{{ group.client }}</span>
+                                        <SpecialRequestBadge
+                                            v-if="group.specialRequest"
+                                            class="mt-1"
+                                        />
                                         <span class="block text-[13px] text-muted">{{ group.agent }}<template v-if="group.submittedAt"> · {{ t('dashboard.submitted_at', { date: group.submittedAt }) }}</template></span>
                                         <span
                                             v-if="group.problems.length > 0"

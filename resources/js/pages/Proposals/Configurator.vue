@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { ArrowLeft, ArrowRight, Building2, Check, CircleX, CloudOff, Copy, CopyCheck, Layers, Plus, RefreshCw, Search, Send, Trash2, X } from '@lucide/vue';
+import { ArrowLeft, ArrowRight, Building2, Check, CircleCheck, CircleX, CloudOff, Copy, CopyCheck, Layers, Plus, RefreshCw, Search, Send, Trash2, X } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { buttonClasses } from '@/components/buttons';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
@@ -10,8 +10,11 @@ import NoticeDialog from '@/components/NoticeDialog.vue';
 import ClubConfiguration from '@/components/proposals/ClubConfiguration.vue';
 import ClubPicker from '@/components/proposals/ClubPicker.vue';
 import CopyClubsDialog from '@/components/proposals/CopyClubsDialog.vue';
+import DictationPanel from '@/components/proposals/DictationPanel.vue';
+import type { DictationOutcome, DictationPanelConfig } from '@/components/proposals/DictationPanel.vue';
 import DocumentSlides from '@/components/proposals/DocumentSlides.vue';
 import DraftSummary from '@/components/proposals/DraftSummary.vue';
+import SpecialRequestField from '@/components/proposals/SpecialRequestField.vue';
 import { formatLedDuration } from '@/components/proposals/ledDuration';
 import NewClientDialog from '@/components/proposals/NewClientDialog.vue';
 import NewVersionPanel from '@/components/proposals/NewVersionPanel.vue';
@@ -27,6 +30,7 @@ import type {
     ProposalClubOption,
     ProposalCopied,
     ProposalDraft,
+    ProposalDictatedNotice,
     ProposalDuplicatedNotice,
     ProposalRepricing,
     ProposalReviewMode,
@@ -81,6 +85,7 @@ const props = defineProps<{
     reopened: ProposalRepricing | null;
     copied: ProposalCopied | null;
     duplicated: ProposalDuplicatedNotice | null;
+    dictated?: ProposalDictatedNotice | null;
     clients: ProposalClientOption[];
     sectors: SectorOption[];
     seasons: ProposalSeasonOption[];
@@ -92,6 +97,9 @@ const props = defineProps<{
     createUrl: string;
     newClientUrl: string;
     mineUrl: string;
+    // F10-01 (D-531): dictation of a new proposal, when enabled.
+    dictationPanel?: DictationPanelConfig | null;
+    dictation?: DictationOutcome | null;
 }>();
 
 const { t } = useTrans();
@@ -120,6 +128,11 @@ const fields = reactive({
         led_seconds: club.ledSeconds,
         seats: club.seats.map((item) => ({ variant_id: item.variantId, seats: item.seats })),
     })),
+    // F10-02 (D-532): special request of the group, saved with the draft (only the agent changes it).
+    special_request: {
+        requested: props.draft?.specialRequest.requested ?? false,
+        text: props.draft?.specialRequest.text ?? '',
+    },
 });
 const lockVersion = ref(props.draft?.lockVersion ?? 0);
 const savedAt = ref(props.draft?.savedAt ?? '');
@@ -593,6 +606,7 @@ function submitGroup(): void {
 
 const showCopied = ref(props.copied !== null);
 const showDuplicated = ref(props.duplicated !== null);
+const showDictated = ref((props.dictated ?? null) !== null);
 
 // Steps 5 and 6 show the total in the summary table: no separate total column or bar there.
 const summaryStep = computed(() => currentStep.value >= 5);
@@ -853,6 +867,49 @@ function discardVersion(): void {
                     </div>
 
                     <div
+                        v-if="dictated && showDictated"
+                        class="flex items-start gap-3 rounded-[12px] border border-success/40 bg-success-soft px-4 py-3.5 text-sm text-ink"
+                        role="status"
+                    >
+                        <CircleCheck
+                            :size="22"
+                            :stroke-width="2.2"
+                            class="mt-0.5 shrink-0 text-success"
+                            aria-hidden="true"
+                        />
+                        <div class="flex min-w-0 flex-1 flex-col gap-1">
+                            <p class="text-base font-semibold">
+                                {{ dictated.title }}
+                            </p>
+                            <p>{{ dictated.help }}</p>
+                            <p
+                                v-if="dictated.warning"
+                                class="font-medium text-notice"
+                            >
+                                {{ dictated.warning }}
+                            </p>
+                            <Link
+                                :href="dictated.mineUrl"
+                                class="mt-1 self-start font-semibold text-accent underline underline-offset-2 hover:no-underline"
+                            >
+                                {{ dictated.mineLabel }}
+                            </Link>
+                        </div>
+                        <button
+                            type="button"
+                            class="-m-2 flex size-11 shrink-0 items-center justify-center rounded-[10px] text-ink-soft hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-accent"
+                            :aria-label="t('proposals.duplicated.close')"
+                            @click="showDictated = false"
+                        >
+                            <X
+                                :size="18"
+                                :stroke-width="2"
+                                aria-hidden="true"
+                            />
+                        </button>
+                    </div>
+
+                    <div
                         v-if="duplicated && showDuplicated"
                         class="flex items-start gap-2.5 rounded-[10px] bg-notice-soft px-3.5 py-3 text-sm text-ink"
                         role="status"
@@ -996,6 +1053,15 @@ function discardVersion(): void {
                             </li>
                         </ol>
                     </nav>
+
+                    <!-- F10-01 (D-531): dictation of a new proposal -->
+                    <DictationPanel
+                        v-if="currentStep === 1 && draft === null && dictationPanel"
+                        :config="dictationPanel"
+                        :outcome="dictation ?? null"
+                        :error="errors.text"
+                        :special-error="errors['special_request.text']"
+                    />
 
                     <!-- Step 1: client -->
                     <section
@@ -1272,6 +1338,16 @@ function discardVersion(): void {
                         </template>
                     </section>
 
+                    <!-- F10-02 (D-532): special request of the agent, at step 2 (and in the summary below) -->
+                    <SpecialRequestField
+                        v-if="draft && review === null && currentStep === 2 && (draft.specialRequest.editable || fields.special_request.requested)"
+                        v-model:requested="fields.special_request.requested"
+                        v-model:text="fields.special_request.text"
+                        :max-length="draft.specialRequest.maxLength"
+                        :editable="draft.specialRequest.editable"
+                        :error="errors['special_request.text']"
+                    />
+
                     <!-- Step 3: clubs -->
                     <ClubPicker
                         v-if="currentStep === 3"
@@ -1365,6 +1441,14 @@ function discardVersion(): void {
                         :client-name="chosenClient?.name ?? null"
                         :sector="chosenClient?.sector ?? null"
                         @fix="goTo(4)"
+                    />
+                    <SpecialRequestField
+                        v-if="currentStep === 5 && draft && review === null && (draft.specialRequest.editable || fields.special_request.requested)"
+                        v-model:requested="fields.special_request.requested"
+                        v-model:text="fields.special_request.text"
+                        :max-length="draft.specialRequest.maxLength"
+                        :editable="draft.specialRequest.editable"
+                        :error="errors['special_request.text']"
                     />
 
                     <!-- New version of an approved variant (F5-04, D-467) -->

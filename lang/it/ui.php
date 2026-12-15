@@ -1499,6 +1499,22 @@ return [
             'dialog_intro' => 'Il cliente sarà tuo e verrà scelto per questa proposta.',
             'dialog_create' => 'Crea e scegli il cliente',
         ],
+        // F10-02 (D-532, D-534): special request of the agent.
+        'special_request' => [
+            'title' => 'Richiesta speciale',
+            'intro' => 'Per le richieste del cliente fuori dallo standard. Configura comunque club, pacchetti, LED e hospitality: chi approva perfeziona la proposta e scrive le opzioni speciali nella slide personalizzata.',
+            'tick' => 'Richiesta speciale',
+            'field' => 'Cosa chiede il cliente',
+            'placeholder' => 'Es. «Il cliente vuole anche il naming del Family Day e un evento in hospitality con i giocatori a fine stagione»',
+            'help' => 'Il testo arriva così com\'è a chi approva.',
+            'count' => ':count di :max caratteri',
+            'badge' => 'Richiesta speciale',
+            'box_title' => 'Richiesta speciale dell\'agente',
+            'box_intro' => 'Opzioni fuori standard: perfeziona la proposta e scrivile nella slide personalizzata.',
+            'create_slide' => 'Crea una slide personalizzata dal testo',
+            'creating_slide' => 'Creo la slide…',
+            'filter' => 'Solo richieste speciali',
+        ],
         'period' => [
             'title' => 'Stagione e periodo',
             'intro' => 'Un solo periodo per tutta la proposta. Contano le partite di campionato in casa di ogni club tra la data di inizio e la data di fine.',

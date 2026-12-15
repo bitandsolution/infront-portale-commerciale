@@ -43,7 +43,7 @@ final class SubmitGroup
     public function handle(ProposalGroup $group, User $agent): void
     {
         DB::transaction(function () use ($group, $agent): void {
-            ProposalGroup::query()->whereKey($group->id)->lockForUpdate()->firstOrFail();
+            $locked = ProposalGroup::query()->whereKey($group->id)->lockForUpdate()->firstOrFail();
             $variants = Proposal::query()
                 ->where('proposal_group_id', $group->id)
                 ->orderBy('id')
@@ -71,6 +71,11 @@ final class SubmitGroup
 
             if ($notReady !== []) {
                 throw ProposalsActionNotAllowed::groupNotReady($notReady);
+            }
+
+            // F10-02 (D-532): with the tick "Richiesta speciale" the text is needed.
+            if ($locked->has_special_request && trim((string) $locked->special_request) === '') {
+                throw ProposalsActionNotAllowed::specialRequestEmpty();
             }
 
             $now = now();

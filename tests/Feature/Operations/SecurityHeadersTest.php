@@ -49,6 +49,12 @@ it('D-176: every answer has the security headers', function (string $url) {
         ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin');
 })->with(['login page' => '/login', 'health' => '/health', 'missing page' => '/pagina-inesistente']);
 
+it('D-531: with the dictation on, only the portal itself may use the microphone', function () {
+    config(['dictation.enabled' => true]);
+
+    $this->get('/login')->assertHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()');
+});
+
 it('D-176: the pages have an enforced policy with a nonce, without inline scripts nor outside resources', function () {
     $response = $this->get(route('login'));
     $policy = securityPolicy($response);

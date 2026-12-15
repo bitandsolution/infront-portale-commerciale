@@ -11,6 +11,7 @@ use App\Domain\Proposals\Data\ClubsCopied;
 use App\Domain\Proposals\Data\DraftEvaluation;
 use App\Domain\Proposals\Data\DraftPriceChanges;
 use App\Domain\Proposals\Data\ProposalDuplicated;
+use App\Domain\Proposals\Data\SpecialRequestData;
 use App\Domain\Proposals\Services\ProposalPeriod;
 use App\Domain\Proposals\Services\ProposalVariants;
 use App\Domain\Settings\Services\Settings;
@@ -26,6 +27,7 @@ use App\Models\HospitalityVariant;
 use App\Models\LedFormat;
 use App\Models\PartnershipTier;
 use App\Models\Proposal;
+use App\Models\ProposalGroup;
 use App\Models\ProposalVersion;
 use App\Models\Season;
 use App\Models\User;
@@ -282,7 +284,27 @@ final class ProposalsPresenter
             // while the agent corrects the proposal (D-412).
             'submitUrl' => ! $review && $proposal->proposal_group_id !== null ? route('proposals.groups.submit', $proposal->proposal_group_id) : null,
             'rejection' => $review ? null : self::rejection($proposal),
+            // F10-02 (D-532): the special request of the group; only the agent changes it.
+            'specialRequest' => self::specialRequest($proposal, ! $review),
             ...self::variants($proposal, $review, $revision),
+        ];
+    }
+
+    /**
+     * The special request of the group of a proposal (F10-02, D-532): tick, text, maximum length and
+     * whether the page can change it.
+     *
+     * @return array{requested: bool, text: string, maxLength: int, editable: bool}
+     */
+    public static function specialRequest(Proposal $proposal, bool $editable): array
+    {
+        $group = $proposal->proposal_group_id !== null ? ProposalGroup::query()->find($proposal->proposal_group_id) : null;
+
+        return [
+            'requested' => $group !== null && $group->has_special_request,
+            'text' => (string) $group?->special_request,
+            'maxLength' => SpecialRequestData::MAX_LENGTH,
+            'editable' => $editable && $group !== null,
         ];
     }
 

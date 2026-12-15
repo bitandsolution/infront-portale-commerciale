@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { AlertTriangle, ArrowLeft, Ban, CheckCircle2, CircleCheck, CircleX, Info, Lock, LogOut, Pencil, Send, Undo2 } from '@lucide/vue';
+import { AlertTriangle, ArrowLeft, Ban, CheckCircle2, CircleCheck, CircleX, Info, Lock, LogOut, Pencil, Send, Star, Undo2 } from '@lucide/vue';
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import { buttonClasses } from '@/components/buttons';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
@@ -178,6 +178,20 @@ function submit(): void {
             processing.value = false;
             confirmingSubmit.value = false;
         },
+    });
+}
+
+// F10-02 (D-534): the custom slide filled with the special request of the agent.
+const creatingSpecialSlide = ref(false);
+
+function createSpecialSlide(): void {
+    if (!props.group.specialRequestSlideUrl) {
+        return;
+    }
+    creatingSpecialSlide.value = true;
+    router.post(props.group.specialRequestSlideUrl, {}, {
+        preserveScroll: true,
+        onFinish: () => (creatingSpecialSlide.value = false),
     });
 }
 
@@ -436,6 +450,44 @@ function reject(): void {
                         {{ t('proposals.groups.lock.release') }}
                     </button>
                 </div>
+
+                <!-- F10-02 (D-534): special request of the agent, in evidence -->
+                <section
+                    v-if="group.specialRequest !== null"
+                    class="flex gap-3 rounded-[14px] border border-notice-line bg-notice-soft px-4 py-4 text-sm text-ink md:px-5"
+                    aria-labelledby="special-request-title"
+                >
+                    <Star
+                        :size="20"
+                        :stroke-width="2.2"
+                        class="mt-0.5 shrink-0 text-notice"
+                        aria-hidden="true"
+                    />
+                    <div class="flex min-w-0 flex-1 flex-col gap-2">
+                        <h3
+                            id="special-request-title"
+                            class="text-base font-semibold text-notice"
+                        >
+                            {{ t('proposals.special_request.box_title') }}
+                        </h3>
+                        <p class="leading-relaxed break-words whitespace-pre-line">
+                            {{ group.specialRequest }}
+                        </p>
+                        <template v-if="group.specialRequestSlideUrl">
+                            <p class="text-muted">
+                                {{ t('proposals.special_request.box_intro') }}
+                            </p>
+                            <button
+                                type="button"
+                                :class="[buttonClasses.secondary, 'w-fit']"
+                                :disabled="creatingSpecialSlide"
+                                @click="createSpecialSlide"
+                            >
+                                {{ creatingSpecialSlide ? t('proposals.special_request.creating_slide') : t('proposals.special_request.create_slide') }}
+                            </button>
+                        </template>
+                    </div>
+                </section>
 
                 <div
                     v-if="isRejected && group.decidedAt"

@@ -25,6 +25,7 @@ use App\Http\Controllers\Proposals\ProposalClientController;
 use App\Http\Controllers\Proposals\ProposalController;
 use App\Http\Controllers\Proposals\ProposalCopyController;
 use App\Http\Controllers\Proposals\ProposalCustomSlideController;
+use App\Http\Controllers\Proposals\ProposalDictationController;
 use App\Http\Controllers\Proposals\ProposalGroupController;
 use App\Http\Controllers\Proposals\ProposalGroupDocumentController;
 use App\Http\Controllers\Proposals\ProposalReviewController;
@@ -289,6 +290,9 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::middleware('can:'.Ability::ProposalsOwn->value)->group(function (): void {
             Route::post('proposte', [ProposalController::class, 'store'])->name('proposals.store');
             Route::post('proposte/nuova/cliente', [ProposalClientController::class, 'store'])->name('proposals.clients.store');
+            // F10-01 (D-531): dictation of a new proposal; without AI_DICTATION=true the controller answers 404.
+            Route::post('proposte/nuova/dettatura', [ProposalDictationController::class, 'interpret'])->middleware('throttle:20,1')->name('proposals.dictation.interpret');
+            Route::post('proposte/nuova/dettatura/bozza', [ProposalDictationController::class, 'apply'])->name('proposals.dictation.apply');
             Route::get('proposte/{proposal}', [ProposalController::class, 'edit'])->whereNumber('proposal')->name('proposals.edit');
             Route::put('proposte/{proposal}', [ProposalController::class, 'update'])
                 ->whereNumber('proposal')
@@ -385,6 +389,10 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
             Route::post('proposte/gruppi/{group}/slide-personalizzate', [ProposalCustomSlideController::class, 'store'])
                 ->whereNumber('group')
                 ->name('proposals.groups.custom-slides.store');
+            // F10-02 (D-534): the custom slide filled with the special request of the agent.
+            Route::post('proposte/gruppi/{group}/slide-personalizzate/richiesta-speciale', [ProposalCustomSlideController::class, 'fromSpecialRequest'])
+                ->whereNumber('group')
+                ->name('proposals.groups.custom-slides.special-request');
             Route::put('proposte/gruppi/{group}/slide-personalizzate/{customSlide}', [ProposalCustomSlideController::class, 'update'])
                 ->whereNumber(['group', 'customSlide'])
                 ->middleware('throttle:60,1,custom-slides')
