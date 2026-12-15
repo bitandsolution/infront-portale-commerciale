@@ -1,6 +1,6 @@
 # Pianificazione e MVP (Fase 6) — Portale Commerciale Infront
 
-Stato: **Fase 6 aperta (D-233)** · 6.1 approvato (D-234…D-239) · 6.2 approvato (D-243…D-247) · 6.3 approvato (D-249…D-254) · **6.4 in corso (D-259): F0, S1, F1, F2, F3 e F4 completate; fetta DM "Demo del 4/12/2026" in corso (D-394): DM-00…DM-08 completate; F5 completata il 19/11/2026; F6 completata il 5/12/2026 (D-485…D-513); F7 completata il 6/12/2026 (D-514…D-520); F8 completata il 7/12/2026 (D-521…D-528); F9 in corso dall'8/12/2026 (D-529, `docs/dev/pr-f9.md`); F10 "Richiesta speciale e dettatura" in corso dal 15/12/2026 (D-530…D-535, `docs/dev/pr-f10.md`)** · ultimo aggiornamento 2026-12-15
+Stato: **Fase 6 aperta (D-233)** · 6.1 approvato (D-234…D-239) · 6.2 approvato (D-243…D-247) · 6.3 approvato (D-249…D-254) · **6.4 in corso (D-259): F0, S1, F1, F2, F3 e F4 completate; fetta DM "Demo del 4/12/2026" in corso (D-394): DM-00…DM-08 completate; F5 completata il 19/11/2026; F6 completata il 5/12/2026 (D-485…D-513); F7 completata il 6/12/2026 (D-514…D-520); F8 completata il 7/12/2026 (D-521…D-528); F9 in corso dall'8/12/2026 (D-529, `docs/dev/pr-f9.md`); F10 "Richiesta speciale e dettatura" in corso dal 15/12/2026 (D-530…D-535, `docs/dev/pr-f10.md`); fetta RN "Riepilogo notifiche" in corso dal 15/12/2026 (D-540, `docs/dev/pr-rn.md`)** · ultimo aggiornamento 2026-12-15
 
 Legenda: ✅ confermato · 💡 proposta · ❓ da chiarire · ⚠️ rischio
 
@@ -76,6 +76,7 @@ flowchart LR
 | **F7** | M09 Documenti | Composizione, 9 layout dinamici (`docs/layout-dinamici.md`), snapshot e `page_model`, pipeline, archivio, download, rigenerazione (D-205), e-mail dopo il documento (D-221). Composizione, copertina, recap, snapshot, rigenerazione ed e-mail fatte in DM, F5 e F6; restano testi dei layout, sei layout KPI, archivio per versione e JPEG q85 in cinque PR (D-514, `docs/dev/pr-f7.md`) | F5, F6, S1 | M09: 1–7 · M08: 6 · M06: 9 |
 | **F8** | M10 Audit e report + dashboard | Consultazione audit, cronologia completa, R-01…R-07, dashboard per ruolo. L'audit registra già gli eventi dalla F0; restano pagina Audit, download tracciati, report e dashboard in sei PR (D-521, `docs/dev/pr-f8.md`) | F5, F7 | M10: 1, 4–7 |
 | **F9** | Avvio e sicurezza | Script utenti (D-229); revisione di sicurezza (§5.2.4); prova di ripristino; checklist di avvio (§5.6.4) | Tutte | Criteri residui |
+| **RN** | Riepilogo notifiche (D-540) | Richiesta di Infront del 14/12/2026: un'unica e-mail giornaliera ad admin e gestori, all'ora scelta in Impostazioni, al posto dell'e-mail immediata di invio in approvazione (D-541…D-543). Elenco delle PR: `docs/dev/pr-rn.md` | F5, F8 | M01 §7 (precisato) |
 
 ### 6.1.4 Milestone di collaudo (✅ D-234, D-238)
 | Milestone | Fette | Chi collauda | Cosa serve da Infront |
