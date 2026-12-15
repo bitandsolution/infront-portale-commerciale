@@ -14,6 +14,7 @@ import DictationPanel from '@/components/proposals/DictationPanel.vue';
 import type { DictationOutcome, DictationPanelConfig } from '@/components/proposals/DictationPanel.vue';
 import DocumentSlides from '@/components/proposals/DocumentSlides.vue';
 import DraftSummary from '@/components/proposals/DraftSummary.vue';
+import SpecialRequestField from '@/components/proposals/SpecialRequestField.vue';
 import { formatLedDuration } from '@/components/proposals/ledDuration';
 import NewClientDialog from '@/components/proposals/NewClientDialog.vue';
 import NewVersionPanel from '@/components/proposals/NewVersionPanel.vue';
@@ -125,6 +126,11 @@ const fields = reactive({
         led_seconds: club.ledSeconds,
         seats: club.seats.map((item) => ({ variant_id: item.variantId, seats: item.seats })),
     })),
+    // F10-02 (D-532): special request of the group, saved with the draft (only the agent changes it).
+    special_request: {
+        requested: props.draft?.specialRequest.requested ?? false,
+        text: props.draft?.specialRequest.text ?? '',
+    },
 });
 const lockVersion = ref(props.draft?.lockVersion ?? 0);
 const savedAt = ref(props.draft?.savedAt ?? '');
@@ -1008,6 +1014,7 @@ function discardVersion(): void {
                         :config="dictationPanel"
                         :outcome="dictation ?? null"
                         :error="errors.text"
+                        :special-error="errors['special_request.text']"
                     />
 
                     <!-- Step 1: client -->
@@ -1285,6 +1292,16 @@ function discardVersion(): void {
                         </template>
                     </section>
 
+                    <!-- F10-02 (D-532): special request of the agent, at step 2 (and in the summary below) -->
+                    <SpecialRequestField
+                        v-if="draft && review === null && currentStep === 2 && (draft.specialRequest.editable || fields.special_request.requested)"
+                        v-model:requested="fields.special_request.requested"
+                        v-model:text="fields.special_request.text"
+                        :max-length="draft.specialRequest.maxLength"
+                        :editable="draft.specialRequest.editable"
+                        :error="errors['special_request.text']"
+                    />
+
                     <!-- Step 3: clubs -->
                     <ClubPicker
                         v-if="currentStep === 3"
@@ -1378,6 +1395,14 @@ function discardVersion(): void {
                         :client-name="chosenClient?.name ?? null"
                         :sector="chosenClient?.sector ?? null"
                         @fix="goTo(4)"
+                    />
+                    <SpecialRequestField
+                        v-if="currentStep === 5 && draft && review === null && (draft.specialRequest.editable || fields.special_request.requested)"
+                        v-model:requested="fields.special_request.requested"
+                        v-model:text="fields.special_request.text"
+                        :max-length="draft.specialRequest.maxLength"
+                        :editable="draft.specialRequest.editable"
+                        :error="errors['special_request.text']"
                     />
 
                     <!-- New version of an approved variant (F5-04, D-467) -->

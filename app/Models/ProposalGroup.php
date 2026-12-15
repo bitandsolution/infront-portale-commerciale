@@ -18,7 +18,8 @@ use Illuminate\Support\Carbon;
  * season of the group follow those of its variants (SaveDraft keeps them aligned). The agent sees
  * only his own groups (HasOwner, column agent_id). The slides chosen for the document (mode and
  * excluded slides, D-418, D-419) are the working choice of the group, copied on the frozen versions
- * at the approval, like its slides composed with blocks (DM-07, D-399).
+ * at the approval, like its slides composed with blocks (DM-07, D-399). The special request (tick and
+ * free text of the agent, D-532) is of the group too and is shown in evidence to whoever approves.
  *
  * @property int $id
  * @property int $agent_id
@@ -26,6 +27,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $season_id
  * @property DocumentMode $document_mode
  * @property list<int>|null $excluded_slide_ids
+ * @property bool $has_special_request
+ * @property string|null $special_request
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read User $agent
@@ -46,6 +49,7 @@ final class ProposalGroup extends Model
      */
     protected $attributes = [
         'document_mode' => 'complete',
+        'has_special_request' => false,
     ];
 
     /**
@@ -56,6 +60,7 @@ final class ProposalGroup extends Model
         return [
             'document_mode' => DocumentMode::class,
             'excluded_slide_ids' => 'array',
+            'has_special_request' => 'boolean',
         ];
     }
 
@@ -65,6 +70,12 @@ final class ProposalGroup extends Model
     public function documentSelection(): DocumentSelection
     {
         return DocumentSelection::fromColumns($this->document_mode, $this->excluded_slide_ids);
+    }
+
+    /** The special request of the agent (D-532): the text when the tick is on, otherwise null. */
+    public function specialRequest(): ?string
+    {
+        return $this->has_special_request ? (string) $this->special_request : null;
     }
 
     /** Same owner column as the proposals (D-376). */

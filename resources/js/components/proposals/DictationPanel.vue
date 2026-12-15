@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { CircleAlert, Mic, Sparkles, Square } from '@lucide/vue';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { buttonClasses } from '@/components/buttons';
+import SpecialRequestField from '@/components/proposals/SpecialRequestField.vue';
 
 /**
  * "Detta la proposta" on "Nuova proposta" (F10-01, D-531): the agent
@@ -15,6 +16,7 @@ export type DictationPanelConfig = {
     interpretUrl: string;
     applyUrl: string;
     maxLength: number;
+    specialRequestMaxLength: number;
     aiConfigured: boolean;
     texts: Record<string, string>;
 };
@@ -48,6 +50,7 @@ const props = defineProps<{
     config: DictationPanelConfig;
     outcome: DictationOutcome | null;
     error?: string;
+    specialError?: string;
 }>();
 
 const tx = (key: string): string => props.config.texts[key] ?? key;
@@ -57,6 +60,9 @@ const listening = ref(false);
 const interpreting = ref(false);
 const creating = ref(false);
 const micProblem = ref('');
+// F10-02 (D-532): the special request goes with the draft created by the dictation.
+const specialRequested = ref(false);
+const specialText = ref('');
 
 const speechWindow = window as unknown as { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor };
 const RecognitionClass = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
@@ -137,7 +143,11 @@ function create(): void {
     creating.value = true;
     // A new draft is a new page: like "Nuova proposta" → client (F4-03), the configurator is remounted
     // with the fields of the draft, never with the empty ones of "Nuova proposta".
-    router.post(props.config.applyUrl, {}, { preserveState: false, onFinish: () => (creating.value = false) });
+    router.post(
+        props.config.applyUrl,
+        { special_request: { requested: specialRequested.value, text: specialText.value } },
+        { preserveState: false, onFinish: () => (creating.value = false) },
+    );
 }
 
 const textareaClass =
@@ -315,6 +325,12 @@ const textareaClass =
                     </li>
                 </ul>
             </div>
+            <SpecialRequestField
+                v-model:requested="specialRequested"
+                v-model:text="specialText"
+                :max-length="config.specialRequestMaxLength"
+                :error="specialError"
+            />
             <p
                 v-if="!outcome.canCreate"
                 class="text-sm text-notice"

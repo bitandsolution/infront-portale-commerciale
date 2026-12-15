@@ -66,6 +66,16 @@ final class ProposalsActionNotAllowed extends RuntimeException
         return new self(Text::get('proposals.errors.group_not_ready', ['variants' => implode(', ', $letters)]));
     }
 
+    public static function noSpecialRequest(): self
+    {
+        return new self(Text::get('proposals.errors.no_special_request'));
+    }
+
+    public static function specialRequestEmpty(): self
+    {
+        return new self(Text::get('proposals.errors.special_request_empty'));
+    }
+
     public static function groupNotSubmittable(): self
     {
         return new self(Text::get('proposals.errors.group_not_submittable'));

@@ -8,6 +8,7 @@ use App\Domain\Proposals\Actions\DeleteDraft;
 use App\Domain\Proposals\Actions\SaveDraft;
 use App\Domain\Proposals\Data\DraftEvaluation;
 use App\Domain\Proposals\Data\DraftPriceChanges;
+use App\Domain\Proposals\Data\SpecialRequestData;
 use App\Domain\Proposals\Services\DraftEvaluator;
 use App\Domain\Proposals\Services\DraftRepricing;
 use App\Domain\Proposals\Services\ProposalPeriod;
@@ -218,6 +219,7 @@ class ProposalController extends Controller
                 'interpretUrl' => route('proposals.dictation.interpret'),
                 'applyUrl' => route('proposals.dictation.apply'),
                 'maxLength' => (int) config('dictation.max_length'),
+                'specialRequestMaxLength' => SpecialRequestData::MAX_LENGTH,
                 'aiConfigured' => is_string(config('dictation.api_key')) && config('dictation.api_key') !== '',
                 'texts' => trans('dictation.ui'),
             ] : null,

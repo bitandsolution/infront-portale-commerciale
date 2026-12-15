@@ -50,15 +50,24 @@ final class ProposalNotifications
             ->orderBy('id')
             ->get();
 
+        $subject = Text::get('mail.proposals.submitted.subject'.($key !== '' ? '_'.$key : ''), ['number' => $number]);
+        $details = [Text::get('mail.proposals.agent') => $agent->fullName()];
+
+        // F10-02 (D-534): the special request is named in subject and details, without its text.
+        if ($group->refresh()->has_special_request) {
+            $subject = Text::get('mail.proposals.special_request_subject', ['subject' => $subject]);
+            $details[Text::get('mail.proposals.special_request')] = Text::get('mail.proposals.special_request_value');
+        }
+
         foreach ($recipients as $recipient) {
             $this->send(
                 $recipient,
                 NotificationType::ProposalSubmitted,
                 $group,
                 $variants,
-                Text::get('mail.proposals.submitted.subject'.($key !== '' ? '_'.$key : ''), ['number' => $number]),
+                $subject,
                 Text::get('mail.proposals.submitted.intro'.($key !== '' ? '_'.$key : ''), ['agent' => $agent->fullName(), 'number' => $number]),
-                [Text::get('mail.proposals.agent') => $agent->fullName()],
+                $details,
                 Text::get('mail.proposals.submitted.note'),
             );
         }

@@ -92,6 +92,10 @@ return [
         'season' => 'Stagione',
         'variants' => 'Varianti',
         'agent' => 'Agente',
+        // F10-02 (D-534): the special request is named, never copied in the e-mail.
+        'special_request' => 'Richiesta speciale',
+        'special_request_value' => 'Sì: leggila nel dettaglio della proposta',
+        'special_request_subject' => ':subject · richiesta speciale',
         'decided_by' => 'Decisione di',
         'version' => 'Versione',
         'reason' => 'Motivazione',

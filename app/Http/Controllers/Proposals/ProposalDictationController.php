@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Proposals;
 
+use App\Domain\Proposals\Data\SpecialRequestData;
 use App\Domain\Proposals\Dictation\ApplyDictation;
 use App\Domain\Proposals\Dictation\DictationResult;
 use App\Domain\Proposals\Dictation\InterpretDictation;
@@ -49,9 +50,19 @@ class ProposalDictationController extends Controller
             return back()->with('toast', Toast::error(Text::get('dictation.toasts.expired')));
         }
 
+        // F10-02 (D-532): the special request written in the panel goes with the draft.
+        $request->validate([
+            'special_request' => ['sometimes', 'array'],
+            'special_request.requested' => ['required_with:special_request', 'boolean'],
+            'special_request.text' => ['nullable', 'string', 'max:'.SpecialRequestData::MAX_LENGTH],
+        ], [], ['special_request.text' => Text::get('ui.proposals.special_request.field')]);
+        $special = $request->boolean('special_request.requested') || trim($request->string('special_request.text')->toString()) !== ''
+            ? new SpecialRequestData($request->boolean('special_request.requested'), trim($request->string('special_request.text')->toString()))
+            : null;
+
         /** @var array<string, mixed> $stored */
         $result = DictationResult::fromArray($stored);
-        ['proposal' => $proposal, 'clubsSaved' => $clubsSaved] = $apply->handle($this->actor($request), $result);
+        ['proposal' => $proposal, 'clubsSaved' => $clubsSaved] = $apply->handle($this->actor($request), $result, $special);
 
         return redirect()
             ->route('proposals.edit', ['proposal' => $proposal, 'passo' => $clubsSaved && $result->clubs !== [] ? 4 : 3])

@@ -4,6 +4,7 @@ namespace App\Domain\Proposals\Dictation;
 
 use App\Domain\Proposals\Data\DraftClubData;
 use App\Domain\Proposals\Data\DraftData;
+use App\Domain\Proposals\Data\SpecialRequestData;
 
 /**
  * Checked outcome of a dictation (D-531): the choices that the configurator accepts, the
@@ -34,7 +35,7 @@ final readonly class DictationResult
         return $this->clientId !== null;
     }
 
-    public function draftData(): DraftData
+    public function draftData(?SpecialRequestData $specialRequest = null): DraftData
     {
         return new DraftData(
             clientId: (int) $this->clientId,
@@ -48,6 +49,7 @@ final readonly class DictationResult
                 ledSeconds: $club['ledSeconds'],
                 seats: $club['seats'],
             ), $this->clubs),
+            specialRequest: $specialRequest,
         );
     }
 
