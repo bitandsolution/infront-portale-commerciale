@@ -213,6 +213,15 @@ class ProposalController extends Controller
             'createUrl' => route('proposals.store'),
             'newClientUrl' => route('proposals.clients.store'),
             'mineUrl' => PortalPages::url('proposals_mine'),
+            // Demo prototype (branch demo/dettatura-ai): dictation on "Nuova proposta", when enabled.
+            'dictationPanel' => $proposal === null && config('dictation.enabled') === true ? [
+                'interpretUrl' => route('proposals.dictation.interpret'),
+                'applyUrl' => route('proposals.dictation.apply'),
+                'maxLength' => (int) config('dictation.max_length'),
+                'aiConfigured' => is_string(config('dictation.api_key')) && config('dictation.api_key') !== '',
+                'texts' => trans('dictation.ui'),
+            ] : null,
+            'dictation' => fn (): mixed => $proposal === null ? session('dictation') : null,
         ]);
     }
 

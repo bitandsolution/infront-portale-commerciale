@@ -10,6 +10,8 @@ import NoticeDialog from '@/components/NoticeDialog.vue';
 import ClubConfiguration from '@/components/proposals/ClubConfiguration.vue';
 import ClubPicker from '@/components/proposals/ClubPicker.vue';
 import CopyClubsDialog from '@/components/proposals/CopyClubsDialog.vue';
+import DictationPanel from '@/components/proposals/DictationPanel.vue';
+import type { DictationOutcome, DictationPanelConfig } from '@/components/proposals/DictationPanel.vue';
 import DocumentSlides from '@/components/proposals/DocumentSlides.vue';
 import DraftSummary from '@/components/proposals/DraftSummary.vue';
 import { formatLedDuration } from '@/components/proposals/ledDuration';
@@ -92,6 +94,9 @@ const props = defineProps<{
     createUrl: string;
     newClientUrl: string;
     mineUrl: string;
+    // Demo prototype (branch demo/dettatura-ai).
+    dictationPanel?: DictationPanelConfig | null;
+    dictation?: DictationOutcome | null;
 }>();
 
 const { t } = useTrans();
@@ -996,6 +1001,14 @@ function discardVersion(): void {
                             </li>
                         </ol>
                     </nav>
+
+                    <!-- Demo prototype: dictation of a new proposal -->
+                    <DictationPanel
+                        v-if="currentStep === 1 && draft === null && dictationPanel"
+                        :config="dictationPanel"
+                        :outcome="dictation ?? null"
+                        :error="errors.text"
+                    />
 
                     <!-- Step 1: client -->
                     <section
