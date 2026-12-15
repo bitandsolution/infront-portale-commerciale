@@ -77,9 +77,12 @@ class ProposalGroupController extends Controller
     {
         Gate::authorize('review', ProposalGroup::class);
         $status = ProposalStatus::tryFrom((string) $request->query('stato', ''));
+        // F10-02 (D-534): only the groups with a special request (?speciale=1).
+        $special = $request->query('speciale') === '1';
 
         $groups = ProposalGroup::query()
             ->when($status !== null, fn (Builder $query) => $query->whereHas('proposals', fn (Builder $proposals) => $proposals->where('status', $status?->value)))
+            ->when($special, fn (Builder $query) => $query->where('has_special_request', true))
             ->with(['client', 'agent', 'season', 'proposals.workingVersion.clubs.club', 'proposals.currentVersion.clubs.club'])
             ->orderByDesc(Proposal::query()->selectRaw('MAX(updated_at)')->whereColumn('proposal_group_id', 'proposal_groups.id'))
             ->orderByDesc('id')
@@ -90,6 +93,7 @@ class ProposalGroupController extends Controller
             'layout' => LayoutProps::for($this->actor($request), 'proposals_all'),
             'groups' => $presenter->list($groups),
             'status' => $status !== null ? $status->value : '',
+            'special' => $special,
             'statuses' => ProposalGroupsPresenter::statusOptions(),
             'limit' => self::ALL_LIMIT,
         ]);

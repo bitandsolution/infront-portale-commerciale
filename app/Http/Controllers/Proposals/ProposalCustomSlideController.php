@@ -48,6 +48,16 @@ class ProposalCustomSlideController extends Controller
         return back();
     }
 
+    /** F10-02 (D-534): "Crea una slide personalizzata dal testo" of the special request. */
+    public function fromSpecialRequest(Request $request, ProposalGroup $group, CreateCustomSlide $createCustomSlide): RedirectResponse
+    {
+        /** @var User $actor */
+        $actor = $request->user();
+        $slide = $createCustomSlide->fromSpecialRequest($group, $actor);
+
+        return back()->with('toast', Toast::success(Text::get('proposals.toasts.special_request_slide', ['title' => $slide->title])));
+    }
+
     public function update(CustomSlideRequest $request, ProposalGroup $group, ProposalCustomSlide $customSlide, SaveCustomSlide $saveCustomSlide): RedirectResponse
     {
         $saveCustomSlide->handle($customSlide, $request->customSlideInput(), $request->actor());

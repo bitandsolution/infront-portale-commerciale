@@ -120,6 +120,8 @@ final class ProposalGroupsPresenter
                 'problems' => $review->problems,
                 // F5-01 (D-446): who is working the group.
                 'lockedBy' => ($holder = ReviewLock::holderId($variants)) !== null ? ReviewLock::name($holder) : null,
+                // F10-02 (D-534): the special request in evidence.
+                'specialRequest' => $group->has_special_request,
                 'url' => route('proposals.groups.show', $group),
             ];
         }
@@ -181,6 +183,7 @@ final class ProposalGroupsPresenter
                 'clubs' => implode(', ', $clubs),
                 'totals' => $totals,
                 'updatedAt' => self::moment($variants->max('updated_at')),
+                'specialRequest' => $group->has_special_request,
                 'url' => route('proposals.groups.show', $group),
             ];
         }
@@ -299,6 +302,12 @@ final class ProposalGroupsPresenter
             'decidedBy' => in_array($status, [ProposalStatus::Rejected, ProposalStatus::Approved], true) && $decidedBy !== null ? $decidedBy->first_name.' '.$decidedBy->last_name : null,
             'rejectionReason' => $status === ProposalStatus::Rejected ? $first->last_rejection_reason : null,
             'chosenLetter' => $chosen instanceof Proposal ? $chosen->variant_letter : null,
+            // F10-02 (D-534): the special request of the agent for everybody who sees the group; whoever
+            // approves copies it into a custom slide while the group waits for approval.
+            'specialRequest' => $group->specialRequest(),
+            'specialRequestSlideUrl' => $group->specialRequest() !== null && $isReviewer && $waiting && ! $lockedByOther
+                ? route('proposals.groups.custom-slides.special-request', $group)
+                : null,
             'variants' => $entries,
             'availability' => $review !== null ? array_map(self::need(...), $review->needs) : null,
             'problems' => $review !== null ? $review->problems : [],

@@ -33,12 +33,14 @@ return [
         'review_released' => 'Hai lasciato la lavorazione della proposta n. :number',
         // DM-07 (D-399).
         'custom_slide_deleted' => 'Slide personalizzata «:title» eliminata',
+        'special_request_slide' => 'Slide «:title» creata con il testo della richiesta speciale: rifiniscila nel documento',
     ],
 
     // Slides composed with blocks (D-399, D-428…D-432; DM-07): default title, errors under the fields
     // of the editor, warnings of the content.
     'custom_slides' => [
         'default_title' => 'Slide personalizzata :number',
+        'special_request_title' => 'Richiesta speciale',
         'validation' => [
             'title_required' => 'Dai un titolo alla slide: è il nome con cui compare nell\'elenco.',
             'too_many_blocks' => 'Una slide ha al massimo :max blocchi.',
@@ -62,6 +64,8 @@ return [
         'nothing_to_copy' => 'Scegli il club da copiare e almeno un altro club della proposta',
         'not_duplicable' => 'La proposta n. :number non si può duplicare',
         'too_many_variants' => 'Una proposta può avere al massimo :max varianti',
+        'no_special_request' => 'Questa proposta non ha una richiesta speciale da copiare nella slide',
+        'special_request_empty' => 'Hai spuntato «Richiesta speciale»: scrivi la richiesta prima dell\'invio, oppure togli la spunta',
         'group_not_ready' => 'Prima dell\'invio correggi la proposta: varianti con club in errore o senza elementi: :variants',
         'group_not_submittable' => 'La proposta non si può inviare: è già in approvazione o è stata decisa',
         'group_not_submitted' => 'La proposta non è più in approvazione: ricarica la pagina',
