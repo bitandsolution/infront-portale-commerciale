@@ -190,8 +190,34 @@ it('D-531: interprets and creates the draft through the routes of the portal', f
     $response = $this->post(route('proposals.dictation.apply'));
     $proposal = Proposal::query()->where('agent_id', $this->agent->id)->sole();
 
-    $response->assertRedirect(route('proposals.edit', ['proposal' => $proposal, 'passo' => 4]));
+    $response->assertRedirect(route('proposals.edit', ['proposal' => $proposal, 'passo' => 4]))
+        ->assertSessionMissing('toast');
     expect($proposal->client_id)->toBe($this->client->id);
+
+    // F10-03 (D-535): a fixed box in the configurator says where the draft is kept.
+    $this->get(route('proposals.edit', ['proposal' => $proposal, 'passo' => 4]))
+        ->assertInertia(fn ($page) => $page->where('dictated', [
+            'title' => 'Bozza n. '.$proposal->number.' salvata',
+            'help' => 'La ritrovi in Proposte › Le mie proposte, dove puoi riaprirla e modificarla quando vuoi. Ora controlla la configurazione.',
+            'mineLabel' => 'Vai a Le mie proposte',
+            'mineUrl' => route('pages.proposals_mine'),
+            'warning' => null,
+        ]));
+    $this->get(route('proposals.edit', ['proposal' => $proposal, 'passo' => 4]))
+        ->assertInertia(fn ($page) => $page->where('dictated', null));
+});
+
+it('D-532: the draft created from the dictation keeps the special request of the agent', function () {
+    config(['dictation.enabled' => true]);
+    $this->actingAs($this->agent);
+
+    $this->from(route('pages.proposals_new'))
+        ->post(route('proposals.dictation.interpret'), ['text' => 'Birra Aurora, Udinese, pacchetto Premium']);
+    $this->post(route('proposals.dictation.apply'), ['special_request' => ['requested' => true, 'text' => ' Evento con i giocatori a fine stagione ']]);
+
+    $proposal = Proposal::query()->where('agent_id', $this->agent->id)->sole();
+
+    expect($proposal->group?->specialRequest())->toBe('Evento con i giocatori a fine stagione');
 });
 
 it('D-532: the draft created from the dictation keeps the special request of the agent', function () {

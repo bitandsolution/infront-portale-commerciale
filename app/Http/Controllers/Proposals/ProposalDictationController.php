@@ -64,11 +64,16 @@ class ProposalDictationController extends Controller
         $result = DictationResult::fromArray($stored);
         ['proposal' => $proposal, 'clubsSaved' => $clubsSaved] = $apply->handle($this->actor($request), $result, $special);
 
+        // F10-03 (D-535): a fixed box in the configurator instead of a toast that goes away.
         return redirect()
             ->route('proposals.edit', ['proposal' => $proposal, 'passo' => $clubsSaved && $result->clubs !== [] ? 4 : 3])
-            ->with('toast', $clubsSaved
-                ? Toast::success(Text::get('dictation.toasts.created', ['number' => (string) $proposal->number]))
-                : Toast::error(Text::get('dictation.toasts.clubs_not_saved', ['number' => (string) $proposal->number])));
+            ->with('proposal_dictated', [
+                'title' => Text::get('dictation.saved.title', ['number' => (string) $proposal->number]),
+                'help' => Text::get('dictation.saved.help'),
+                'mineLabel' => Text::get('dictation.saved.mine'),
+                'mineUrl' => route('pages.proposals_mine'),
+                'warning' => $clubsSaved ? null : Text::get('dictation.saved.clubs_not_saved'),
+            ]);
     }
 
     /**

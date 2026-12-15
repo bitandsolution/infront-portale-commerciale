@@ -119,6 +119,11 @@ function stop(): void {
 onBeforeUnmount(() => recognition?.stop());
 
 const canInterpret = computed(() => text.value.trim() !== '' && !interpreting.value && !creating.value);
+// F10-03 (D-535): the summary belongs to the text interpreted; a text changed afterwards must be
+// interpreted again before "Crea la bozza".
+const changedSinceOutcome = computed(() => props.outcome !== null && text.value.trim() !== props.outcome.text.trim());
+const showInterpretHint = computed(() => text.value.trim() !== '' && (props.outcome === null || changedSinceOutcome.value));
+const canCreate = computed(() => props.outcome?.canCreate === true && !changedSinceOutcome.value && !creating.value && !interpreting.value);
 
 function interpret(): void {
     if (!canInterpret.value) {
@@ -140,6 +145,10 @@ function interpret(): void {
 }
 
 function create(): void {
+    if (!canCreate.value) {
+        return;
+    }
+
     creating.value = true;
     // A new draft is a new page: like "Nuova proposta" → client (F4-03), the configurator is remounted
     // with the fields of the draft, never with the empty ones of "Nuova proposta".
@@ -149,6 +158,9 @@ function create(): void {
         { preserveState: false, onFinish: () => (creating.value = false) },
     );
 }
+
+const stepClass = 'flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-white';
+const stepTitleClass = 'flex items-center gap-2.5 text-sm font-semibold';
 
 const textareaClass =
     'min-h-28 w-full rounded-[10px] border border-line-strong bg-white px-3.5 py-2.5 text-[15px] text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted';
@@ -209,7 +221,14 @@ const textareaClass =
         </div>
 
         <label class="flex flex-col gap-1.5">
-            <span class="text-sm font-medium">{{ tx('field') }}</span>
+            <span :class="stepTitleClass">
+                <span
+                    :class="stepClass"
+                    aria-hidden="true"
+                >1</span>
+                {{ tx('step_speak') }}
+            </span>
+            <span class="sr-only">{{ tx('field') }}</span>
             <textarea
                 v-model="text"
                 :class="textareaClass"
@@ -240,21 +259,37 @@ const textareaClass =
             >{{ error }}</span>
         </label>
 
-        <div class="flex flex-wrap items-center gap-3">
-            <button
-                type="button"
-                :class="buttonClasses.primary"
-                :disabled="!canInterpret"
-                @click="interpret"
-            >
-                <Sparkles
-                    :size="18"
-                    :stroke-width="2.2"
+        <div class="flex flex-col gap-2">
+            <span :class="stepTitleClass">
+                <span
+                    :class="stepClass"
                     aria-hidden="true"
-                />
-                {{ interpreting ? tx('interpreting') : tx('interpret') }}
-            </button>
-            <span class="text-xs text-muted">{{ config.aiConfigured ? tx('mode_ai') : tx('mode_simulated') }}</span>
+                >2</span>
+                {{ tx('step_interpret') }}
+            </span>
+            <div class="flex flex-wrap items-center gap-3">
+                <button
+                    type="button"
+                    :class="[buttonClasses.primary, 'min-h-12 px-6 text-base', showInterpretHint && canInterpret ? 'ring-4 ring-accent/25' : '']"
+                    :disabled="!canInterpret"
+                    @click="interpret"
+                >
+                    <Sparkles
+                        :size="20"
+                        :stroke-width="2.2"
+                        aria-hidden="true"
+                    />
+                    {{ interpreting ? tx('interpreting') : (changedSinceOutcome ? tx('interpret_again') : tx('interpret')) }}
+                </button>
+                <span class="text-xs text-muted">{{ config.aiConfigured ? tx('mode_ai') : tx('mode_simulated') }}</span>
+            </div>
+            <p
+                v-if="showInterpretHint && !interpreting"
+                class="text-sm font-medium text-accent"
+                aria-live="polite"
+            >
+                {{ changedSinceOutcome ? tx('changed') : tx('interpret_hint') }}
+            </p>
         </div>
 
         <div
@@ -263,8 +298,12 @@ const textareaClass =
             aria-live="polite"
         >
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h4 class="text-sm font-semibold">
-                    {{ tx('result_title') }}
+                <h4 :class="stepTitleClass">
+                    <span
+                        :class="stepClass"
+                        aria-hidden="true"
+                    >3</span>
+                    {{ tx('step_create') }} · {{ tx('result_title') }}
                 </h4>
                 <span
                     class="rounded-full px-2 py-0.5 text-xs font-semibold"
@@ -337,11 +376,17 @@ const textareaClass =
             >
                 {{ tx('needs_client') }}
             </p>
+            <p
+                v-if="changedSinceOutcome"
+                class="text-sm font-medium text-notice"
+            >
+                {{ tx('changed') }}
+            </p>
             <div class="flex flex-wrap items-center gap-3">
                 <button
                     type="button"
                     :class="buttonClasses.primary"
-                    :disabled="!outcome.canCreate || creating"
+                    :disabled="!canCreate"
                     @click="create"
                 >
                     {{ creating ? tx('creating') : tx('create') }}

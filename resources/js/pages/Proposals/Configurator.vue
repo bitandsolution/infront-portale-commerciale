@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { ArrowLeft, ArrowRight, Building2, Check, CircleX, CloudOff, Copy, CopyCheck, Layers, Plus, RefreshCw, Search, Send, Trash2, X } from '@lucide/vue';
+import { ArrowLeft, ArrowRight, Building2, Check, CircleCheck, CircleX, CloudOff, Copy, CopyCheck, Layers, Plus, RefreshCw, Search, Send, Trash2, X } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { buttonClasses } from '@/components/buttons';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
@@ -30,6 +30,7 @@ import type {
     ProposalClubOption,
     ProposalCopied,
     ProposalDraft,
+    ProposalDictatedNotice,
     ProposalDuplicatedNotice,
     ProposalRepricing,
     ProposalReviewMode,
@@ -84,6 +85,7 @@ const props = defineProps<{
     reopened: ProposalRepricing | null;
     copied: ProposalCopied | null;
     duplicated: ProposalDuplicatedNotice | null;
+    dictated?: ProposalDictatedNotice | null;
     clients: ProposalClientOption[];
     sectors: SectorOption[];
     seasons: ProposalSeasonOption[];
@@ -604,6 +606,7 @@ function submitGroup(): void {
 
 const showCopied = ref(props.copied !== null);
 const showDuplicated = ref(props.duplicated !== null);
+const showDictated = ref((props.dictated ?? null) !== null);
 
 // Steps 5 and 6 show the total in the summary table: no separate total column or bar there.
 const summaryStep = computed(() => currentStep.value >= 5);
@@ -854,6 +857,49 @@ function discardVersion(): void {
                             class="-m-2 flex size-11 shrink-0 items-center justify-center rounded-[10px] text-ink-soft hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-accent"
                             :aria-label="t('proposals.reopened.close')"
                             @click="showReopened = false"
+                        >
+                            <X
+                                :size="18"
+                                :stroke-width="2"
+                                aria-hidden="true"
+                            />
+                        </button>
+                    </div>
+
+                    <div
+                        v-if="dictated && showDictated"
+                        class="flex items-start gap-3 rounded-[12px] border border-success/40 bg-success-soft px-4 py-3.5 text-sm text-ink"
+                        role="status"
+                    >
+                        <CircleCheck
+                            :size="22"
+                            :stroke-width="2.2"
+                            class="mt-0.5 shrink-0 text-success"
+                            aria-hidden="true"
+                        />
+                        <div class="flex min-w-0 flex-1 flex-col gap-1">
+                            <p class="text-base font-semibold">
+                                {{ dictated.title }}
+                            </p>
+                            <p>{{ dictated.help }}</p>
+                            <p
+                                v-if="dictated.warning"
+                                class="font-medium text-notice"
+                            >
+                                {{ dictated.warning }}
+                            </p>
+                            <Link
+                                :href="dictated.mineUrl"
+                                class="mt-1 self-start font-semibold text-accent underline underline-offset-2 hover:no-underline"
+                            >
+                                {{ dictated.mineLabel }}
+                            </Link>
+                        </div>
+                        <button
+                            type="button"
+                            class="-m-2 flex size-11 shrink-0 items-center justify-center rounded-[10px] text-ink-soft hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-accent"
+                            :aria-label="t('proposals.duplicated.close')"
+                            @click="showDictated = false"
                         >
                             <X
                                 :size="18"
