@@ -8,6 +8,8 @@ namespace App\Domain\Notifications\Data;
  */
 final readonly class DigestSection
 {
+    public const SPECIAL_REQUESTS = 'special_requests';
+
     public const PENDING = 'pending';
 
     public const DRAFTS = 'drafts';

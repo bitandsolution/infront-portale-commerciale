@@ -33,7 +33,8 @@ use Illuminate\Support\Str;
  *   tells whether today's digest already left. Nothing to report = no e-mail, and the day stays free.
  * - Recipients: active and activated admins and managers, as the e-mail of the sending for approval
  *   it replaces (D-541).
- * - Sections (D-543): groups in approval (the oldest first), drafts created or changed since the
+ * - Sections (D-543): groups in approval with a special request, at the top (RN-02; the text stays
+ *   in the detail of the group, as in the e-mail of the sending), the other groups in approval (the oldest first), drafts created or changed since the
  *   last digest of the recipient (or the last 24 hours), approved groups waiting for the choice of
  *   the client, current documents not generated. At most ROWS_PER_SECTION rows each. No amount.
  */
@@ -149,13 +150,13 @@ final class DailyDigest
     }
 
     /**
-     * @param  array{pending: DigestSection, awaiting: DigestSection, failed: DigestSection}  $shared
+     * @param  array{special: DigestSection, pending: DigestSection, awaiting: DigestSection, failed: DigestSection}  $shared
      * @return list<DigestSection> the sections with at least one row, in the order of D-543
      */
     private function sections(array $shared, DigestSection $drafts): array
     {
         return array_values(array_filter(
-            [$shared['pending'], $drafts, $shared['awaiting'], $shared['failed']],
+            [$shared['special'], $shared['pending'], $drafts, $shared['awaiting'], $shared['failed']],
             fn (DigestSection $section): bool => $section->total() > 0,
         ));
     }
@@ -163,33 +164,36 @@ final class DailyDigest
     /**
      * The sections that are the same for every recipient.
      *
-     * @return array{pending: DigestSection, awaiting: DigestSection, failed: DigestSection}
+     * @return array{special: DigestSection, pending: DigestSection, awaiting: DigestSection, failed: DigestSection}
      */
     private function sharedSections(CarbonImmutable $now): array
     {
         return [
-            'pending' => $this->pending($now),
+            'special' => $this->pending($now, special: true),
+            'pending' => $this->pending($now, special: false),
             'awaiting' => $this->awaitingChoice(),
             'failed' => $this->failedDocuments(),
         ];
     }
 
     /**
-     * Groups whose variants are all in approval, the oldest sending first (as "Da approvare").
+     * Groups whose variants are all in approval, the oldest sending first (as "Da approvare"): with
+     * a special request (F10, RN-02) or without.
      */
-    private function pending(CarbonImmutable $now): DigestSection
+    private function pending(CarbonImmutable $now, bool $special): DigestSection
     {
         $groups = $this->groups()
+            ->where('has_special_request', $special)
             ->whereHas('proposals', fn (Builder $query) => $query->where('status', ProposalStatus::Submitted->value))
             ->whereDoesntHave('proposals', fn (Builder $query) => $query->where('status', '<>', ProposalStatus::Submitted->value))
             ->get()
             ->sortBy(fn (ProposalGroup $group): string => (string) $group->proposals->max('submitted_at'))
             ->values();
 
-        return $this->section(DigestSection::PENDING, $groups, function (ProposalGroup $group) use ($now): string {
+        return $this->section($special ? DigestSection::SPECIAL_REQUESTS : DigestSection::PENDING, $groups, function (ProposalGroup $group) use ($now, $special): string {
             $sent = CarbonImmutable::parse((string) $group->proposals->max('submitted_at'));
 
-            return Text::get('mail.digest.notes.pending', [
+            return Text::get($special ? 'mail.digest.notes.special_request' : 'mail.digest.notes.pending', [
                 'date' => $this->date($sent),
                 'wait' => $this->wait($sent, $now),
             ]);
@@ -306,12 +310,18 @@ final class DailyDigest
     private function mail(User $recipient, array $sections, CarbonImmutable $now): DailyDigestMail
     {
         $local = $now->setTimezone(self::TIMEZONE);
-        $pending = array_values(array_filter($sections, fn (DigestSection $section): bool => $section->key === DigestSection::PENDING));
+        $pending = 0;
+
+        foreach ($sections as $section) {
+            if (in_array($section->key, [DigestSection::SPECIAL_REQUESTS, DigestSection::PENDING], true)) {
+                $pending += $section->total();
+            }
+        }
 
         return new DailyDigestMail(
-            subjectLine: Text::get($pending !== [] ? 'mail.digest.subject_pending' : 'mail.digest.subject', [
+            subjectLine: Text::get($pending > 0 ? 'mail.digest.subject_pending' : 'mail.digest.subject', [
                 'date' => $local->format('d/m/Y'),
-                'pending' => (string) ($pending !== [] ? $pending[0]->total() : 0),
+                'pending' => (string) $pending,
             ]),
             greeting: Text::get('mail.greeting', ['name' => $recipient->first_name]),
             intro: Text::get('mail.digest.intro', ['date' => $local->format('d/m/Y'), 'time' => $local->format('H:i')]),

@@ -150,6 +150,7 @@ return [
         'subject_pending' => 'Riepilogo proposte del :date: :pending da approvare',
         'intro' => 'ecco la situazione delle proposte del portale il :date alle :time.',
         'sections' => [
+            'special_requests' => 'Richieste speciali da approvare (:count)',
             'pending' => 'In approvazione (:count)',
             'drafts' => 'Bozze nuove o modificate dall\'ultimo riepilogo (:count)',
             'awaiting_choice' => 'Approvate, in attesa della scelta del cliente (:count)',
@@ -163,6 +164,7 @@ return [
         ],
         'notes' => [
             'pending' => 'Inviata il :date, :wait',
+            'special_request' => 'Inviata il :date, :wait. Leggi la richiesta nel dettaglio',
             'draft_created' => 'Creata il :date',
             'draft_changed' => 'Modificata il :date',
             'awaiting_choice' => 'Approvata il :date',

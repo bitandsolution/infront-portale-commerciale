@@ -181,6 +181,31 @@ it('D-541, D-543: one e-mail to each active admin and manager, with the four sec
     expect($mail->attachments)->toBe([]);
 });
 
+it('RN-02: the groups in approval with a special request open the digest, without the text', function () {
+    digestOn($this);
+    $plain = digestGroup($this, [ProposalStatus::Submitted], '2027-09-10 11:00', 'Pasta Sole S.r.l.');
+    $special = digestGroup($this, [ProposalStatus::Submitted], '2027-09-12 09:00', 'Birra Aurora S.p.A.');
+    $special->forceFill(['has_special_request' => true, 'special_request' => 'Maglia celebrativa con il logo, fuori listino'])->save();
+    $draft = digestGroup($this, [ProposalStatus::Draft], '2027-09-12 18:00', 'Bozza speciale S.p.A.');
+    $draft->forceFill(['has_special_request' => true, 'special_request' => 'Da definire'])->save();
+
+    $outcomes = digestRun($this, '2027-09-13 08:30');
+
+    expect(array_map(fn (DigestSection $section): array => [$section->key, $section->total()], $outcomes[0]->sections))->toBe([
+        [DigestSection::SPECIAL_REQUESTS, 1],
+        [DigestSection::PENDING, 1],
+        [DigestSection::DRAFTS, 1],
+    ]);
+
+    $mail = digestMailTo($this->admin);
+    $mail->assertHasSubject('Riepilogo proposte del 13/09/2027: 2 da approvare');
+    $mail->assertSeeInOrderInHtml([
+        'Richieste speciali da approvare (1)', 'n. '.digestNumber($special), 'Birra Aurora S.p.A.', 'Inviata il 12/09/2027, in attesa da 1 giorno. Leggi la richiesta nel dettaglio',
+        'In approvazione (1)', 'n. '.digestNumber($plain), 'Pasta Sole S.r.l.',
+    ], false);
+    $mail->assertDontSeeInHtml('Maglia celebrativa');
+});
+
 it('D-542: once a day per recipient; the next day the drafts are those after the last digest', function () {
     digestOn($this);
     digestGroup($this, [ProposalStatus::Submitted], '2027-09-10 11:00');
