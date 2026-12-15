@@ -3,7 +3,7 @@
 namespace App\Domain\Proposals\Dictation;
 
 /**
- * Translates the dictated text into the raw choices of the configurator (demo prototype):
+ * Translates the dictated text into the raw choices of the configurator (D-531):
  * client_id, starts_on, ends_on, clubs (club_id, tier, led_format, led_seconds, seats of variant)
  * and not_understood. DictationResolver checks every value against the catalog afterwards.
  */

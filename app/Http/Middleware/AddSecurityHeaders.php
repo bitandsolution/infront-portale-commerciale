@@ -34,7 +34,7 @@ class AddSecurityHeaders
 
     public const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=()';
 
-    /** Demo prototype (branch demo/dettatura-ai): the dictation needs the microphone of the portal itself. */
+    /** F10-01 (D-531): with AI_DICTATION=true the dictation needs the microphone of the portal itself. */
     public const PERMISSIONS_POLICY_DICTATION = 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()';
 
     private const HORIZON_FONTS = 'https://fonts.bunny.net';

@@ -127,6 +127,10 @@ function routeMatrix(): array
         // until F5)
         'proposals.store' => ['method' => 'POST', 'expected' => $agentForm],
         'proposals.clients.store' => ['method' => 'POST', 'expected' => $agentForm],
+        // F10-01 (D-531): dictation of a new proposal, the agent only (the matrix runs with AI_DICTATION
+        // on); an empty text and "Crea la bozza" without an interpretation go back to the form
+        'proposals.dictation.interpret' => ['method' => 'POST', 'expected' => $agentForm],
+        'proposals.dictation.apply' => ['method' => 'POST', 'expected' => $agentForm],
         'proposals.edit' => ['method' => 'GET', 'expected' => $nobody],
         'proposals.update' => ['method' => 'PUT', 'expected' => $nobody],
         'proposals.clients.update' => ['method' => 'POST', 'expected' => $nobody],
@@ -537,6 +541,7 @@ dataset('route matrix', function (): Generator {
 it('D-215: answers each route as the M01 §4 matrix expects', function (string $route, string $method, string $actor, int|string $expected) {
     Mail::fake();
     Storage::fake(StoredFile::DISK);
+    config(['dictation.enabled' => true]);
     $user = matrixActor($actor);
     if ($user !== null) {
         $this->actingAs($user);

@@ -12,7 +12,7 @@ use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
 /**
- * "Crea la bozza" from a dictation (demo prototype): the draft is born with CreateDraft and filled
+ * "Crea la bozza" from a dictation (D-531): the draft is born with CreateDraft and filled
  * with SaveDraft, so ownership, period, sellable options, residuals and audit are the ones of the
  * configurator. When SaveDraft refuses the clubs, the draft stays with client and period and the
  * agent goes on from the club step.

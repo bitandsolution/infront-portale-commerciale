@@ -14,7 +14,7 @@ use App\Models\User;
 use App\Support\Sports\NameNormalizer;
 
 /**
- * What the dictation can choose for an agent (demo prototype): the agent's own active clients, the
+ * What the dictation can choose for an agent (D-531): the agent's own active clients, the
  * default season with its limits, the selectable clubs of the season with the options on sale
  * (SellableOptions), the LED step and the maximum seats per club. The interpreters see only this,
  * so they never invent a client, a club or an option.
@@ -56,7 +56,7 @@ final readonly class DictationCatalog
                 $clubs[$club->id] = [
                     'name' => $club->name,
                     'shortName' => $club->short_name,
-                    'aliases' => $club->aliases->pluck('alias')->values()->all(),
+                    'aliases' => array_values(array_map(strval(...), $club->aliases->pluck('alias')->all())),
                     'tiers' => self::options($sellability->partnership, fn (SellableOption $o): array => ['id' => $o->valueId, 'name' => $o->name, 'free' => $o->isFreePackage]),
                     'formats' => self::options($sellability->led, fn (SellableOption $o): array => ['id' => $o->valueId, 'name' => $o->name, 'remaining' => $o->remaining]),
                     'variants' => self::options($sellability->hospitality, fn (SellableOption $o): array => ['id' => $o->valueId, 'name' => $o->name, 'remaining' => $o->remaining]),

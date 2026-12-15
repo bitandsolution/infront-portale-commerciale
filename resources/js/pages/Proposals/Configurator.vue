@@ -94,7 +94,7 @@ const props = defineProps<{
     createUrl: string;
     newClientUrl: string;
     mineUrl: string;
-    // Demo prototype (branch demo/dettatura-ai).
+    // F10-01 (D-531): dictation of a new proposal, when enabled.
     dictationPanel?: DictationPanelConfig | null;
     dictation?: DictationOutcome | null;
 }>();
@@ -1002,7 +1002,7 @@ function discardVersion(): void {
                         </ol>
                     </nav>
 
-                    <!-- Demo prototype: dictation of a new proposal -->
+                    <!-- F10-01 (D-531): dictation of a new proposal -->
                     <DictationPanel
                         v-if="currentStep === 1 && draft === null && dictationPanel"
                         :config="dictationPanel"

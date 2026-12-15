@@ -7,7 +7,7 @@ use App\Support\LedDuration;
 use App\Support\Text;
 
 /**
- * Checks the raw answer of an interpreter against the catalog (demo prototype): unknown ids and
+ * Checks the raw answer of an interpreter against the catalog (D-531): unknown ids and
  * codes are dropped, LED seconds go down to the step and the residual, seats to the maximum per club
  * and the residual, the period to the defaults of the season when it is not valid. Every change is
  * told to the agent. SaveDraft checks everything again when the draft is created.

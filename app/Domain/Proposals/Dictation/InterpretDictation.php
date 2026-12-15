@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Dictation of a new proposal (demo prototype): Claude when the API key is set, otherwise (or when
+ * Dictation of a new proposal (D-531): Claude when the API key is set, otherwise (or when
  * the API fails) the simulated interpreter; the answer is checked by DictationResolver. Nothing is
  * written: the draft is created only by ApplyDictation, after the agent has seen the result.
  */

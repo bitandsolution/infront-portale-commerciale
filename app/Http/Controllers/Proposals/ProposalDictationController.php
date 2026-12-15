@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Dictation of a new proposal (demo prototype, only with DEMO_AI_DICTATION=true): "Interpreta"
+ * Dictation of a new proposal (D-531, only with AI_DICTATION=true: otherwise 404): "Interpreta"
  * shows what was understood on "Nuova proposta" (flash "dictation"), "Crea la bozza" creates the
  * draft from the last result kept in the session and opens the configurator at the configuration
  * step, to be checked by the agent.
@@ -28,6 +28,7 @@ class ProposalDictationController extends Controller
     public function interpret(Request $request, InterpretDictation $interpret): RedirectResponse
     {
         Gate::authorize('create', Proposal::class);
+        self::ensureEnabled();
         $validated = $request->validate([
             'text' => ['required', 'string', 'max:'.(int) config('dictation.max_length')],
         ], [], ['text' => Text::get('dictation.ui.field')]);
@@ -41,6 +42,7 @@ class ProposalDictationController extends Controller
     public function apply(Request $request, ApplyDictation $apply): RedirectResponse
     {
         Gate::authorize('create', Proposal::class);
+        self::ensureEnabled();
         $stored = $request->session()->pull(self::SESSION_KEY);
 
         if (! is_array($stored)) {
@@ -81,6 +83,12 @@ class ProposalDictationController extends Controller
             'notes' => $result->notes,
             'canCreate' => $result->canCreate(),
         ];
+    }
+
+    /** Without AI_DICTATION=true the dictation does not exist (D-531). */
+    private static function ensureEnabled(): void
+    {
+        abort_unless(config('dictation.enabled') === true, 404);
     }
 
     private function actor(Request $request): User

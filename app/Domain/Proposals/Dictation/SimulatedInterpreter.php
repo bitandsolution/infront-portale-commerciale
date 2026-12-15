@@ -8,7 +8,7 @@ use App\Support\Text;
 use Illuminate\Support\Carbon;
 
 /**
- * Interpretation without the AI (demo prototype, fallback when there is no API key or the API does
+ * Interpretation without the AI (D-531, fallback when there is no API key or the API does
  * not answer): names of clients, clubs, packages, formats and variants recognized in the normalized
  * text, numbers in digits or words, months for the period. The same choices go to every club named.
  */
@@ -213,7 +213,7 @@ final class SimulatedInterpreter implements DictationInterpreter
         if (preg_match('/ MEZZO MINUTO /', $words)) {
             $seconds = 30;
         } elseif (preg_match('/ '.$number.' MINUT[OI]( E MEZZO)? /', $words, $match)) {
-            $seconds = (int) round(self::number($match[1]) * 60) + (isset($match[2]) && $match[2] !== '' ? 30 : 0);
+            $seconds = (int) round(self::number($match[1]) * 60) + (isset($match[2]) ? 30 : 0);
         } elseif (preg_match('/ '.$number.' SECONDI /', $words, $match)) {
             $seconds = (int) round(self::number($match[1]));
         }

@@ -3,12 +3,13 @@
 namespace App\Domain\Proposals\Dictation;
 
 use Anthropic\Client;
+use Anthropic\Messages\TextBlock;
 use GuzzleHttp\Client as GuzzleClient;
 use Psr\Http\Client\ClientInterface;
 use RuntimeException;
 
 /**
- * Interpretation of the dictated text with Claude (demo prototype): the catalog of the agent goes in
+ * Interpretation of the dictated text with Claude (D-531): the catalog of the agent goes in
  * the system prompt, the answer is constrained by a JSON schema (structured outputs) whose enums are
  * the ids and codes of the catalog. The result is still checked by DictationResolver.
  */
@@ -40,7 +41,11 @@ final class ClaudeInterpreter implements DictationInterpreter
             system: $this->system($catalog, $today),
             messages: [['role' => 'user', 'content' => $text]],
             outputConfig: [
-                'effort' => $this->effort,
+                'effort' => match ($this->effort) {
+                    'medium' => 'medium',
+                    'high' => 'high',
+                    default => 'low',
+                },
                 'format' => ['type' => 'json_schema', 'schema' => $this->schema($catalog)],
             ],
         );
@@ -50,7 +55,7 @@ final class ClaudeInterpreter implements DictationInterpreter
         }
 
         foreach ($message->content as $block) {
-            if ($block->type === 'text') {
+            if ($block instanceof TextBlock) {
                 $data = json_decode($block->text, true);
 
                 if (is_array($data)) {

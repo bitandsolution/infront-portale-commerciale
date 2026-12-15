@@ -6,7 +6,7 @@ use App\Domain\Proposals\Data\DraftClubData;
 use App\Domain\Proposals\Data\DraftData;
 
 /**
- * Checked outcome of a dictation (demo prototype): the choices that the configurator accepts, the
+ * Checked outcome of a dictation (D-531): the choices that the configurator accepts, the
  * lines shown to the agent and what was not understood. Kept in the session between "Interpreta"
  * and "Crea la bozza", so it is plain arrays.
  */
@@ -64,7 +64,6 @@ final readonly class DictationResult
      */
     public static function fromArray(array $data): self
     {
-        /** @phpstan-ignore argument.type */
         return new self(...$data);
     }
 }

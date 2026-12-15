@@ -5,7 +5,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { buttonClasses } from '@/components/buttons';
 
 /**
- * "Detta la proposta" on "Nuova proposta" (demo prototype, branch demo/dettatura-ai): the agent
+ * "Detta la proposta" on "Nuova proposta" (F10-01, D-531): the agent
  * speaks (Web Speech API of the browser, Italian) or writes the proposal; "Interpreta" sends the text
  * to the server, which translates it with Claude (or the simulated interpreter) into choices of the
  * configurator and shows them here; "Crea la bozza" creates the draft and opens the configuration

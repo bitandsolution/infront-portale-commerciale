@@ -20,6 +20,7 @@ use App\Models\PartnershipPrice;
 use App\Models\PartnershipTier;
 use App\Models\PoolCapacity;
 use App\Models\PriceList;
+use App\Models\Proposal;
 use App\Models\ProposalVersionClub;
 use App\Models\Season;
 use App\Models\StoredFile;
@@ -33,10 +34,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 /*
-| Dictation of a new proposal (demo prototype, branch demo/dettatura-ai): without an API key the
+| Dictation of a new proposal (F10-01, D-531): without an API key the
 | simulated interpreter answers; the result is checked against the sellable options and the draft is
-| created with CreateDraft and SaveDraft. The routes exist only with DEMO_AI_DICTATION=true, so they
-| are not in the route × role matrix: the tests call the domain classes.
+| created with CreateDraft and SaveDraft. The routes answer only with AI_DICTATION=true (404
+| otherwise); the route × role matrix runs with the dictation on.
 */
 
 beforeEach(function () {
@@ -165,4 +166,30 @@ it('asks Claude with the catalog and a JSON schema, and checks its answer', func
         ->and($result->clubs[0]['ledSeconds'])->toBe(90)
         ->and($result->endsOn)->toBe($this->season->ends_on->toDateString())
         ->and($result->notes)->toContain('Inter non è tra i club vendibili');
+});
+
+it('D-531: without AI_DICTATION the dictation does not exist', function () {
+    config(['dictation.enabled' => false]);
+    $this->actingAs($this->agent);
+
+    $this->post(route('proposals.dictation.interpret'), ['text' => 'Aurora, Udinese'])->assertNotFound();
+    $this->post(route('proposals.dictation.apply'))->assertNotFound();
+    $this->get(route('pages.proposals_new'))->assertInertia(fn ($page) => $page->where('dictationPanel', null));
+});
+
+it('D-531: interprets and creates the draft through the routes of the portal', function () {
+    config(['dictation.enabled' => true]);
+    $this->actingAs($this->agent);
+
+    $this->get(route('pages.proposals_new'))->assertInertia(fn ($page) => $page->where('dictationPanel.aiConfigured', false));
+    $this->from(route('pages.proposals_new'))
+        ->post(route('proposals.dictation.interpret'), ['text' => 'Birra Aurora, Udinese, pacchetto Premium'])
+        ->assertRedirect(route('pages.proposals_new'))
+        ->assertSessionHas('dictation', fn (array $outcome): bool => $outcome['client'] === 'Birra Aurora S.p.A.' && $outcome['canCreate'] === true);
+
+    $response = $this->post(route('proposals.dictation.apply'));
+    $proposal = Proposal::query()->where('agent_id', $this->agent->id)->sole();
+
+    $response->assertRedirect(route('proposals.edit', ['proposal' => $proposal, 'passo' => 4]));
+    expect($proposal->client_id)->toBe($this->client->id);
 });

@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Dictation of a new proposal (demo prototype, branch demo/dettatura-ai).
+ * Dictation of a new proposal (F10-01, D-531).
  */
 return [
     'ui' => [
