@@ -27,6 +27,9 @@ it('D-191: writes the initial value of every setting, by the system', function (
     expect(settingsStoredValues())->toBe([
         'audit_ip_retention_days' => 1826,
         'availability_method' => 'seasonal',
+        'daily_digest_enabled' => 0,
+        'daily_digest_time' => '08:30',
+        'daily_digest_weekends' => 0,
         'forced_reason_min_length' => 10,
         'hospitality_max_seats' => 6,
         'led_step_seconds' => 30,
@@ -55,6 +58,9 @@ it('A1: a second run keeps the values changed by the admin and adds only the mis
     expect(settingsStoredValues())->toBe([
         'audit_ip_retention_days' => 365,
         'availability_method' => 'seasonal',
+        'daily_digest_enabled' => 0,
+        'daily_digest_time' => '08:30',
+        'daily_digest_weekends' => 0,
         'forced_reason_min_length' => 10,
         'hospitality_max_seats' => 4,
         'led_step_seconds' => 30,
@@ -70,6 +76,6 @@ it('A1: DatabaseSeeder runs the system data in every environment, the test users
 
     (new DatabaseSeeder)->setContainer(app())->__invoke();
 
-    expect(Setting::query()->count())->toBe(6)
+    expect(Setting::query()->count())->toBe(9)
         ->and(User::query()->count())->toBe(0);
 });

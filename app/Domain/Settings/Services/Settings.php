@@ -89,6 +89,24 @@ final class Settings
         return $this->integer(SettingKey::ProposalMaxVariants);
     }
 
+    /** Daily digest instead of the e-mail of each sending for approval (D-541). */
+    public function dailyDigestEnabled(): bool
+    {
+        return $this->integer(SettingKey::DailyDigestEnabled) === 1;
+    }
+
+    /** Time of the daily digest, "HH:MM" in Europe/Rome (D-542). */
+    public function dailyDigestTime(): string
+    {
+        return $this->string(SettingKey::DailyDigestTime);
+    }
+
+    /** Daily digest also on Saturday and Sunday (D-542). */
+    public function dailyDigestWeekends(): bool
+    {
+        return $this->integer(SettingKey::DailyDigestWeekends) === 1;
+    }
+
     /**
      * Drops the values read so far: the next reading queries the table again.
      */

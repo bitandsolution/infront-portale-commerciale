@@ -29,6 +29,9 @@ function settingsForm(array $overrides = []): array
         'forced_reason_min_length' => 10,
         'audit_ip_retention_days' => 1826,
         'proposal_max_variants' => 5,
+        'daily_digest_enabled' => 0,
+        'daily_digest_time' => '08:30',
+        'daily_digest_weekends' => 0,
     ], $overrides);
 }
 
@@ -44,7 +47,7 @@ it('D-191: the admin sees every setting, the fixed ones as read-only with the re
             ->component('Settings/Index')
             ->where('updateUrl', route('settings.update'))
             ->where('layout.title', 'Impostazioni')
-            ->has('groups', 2)
+            ->has('groups', 3)
             ->where('groups.0.title', 'Magazzino e configuratore')
             ->where('groups.0.items.0.key', 'availability_method')
             ->where('groups.0.items.0.editable', false)
@@ -67,7 +70,38 @@ it('D-191: the admin sees every setting, the fixed ones as read-only with the re
             ->where('groups.1.title', 'Audit')
             ->where('groups.1.items.0.key', 'audit_ip_retention_days')
             ->where('groups.1.items.0.value', 1826)
-            ->where('groups.1.items.0.max', 1826));
+            ->where('groups.1.items.0.max', 1826)
+            // RN-01 (D-541, D-542): the daily digest, off at 08:30 from Monday to Friday.
+            ->where('groups.2.title', 'Notifiche e-mail')
+            ->where('groups.2.items.0.key', 'daily_digest_enabled')
+            ->where('groups.2.items.0.input', 'switch')
+            ->where('groups.2.items.0.value', 0)
+            ->where('groups.2.items.1.key', 'daily_digest_time')
+            ->where('groups.2.items.1.input', 'time')
+            ->where('groups.2.items.1.value', '08:30')
+            ->has('groups.2.items.1.options', 96)
+            ->where('groups.2.items.1.options.34', '08:30')
+            ->where('groups.2.items.2.key', 'daily_digest_weekends')
+            ->where('groups.2.items.2.input', 'switch'));
+});
+
+it('D-541, D-542: the admin turns the daily digest on at another time, with the audit', function () {
+    $admin = User::factory()->admin()->create();
+    $this->seed(SystemDataSeeder::class);
+
+    $this->actingAs($admin)
+        ->put(route('settings.update'), settingsForm(['daily_digest_enabled' => '1', 'daily_digest_time' => '07:45']))
+        ->assertSessionHas('toast.message', 'Impostazioni salvate');
+
+    $settings = app(Settings::class);
+    expect($settings->dailyDigestEnabled())->toBeTrue()
+        ->and($settings->dailyDigestTime())->toBe('07:45')
+        ->and($settings->dailyDigestWeekends())->toBeFalse();
+
+    $events = auditEventsOf(AuditAction::SettingUpdated);
+    expect($events)->toHaveCount(2)
+        ->and($events->firstWhere('object_label', 'Ora del riepilogo (daily_digest_time)')?->new_values)->toBe(['daily_digest_time' => '07:45'])
+        ->and($events->firstWhere('object_label', 'Riepilogo giornaliero delle proposte (daily_digest_enabled)')?->old_values)->toBe(['daily_digest_enabled' => 0]);
 });
 
 it('D-191: without the seeder the page shows the defaults, marked as such', function () {
@@ -157,6 +191,8 @@ it('D-147, M04 §9, D-211: refuses values outside the allowed ranges, saving not
     'IP over 5 years' => [['audit_ip_retention_days' => 1827], 'audit_ip_retention_days', "Il campo Conservazione dell'indirizzo IP degli accessi deve essere compreso tra 1 e 1826."],
     'not a whole number' => [['hospitality_max_seats' => '4,5'], 'hospitality_max_seats', 'Il campo Massimo posti hospitality per club deve essere un numero intero.'],
     'empty' => [['audit_ip_retention_days' => ''], 'audit_ip_retention_days', "Il campo Conservazione dell'indirizzo IP degli accessi è obbligatorio."],
+    'digest on/off not 0 or 1' => [['daily_digest_enabled' => 2], 'daily_digest_enabled', 'Il campo Riepilogo giornaliero delle proposte deve essere compreso tra 0 e 1.'],
+    'digest time not every 15 minutes' => [['daily_digest_time' => '08:20'], 'daily_digest_time', 'Il valore scelto per Ora del riepilogo non è valido.'],
 ]);
 
 it('D-062, D-063: the fixed settings cannot be changed, even when sent', function () {
